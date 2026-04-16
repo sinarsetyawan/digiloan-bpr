@@ -1,0 +1,82 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Admin Layout — Custom CSS
+   Stack: Tailwind CSS (local CDN) + Font Awesome (local) + Inter (local)
+═══════════════════════════════════════════════════════════════════ */
+
+/* ── Base font ───────────────────────────────────────────────── */
+* { font-family: 'Inter', sans-serif; }
+
+/* ── Sidebar scrollbar ──────────────────────────────────────── */
+#sidebar::-webkit-scrollbar        { width: 3px; }
+#sidebar::-webkit-scrollbar-track  { background: transparent; }
+#sidebar::-webkit-scrollbar-thumb  { background: #e2e8f0; border-radius: 2px; }
+
+/* ── Sidebar transitions ────────────────────────────────────── */
+#sidebar      { transition: width .25s ease, transform .25s ease; }
+#main-wrapper { transition: margin-left .25s ease; }
+
+/* ── Sidebar collapsed state ────────────────────────────────── */
+#sidebar.collapsed .sidebar-label,
+#sidebar.collapsed .sidebar-text,
+#sidebar.collapsed .submenu-arrow,
+#sidebar.collapsed .brand-name,
+#sidebar.collapsed .user-info    { display: none !important; }
+
+#sidebar.collapsed .nav-link     { justify-content: center; padding-left: .6rem; padding-right: .6rem; }
+#sidebar.collapsed .brand-wrap   { justify-content: center; }
+#sidebar.collapsed .user-wrap    { justify-content: center; }
+#sidebar.collapsed .user-logout  { margin-left: 0; }
+
+/* ── Submenu accordion ──────────────────────────────────────── */
+.submenu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .3s cubic-bezier(.4, 0, .2, 1);
+}
+.submenu.open { max-height: 600px; }
+
+/* ── Active nav link (blue solid pill) ──────────────────────── */
+.nav-link.active {
+    background: #2563eb !important;
+    color: #fff !important;
+}
+.nav-link.active .nav-icon {
+    background: rgba(255, 255, 255, .2) !important;
+    color: #fff !important;
+}
+.nav-link.active .submenu-arrow { color: rgba(255, 255, 255, .7) !important; }
+
+/* ── Active submenu link ────────────────────────────────────── */
+.submenu-link.active {
+    color: #2563eb !important;
+    font-weight: 600;
+}
+.submenu-link.active .sub-dot { color: #2563eb; }
+
+/* ── Dropdown animation ─────────────────────────────────────── */
+.dropdown-menu {
+    transform-origin: top right;
+    animation: dropIn .15s ease;
+}
+@keyframes dropIn {
+    from { opacity: 0; transform: scale(.95) translateY(-6px); }
+    to   { opacity: 1; transform: scale(1)   translateY(0); }
+}
+
+/* ── Card hover lift ─────────────────────────────────────────── */
+.card-lift { transition: transform .2s ease, box-shadow .2s ease; }
+.card-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px -6px rgba(37, 99, 235, .14);
+}
+
+/* ── Content area scrollbar ─────────────────────────────────── */
+::-webkit-scrollbar        { width: 5px; height: 5px; }
+::-webkit-scrollbar-track  { background: #f8fafc; }
+::-webkit-scrollbar-thumb  { background: #bfdbfe; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+
+/* ── Responsive: hide search on very small screens ───────────── */
+@media (max-width: 640px) {
+    .topbar-search { display: none !important; }
+}
