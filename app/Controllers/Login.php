@@ -23,7 +23,7 @@ class Login extends BaseController
             return redirect()->to('/dashboard');
         }
 
-        return view('login');
+        return view('auth/login');
     }
 
     /**
@@ -61,6 +61,7 @@ class Login extends BaseController
             'email'        => $user['email'],
             'nama_lengkap' => $user['nama_lengkap'],
             'role'         => $user['role'],
+            'cabang_id'    => $user['cabang_id'] ?? null,
         ]);
 
         // Update last login

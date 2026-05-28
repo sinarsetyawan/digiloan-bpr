@@ -39,6 +39,6 @@ class Dashboard extends BaseController
             'jatuh_tempo_count' => 5,    // ganti dengan hitungan nyata
         ];
 
-        return view('dashboard/index', $data);
+        return view('dashboard/dashboard', $data);
     }
 }

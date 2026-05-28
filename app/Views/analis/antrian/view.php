@@ -1,0 +1,147 @@
+<?= $this->extend('layouts/main') ?>
+
+<?= $this->section('content') ?>
+<div class="p-4 sm:p-6 max-w-5xl mx-auto space-y-4">
+
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <a href="<?= base_url('analis/antrian') ?>" class="text-sm text-gray-500 hover:text-primary-600">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Antrian
+            </a>
+            <h2 class="text-lg font-bold text-gray-800 mt-1"><?= esc($pengajuan['no_aplikasi'] ?? '— belum ada no. aplikasi —') ?></h2>
+            <p class="text-xs text-gray-500">Submitted: <?= esc($pengajuan['submitted_at'] ?? '—') ?></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold px-3 py-1.5 rounded-full <?= status_badge_class($pengajuan['status']) ?>">
+                <?= esc($pengajuan['status']) ?>
+            </span>
+
+            <?php if ($pengajuan['status'] === 'NEW_SUBMISSION'): ?>
+            <form action="<?= base_url('analis/antrian/ambil/' . $pengajuan['id']) ?>" method="post"
+                  onsubmit="return confirm('Ambil pengajuan ini?')">
+                <?= csrf_field() ?>
+                <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-4 py-1.5 rounded-lg">
+                    <i class="fa-solid fa-hand-pointer mr-1"></i> Ambil untuk Dianalisa
+                </button>
+            </form>
+            <?php endif; ?>
+
+            <?php if ($pengajuan['status'] === 'UNDER_REVIEW'): ?>
+            <button onclick="document.getElementById('modalReturn').classList.remove('hidden')"
+                    class="bg-amber-100 hover:bg-amber-200 text-amber-700 text-sm font-medium px-4 py-1.5 rounded-lg">
+                <i class="fa-solid fa-rotate-left mr-1"></i> Return ke Sales
+            </button>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- Data Pengajuan -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 class="text-base font-semibold text-gray-800 mb-4">Data Pengajuan</h3>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+            <div><span class="text-xs text-gray-500 block">Debitur</span><span class="font-medium"><?= esc($pengajuan['debitur_nama']) ?></span></div>
+            <div><span class="text-xs text-gray-500 block">NIK</span><span class="font-mono"><?= esc($pengajuan['nik']) ?></span></div>
+            <div><span class="text-xs text-gray-500 block">No. HP</span><?= esc($pengajuan['debitur_hp']) ?></div>
+            <div><span class="text-xs text-gray-500 block">Cabang</span><?= esc($pengajuan['kode_cabang']) ?> — <?= esc($pengajuan['nama_cabang']) ?></div>
+            <div><span class="text-xs text-gray-500 block">Produk</span><?= esc($pengajuan['produk_kode']) ?> — <?= esc($pengajuan['produk_nama']) ?></div>
+            <div><span class="text-xs text-gray-500 block">Tujuan Kredit</span><?= esc($pengajuan['tujuan_kredit']) ?></div>
+            <div><span class="text-xs text-gray-500 block">Plafond Diajukan</span><span class="font-mono font-semibold">Rp <?= number_format((int) $pengajuan['plafond_diajukan'], 0, ',', '.') ?></span></div>
+            <div><span class="text-xs text-gray-500 block">Tenor</span><?= (int) $pengajuan['tenor_bulan'] ?> bulan</div>
+            <div><span class="text-xs text-gray-500 block">Alamat Debitur</span><?= esc($pengajuan['debitur_alamat'] ?? '—') ?></div>
+            <?php if (! empty($pengajuan['narasi_tujuan'])): ?>
+            <div class="md:col-span-3"><span class="text-xs text-gray-500 block">Narasi Tujuan</span><?= esc($pengajuan['narasi_tujuan']) ?></div>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- Kontak Darurat -->
+    <?php $ec = $pengajuan['emergency_contact'] ?? null; ?>
+    <?php if ($ec): ?>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 class="text-base font-semibold text-gray-800 mb-4">Kontak Darurat</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+            <div><span class="text-xs text-gray-500 block">Nama</span><?= esc($ec['nama']) ?></div>
+            <div><span class="text-xs text-gray-500 block">No. HP</span><?= esc($ec['no_hp']) ?></div>
+            <div><span class="text-xs text-gray-500 block">Hubungan</span><?= esc($ec['hubungan']) ?></div>
+            <div><span class="text-xs text-gray-500 block">Alamat</span><?= esc($ec['alamat'] ?? '—') ?></div>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <!-- Dokumen -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 class="text-base font-semibold text-gray-800 mb-4">Dokumen Pendukung</h3>
+        <?php $dokumen = $pengajuan['dokumen'] ?? []; ?>
+        <?php if (empty($dokumen)): ?>
+            <p class="text-sm text-gray-400 italic">Tidak ada dokumen.</p>
+        <?php else: ?>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <?php foreach ($dokumen as $d): ?>
+            <div class="flex items-center gap-2 p-3 border border-gray-200 rounded-lg bg-gray-50 text-sm">
+                <i class="fa-solid fa-file-lines text-primary-500 flex-shrink-0"></i>
+                <div class="min-w-0 flex-1">
+                    <p class="font-medium text-gray-700 text-xs uppercase"><?= esc(str_replace('_', ' ', $d['jenis_dokumen'])) ?></p>
+                    <p class="text-gray-500 truncate text-xs"><?= esc($d['file_name']) ?></p>
+                </div>
+                <a href="<?= base_url('sales/prospek/dokumen/' . $d['id']) ?>" class="text-primary-500 hover:text-primary-700 flex-shrink-0" title="Download">
+                    <i class="fa-solid fa-download text-xs"></i>
+                </a>
+            </div>
+            <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+    </div>
+
+    <!-- Riwayat Status -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 class="text-base font-semibold text-gray-800 mb-4">Riwayat Status</h3>
+        <?php if (empty($history)): ?>
+            <p class="text-sm text-gray-400 italic">Belum ada riwayat.</p>
+        <?php else: ?>
+        <ol class="relative border-l border-gray-200 ml-3 space-y-4">
+            <?php foreach ($history as $h): ?>
+            <li class="ml-4">
+                <span class="absolute -left-1.5 w-3 h-3 bg-primary-500 rounded-full mt-1.5"></span>
+                <p class="text-xs text-gray-500"><?= esc($h['changed_at']) ?> · <?= esc($h['changed_by_name'] ?? 'sistem') ?></p>
+                <p class="text-sm mt-0.5">
+                    <?php if ($h['status_from']): ?>
+                    <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-gray-100"><?= esc($h['status_from']) ?></span>
+                    <i class="fa-solid fa-arrow-right text-gray-400 mx-1 text-xs"></i>
+                    <?php endif; ?>
+                    <span class="font-mono text-xs px-1.5 py-0.5 rounded <?= status_badge_class($h['status_to']) ?>"><?= esc($h['status_to']) ?></span>
+                </p>
+                <?php if (! empty($h['catatan'])): ?>
+                <p class="text-xs text-gray-600 italic mt-0.5"><?= esc($h['catatan']) ?></p>
+                <?php endif; ?>
+            </li>
+            <?php endforeach; ?>
+        </ol>
+        <?php endif; ?>
+    </div>
+</div>
+
+<!-- Modal Return ke Sales -->
+<?php if ($pengajuan['status'] === 'UNDER_REVIEW'): ?>
+<div id="modalReturn" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+        <h3 class="text-base font-semibold text-gray-800 mb-1">Return Pengajuan ke Sales</h3>
+        <p class="text-xs text-gray-500 mb-4">Jelaskan apa yang perlu diperbaiki oleh Sales.</p>
+
+        <form action="<?= base_url('analis/antrian/return-sales/' . $pengajuan['id']) ?>" method="post">
+            <?= csrf_field() ?>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Catatan untuk Sales <span class="text-red-500">*</span></label>
+            <textarea name="catatan" rows="4" required placeholder="Contoh: Dokumen usaha belum lengkap, mohon upload SIUP atau SKU."
+                      class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm mb-4 focus:border-primary-500 focus:ring-1 focus:ring-primary-500"></textarea>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="document.getElementById('modalReturn').classList.add('hidden')"
+                        class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Batal</button>
+                <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium px-5 py-2 rounded-lg">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Kirim Return
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php endif; ?>
+
+<?= $this->endSection() ?>

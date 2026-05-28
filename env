@@ -31,6 +31,7 @@
 #--------------------------------------------------------------------
 
 database.default.hostname = localhost
+database.default.charset = utf8
 database.default.database = kreditur
 database.default.username = postgres
 database.default.password = postgres

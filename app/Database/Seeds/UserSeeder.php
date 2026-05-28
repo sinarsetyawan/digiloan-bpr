@@ -8,29 +8,73 @@ class UserSeeder extends Seeder
 {
     public function run()
     {
+        $now = date('Y-m-d H:i:s');
+
         $data = [
             [
                 'username'     => 'admin',
                 'email'        => 'admin@bpr.kreditur.id',
-                'password'     => password_hash('admin123', PASSWORD_BCRYPT),
+                'password'     => password_hash('admin@bpr.kreditur.id', PASSWORD_BCRYPT),
+                'pin'          => password_hash('123456', PASSWORD_BCRYPT),
                 'nama_lengkap' => 'Administrator',
                 'role'         => 'admin',
+                'cabang_id'    => 1,
                 'is_active'    => 1,
-                'created_at'   => date('Y-m-d H:i:s'),
-                'updated_at'   => date('Y-m-d H:i:s'),
             ],
             [
-                'username'     => 'staff',
-                'email'        => 'staff@bpr.kreditur.id',
-                'password'     => password_hash('staff123', PASSWORD_BCRYPT),
-                'nama_lengkap' => 'Staff Kreditur',
-                'role'         => 'staff',
+                'username'     => 'sales1',
+                'email'        => 'sales1@bpr.kreditur.id',
+                'password'     => password_hash('sales123', PASSWORD_BCRYPT),
+                'pin'          => null,
+                'nama_lengkap' => 'Sales Officer 1',
+                'role'         => 'sales',
+                'cabang_id'    => 1,
                 'is_active'    => 1,
-                'created_at'   => date('Y-m-d H:i:s'),
-                'updated_at'   => date('Y-m-d H:i:s'),
+            ],
+            [
+                'username'     => 'analis1',
+                'email'        => 'analis1@bpr.kreditur.id',
+                'password'     => password_hash('analis123', PASSWORD_BCRYPT),
+                'pin'          => null,
+                'nama_lengkap' => 'Analis Kredit 1',
+                'role'         => 'analis',
+                'cabang_id'    => 1,
+                'is_active'    => 1,
+            ],
+            [
+                'username'     => 'pimpinan1',
+                'email'        => 'pimpinan1@bpr.kreditur.id',
+                'password'     => password_hash('pimpinan123', PASSWORD_BCRYPT),
+                'pin'          => password_hash('654321', PASSWORD_BCRYPT),
+                'nama_lengkap' => 'Pimpinan Cabang 1',
+                'role'         => 'pimpinan',
+                'cabang_id'    => 1,
+                'is_active'    => 1,
             ],
         ];
 
-        $this->db->table('s_users')->insertBatch($data);
+        $table = $this->db->table('s_users');
+
+        foreach ($data as $row) {
+            $exists = $this->db->table('s_users')
+                ->where('username', $row['username'])
+                ->orWhere('email', $row['email'])
+                ->countAllResults() > 0;
+
+            if ($exists) {
+                // Update existing user dengan data baru (kecuali tidak overwrite password kalau sudah ada)
+                $update = $row;
+                unset($update['username']); // jangan ubah username
+                $update['updated_at'] = $now;
+                $this->db->table('s_users')
+                    ->where('username', $row['username'])
+                    ->orWhere('email', $row['email'])
+                    ->update($update);
+            } else {
+                $row['created_at'] = $now;
+                $row['updated_at'] = $now;
+                $table->insert($row);
+            }
+        }
     }
 }

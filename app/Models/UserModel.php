@@ -16,9 +16,12 @@ class UserModel extends Model
         'username',
         'email',
         'password',
+        'pin',
         'nama_lengkap',
         'role',
+        'cabang_id',
         'is_active',
+        'is_blacklisted',
         'last_login',
     ];
 
@@ -27,9 +30,10 @@ class UserModel extends Model
     protected $updatedField  = 'updated_at';
 
     protected $validationRules = [
-        'username' => 'required|min_length[3]|max_length[100]|is_unique[s_users.username,id,{id}]',
-        'email'    => 'required|valid_email|is_unique[s_users.email,id,{id}]',
-        'password' => 'required|min_length[6]',
+        'username'     => 'required|min_length[3]|max_length[100]|is_unique[s_users.username,id,{id}]',
+        'email'        => 'required|valid_email|is_unique[s_users.email,id,{id}]',
+        'nama_lengkap' => 'required|min_length[3]|max_length[200]',
+        'role'         => 'required|in_list[sales,analis,pimpinan,admin]',
     ];
 
     protected $validationMessages = [
@@ -41,28 +45,30 @@ class UserModel extends Model
             'required'  => 'Email wajib diisi.',
             'is_unique' => 'Email sudah terdaftar.',
         ],
-        'password' => [
-            'required'   => 'Password wajib diisi.',
-            'min_length' => 'Password minimal 6 karakter.',
+        'role' => [
+            'in_list' => 'Role harus salah satu dari: sales, analis, pimpinan, admin.',
         ],
     ];
 
-    /**
-     * Cari user berdasarkan username atau email
-     */
     public function findByUsernameOrEmail(string $login): array|null
     {
         return $this->where('username', $login)
                     ->orWhere('email', $login)
                     ->where('is_active', 1)
+                    ->where('is_blacklisted', 0)
                     ->first();
     }
 
-    /**
-     * Update last_login timestamp
-     */
     public function updateLastLogin(int $id): void
     {
         $this->update($id, ['last_login' => date('Y-m-d H:i:s')]);
+    }
+
+    public function listWithCabang(int $perPage = 15)
+    {
+        return $this->select('s_users.*, s_master_cabang.nama_cabang')
+                    ->join('s_master_cabang', 's_master_cabang.id = s_users.cabang_id', 'left')
+                    ->orderBy('s_users.id', 'DESC')
+                    ->paginate($perPage);
     }
 }

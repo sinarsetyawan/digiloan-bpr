@@ -1,0 +1,217 @@
+<aside id="sidebar"
+       class="fixed top-0 left-0 h-full w-64 z-40 flex flex-col overflow-y-auto
+              bg-white border-r border-gray-200 shadow-sm
+              -translate-x-full lg:translate-x-0">
+
+    <!-- ── Brand ── -->
+    <div class="brand-wrap flex items-center gap-3 px-5 py-[18px] border-b border-gray-100 flex-shrink-0">
+        <div class="w-9 h-9 bg-primary-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md shadow-blue-300/40">
+            <i class="fa-solid fa-landmark text-white text-base"></i>
+        </div>
+        <div class="brand-name min-w-0">
+            <h1 class="text-gray-900 font-bold text-[13px] leading-tight truncate"><?= APP_NAME ?></h1>
+            <span class="text-primary-500 text-[10px] font-semibold tracking-wider uppercase">Admin Panel</span>
+        </div>
+    </div>
+
+    <!-- ── Navigation (role-based) ── -->
+    <?php $__role = session('role'); ?>
+    <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+
+        <!-- ─ Menu Utama (semua role) ─ -->
+        <p class="sidebar-label text-gray-400 text-[10px] font-bold uppercase tracking-widest px-3 pt-1 pb-2">
+            Menu Utama
+        </p>
+
+        <a href="<?= base_url('dashboard') ?>"
+           data-href="<?= base_url('dashboard') ?>"
+           class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                  hover:bg-blue-50 hover:text-blue-600 transition-all group">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                         bg-gray-100 group-hover:bg-blue-100 flex-shrink-0 transition-all">
+                <i class="fa-solid fa-gauge-high text-sm"></i>
+            </span>
+            <span class="sidebar-text text-sm font-medium">Dashboard</span>
+        </a>
+
+        <?php /* ════════════════ MODUL SALES ════════════════ */ ?>
+        <?php if (in_array($__role, ['sales', 'admin'], true)): ?>
+        <p class="sidebar-label text-gray-400 text-[10px] font-bold uppercase tracking-widest px-3 pt-4 pb-2">
+            Sales
+        </p>
+
+        <a href="<?= base_url('sales/pipeline') ?>"
+           data-href="<?= base_url('sales/pipeline') ?>"
+           class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                  hover:bg-blue-50 hover:text-blue-600 transition-all group">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                         bg-gray-100 group-hover:bg-blue-100 flex-shrink-0 transition-all">
+                <i class="fa-solid fa-users text-sm"></i>
+            </span>
+            <span class="sidebar-text text-sm font-medium">Sales Pipeline</span>
+        </a>
+
+        <a href="<?= base_url('sales/prospek') ?>"
+           data-href="<?= base_url('sales/prospek') ?>"
+           class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                  hover:bg-blue-50 hover:text-blue-600 transition-all group">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                         bg-gray-100 group-hover:bg-blue-100 flex-shrink-0 transition-all">
+                <i class="fa-solid fa-file-invoice-dollar text-sm"></i>
+            </span>
+            <span class="sidebar-text text-sm font-medium">Prospek Pengajuan</span>
+        </a>
+        <?php endif; ?>
+
+        <?php /* ════════════════ MODUL ANALIS (placeholder) ════════════════ */ ?>
+        <?php if (in_array($__role, ['analis', 'admin'], true)): ?>
+        <p class="sidebar-label text-gray-400 text-[10px] font-bold uppercase tracking-widest px-3 pt-4 pb-2">
+            Analis Kredit
+        </p>
+        <a href="<?= base_url('analis/antrian') ?>"
+           data-href="<?= base_url('analis/antrian') ?>"
+           class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                  hover:bg-blue-50 hover:text-blue-600 transition-all group">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                         bg-gray-100 group-hover:bg-blue-100 transition-colors flex-shrink-0">
+                <i class="fa-solid fa-magnifying-glass-chart text-sm"></i>
+            </span>
+            <span class="sidebar-text text-sm font-medium">Antrian Analisa</span>
+        </a>
+        <?php endif; ?>
+
+        <?php /* ════════════════ MODUL PIMPINAN (placeholder) ════════════════ */ ?>
+        <?php if (in_array($__role, ['pimpinan', 'admin'], true)): ?>
+        <p class="sidebar-label text-gray-400 text-[10px] font-bold uppercase tracking-widest px-3 pt-4 pb-2">
+            Pimpinan
+        </p>
+        <div class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-300 cursor-not-allowed">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg bg-gray-100 flex-shrink-0">
+                <i class="fa-solid fa-circle-check text-sm"></i>
+            </span>
+            <span class="sidebar-text text-sm font-medium flex-1">Antrian Approval</span>
+            <span class="text-[9px] bg-gray-100 text-gray-400 px-1.5 py-0.5 rounded-full font-bold">SOON</span>
+        </div>
+        <?php endif; ?>
+
+        <?php /* ════════════════ MODUL ADMIN ════════════════ */ ?>
+        <?php if ($__role === 'admin'): ?>
+        <p class="sidebar-label text-gray-400 text-[10px] font-bold uppercase tracking-widest px-3 pt-4 pb-2">
+            Administrasi
+        </p>
+
+        <a href="<?= base_url('admin/users') ?>"
+           data-href="<?= base_url('admin/users') ?>"
+           class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                  hover:bg-blue-50 hover:text-blue-600 transition-all group">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                         bg-gray-100 group-hover:bg-blue-100 flex-shrink-0 transition-all">
+                <i class="fa-solid fa-user-shield text-sm"></i>
+            </span>
+            <span class="sidebar-text text-sm font-medium">Manajemen User</span>
+        </a>
+
+        <div class="nav-item" data-submenu="master">
+            <a href="#" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                               hover:bg-blue-50 hover:text-blue-600 transition-all group cursor-pointer">
+                <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                             bg-gray-100 group-hover:bg-blue-100 flex-shrink-0 transition-all">
+                    <i class="fa-solid fa-database text-sm"></i>
+                </span>
+                <span class="sidebar-text text-sm font-medium flex-1">Master Data</span>
+                <i class="fa-solid fa-chevron-right submenu-arrow text-[10px] text-gray-400 transition-transform duration-200"></i>
+            </a>
+            <div class="submenu" id="submenu-master">
+                <div class="pl-11 pb-1 pt-0.5 space-y-0.5">
+                    <a href="<?= base_url('admin/master/cabang') ?>"
+                       data-href="<?= base_url('admin/master/cabang') ?>"
+                       class="submenu-link flex items-center gap-2 px-3 py-2 text-[13px] text-gray-500
+                              hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all">
+                        <i class="sub-dot fa-solid fa-circle text-[5px] text-gray-300"></i> Cabang
+                    </a>
+                    <a href="<?= base_url('admin/master/jenis-usaha') ?>"
+                       data-href="<?= base_url('admin/master/jenis-usaha') ?>"
+                       class="submenu-link flex items-center gap-2 px-3 py-2 text-[13px] text-gray-500
+                              hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all">
+                        <i class="sub-dot fa-solid fa-circle text-[5px] text-gray-300"></i> Jenis Usaha
+                    </a>
+                    <a href="<?= base_url('admin/master/jenis-agunan') ?>"
+                       data-href="<?= base_url('admin/master/jenis-agunan') ?>"
+                       class="submenu-link flex items-center gap-2 px-3 py-2 text-[13px] text-gray-500
+                              hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all">
+                        <i class="sub-dot fa-solid fa-circle text-[5px] text-gray-300"></i> Jenis Agunan
+                    </a>
+                    <a href="<?= base_url('admin/master/produk-kredit') ?>"
+                       data-href="<?= base_url('admin/master/produk-kredit') ?>"
+                       class="submenu-link flex items-center gap-2 px-3 py-2 text-[13px] text-gray-500
+                              hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all">
+                        <i class="sub-dot fa-solid fa-circle text-[5px] text-gray-300"></i> Produk Kredit
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <a href="<?= base_url('admin/parameter') ?>"
+           data-href="<?= base_url('admin/parameter') ?>"
+           class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                  hover:bg-blue-50 hover:text-blue-600 transition-all group">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                         bg-gray-100 group-hover:bg-blue-100 flex-shrink-0 transition-all">
+                <i class="fa-solid fa-sliders text-sm"></i>
+            </span>
+            <span class="sidebar-text text-sm font-medium">Parameter Sistem</span>
+        </a>
+
+        <a href="<?= base_url('admin/audit-trail') ?>"
+           data-href="<?= base_url('admin/audit-trail') ?>"
+           class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                  hover:bg-blue-50 hover:text-blue-600 transition-all group">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                         bg-gray-100 group-hover:bg-blue-100 flex-shrink-0 transition-all">
+                <i class="fa-solid fa-clipboard-list text-sm"></i>
+            </span>
+            <span class="sidebar-text text-sm font-medium">Audit Trail</span>
+        </a>
+        <?php endif; ?>
+
+        <?php /* ════════════════ Profil (semua role) ════════════════ */ ?>
+        <p class="sidebar-label text-gray-400 text-[10px] font-bold uppercase tracking-widest px-3 pt-4 pb-2">
+            Akun
+        </p>
+        <a href="<?= base_url('profil') ?>"
+           data-href="<?= base_url('profil') ?>"
+           class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                  hover:bg-blue-50 hover:text-blue-600 transition-all group">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                         bg-gray-100 group-hover:bg-blue-100 flex-shrink-0 transition-all">
+                <i class="fa-solid fa-user-gear text-sm"></i>
+            </span>
+            <span class="sidebar-text text-sm font-medium">Profil Saya</span>
+        </a>
+
+    </nav>
+
+    <!-- ── User Profile at bottom ── -->
+    <div class="flex-shrink-0 border-t border-gray-100 px-4 py-3.5">
+        <div class="user-wrap flex items-center gap-3">
+            <div class="w-9 h-9 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl
+                        flex items-center justify-center flex-shrink-0 shadow shadow-blue-300/40">
+                <i class="fa-solid fa-user text-white text-sm"></i>
+            </div>
+            <div class="user-info flex-1 min-w-0">
+                <p class="text-gray-800 text-[13px] font-semibold truncate">
+                    <?= esc(session('nama_lengkap') ?? session('username') ?? 'Admin') ?>
+                </p>
+                <p class="text-gray-400 text-[11px] truncate capitalize">
+                    <?= esc(session('role') ?? 'Administrator') ?>
+                </p>
+            </div>
+            <a href="<?= base_url('logout') ?>"
+               class="user-logout w-8 h-8 flex items-center justify-center rounded-lg
+                      hover:bg-red-50 transition-all group flex-shrink-0" title="Logout">
+                <i class="fa-solid fa-arrow-right-from-bracket text-gray-400 group-hover:text-red-500 text-sm transition-colors"></i>
+            </a>
+        </div>
+    </div>
+
+</aside>

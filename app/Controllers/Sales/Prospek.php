@@ -1,0 +1,338 @@
+<?php
+
+namespace App\Controllers\Sales;
+
+use App\Controllers\BaseController;
+use App\Models\PengajuanModel;
+use App\Models\DebiturModel;
+use App\Models\ProdukKreditModel;
+use App\Models\CabangModel;
+use App\Models\EmergencyContactModel;
+use App\Models\DokumenUploadModel;
+use App\Models\StatusHistoryModel;
+
+class Prospek extends BaseController
+{
+    protected PengajuanModel $pengajuanModel;
+    protected EmergencyContactModel $ecModel;
+    protected DokumenUploadModel $dokumenModel;
+
+    public function __construct()
+    {
+        $this->pengajuanModel = new PengajuanModel();
+        $this->ecModel        = new EmergencyContactModel();
+        $this->dokumenModel   = new DokumenUploadModel();
+    }
+
+    public function index(): string
+    {
+        $keyword = $this->request->getGet('q');
+        $status  = $this->request->getGet('status');
+        $rows    = $this->pengajuanModel->paginateWithDebitur($status, $keyword, 15);
+
+        return view('sales/prospek/index', [
+            'page_title'    => 'Prospek Pengajuan',
+            'page_subtitle' => 'Pengajuan kredit yang sedang diproses',
+            'rows'          => $rows,
+            'pager'         => $this->pengajuanModel->pager,
+            'keyword'       => $keyword,
+            'statusFilter'  => $status,
+        ]);
+    }
+
+    public function create(int $debiturId): string
+    {
+        $debitur = (new DebiturModel())->find($debiturId);
+        if ($debitur === null) {
+            return redirect()->to('/sales/pipeline')->with('error', 'Debitur tidak ditemukan.');
+        }
+
+        return view('sales/prospek/form', [
+            'page_title'  => 'Buat Pengajuan Kredit',
+            'pengajuan'   => null,
+            'debitur'     => $debitur,
+            'emergency'   => null,
+            'produks'     => (new ProdukKreditModel())->where('is_active', 1)->findAll(),
+            'cabangs'     => (new CabangModel())->where('is_active', 1)->findAll(),
+        ]);
+    }
+
+    public function store()
+    {
+        $rules = [
+            'debitur_id'       => 'required|integer',
+            'cabang_id'        => 'required|integer',
+            'produk_kredit_id' => 'required|integer',
+            'plafond_diajukan' => 'required|integer|greater_than[0]',
+            'tenor_bulan'      => 'required|integer|greater_than[0]',
+            'tujuan_kredit'    => 'required|in_list[Modal Usaha,Investasi]',
+            'ec_nama'          => 'required|max_length[200]',
+            'ec_no_hp'         => 'required|max_length[25]',
+            'ec_hubungan'      => 'required|in_list[Keluarga,Rekan,Lainnya]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        $data = [
+            'debitur_id'       => (int) $this->request->getPost('debitur_id'),
+            'cabang_id'        => (int) $this->request->getPost('cabang_id'),
+            'produk_kredit_id' => (int) $this->request->getPost('produk_kredit_id'),
+            'plafond_diajukan' => (int) $this->request->getPost('plafond_diajukan'),
+            'tenor_bulan'      => (int) $this->request->getPost('tenor_bulan'),
+            'tujuan_kredit'    => $this->request->getPost('tujuan_kredit'),
+            'narasi_tujuan'    => $this->request->getPost('narasi_tujuan'),
+            'status'           => 'DRAFT',
+            'created_by'       => session('user_id'),
+        ];
+
+        $this->pengajuanModel->insert($data);
+        $pengajuanId = $this->pengajuanModel->getInsertID();
+
+        $this->ecModel->insert([
+            'pengajuan_id' => $pengajuanId,
+            'nama'         => $this->request->getPost('ec_nama'),
+            'alamat'       => $this->request->getPost('ec_alamat'),
+            'no_hp'        => $this->request->getPost('ec_no_hp'),
+            'hubungan'     => $this->request->getPost('ec_hubungan'),
+        ]);
+
+        audit_log('s_pengajuan', $pengajuanId, 'create', null, $data);
+
+        return redirect()->to('/sales/prospek/view/' . $pengajuanId)
+            ->with('success', 'Pengajuan dibuat (status DRAFT). Lengkapi dokumen lalu submit ke Analis.');
+    }
+
+    public function edit(int $id): string
+    {
+        $pengajuan = $this->pengajuanModel->find($id);
+        if ($pengajuan === null) {
+            return redirect()->to('/sales/prospek')->with('error', 'Pengajuan tidak ditemukan.');
+        }
+        if (! in_array($pengajuan['status'], ['DRAFT', 'PROSPEK', 'NEED_REVISION'], true)) {
+            return redirect()->to('/sales/prospek/view/' . $id)->with('error', 'Pengajuan tidak bisa diedit di status saat ini.');
+        }
+
+        $debitur = (new DebiturModel())->find($pengajuan['debitur_id']);
+
+        return view('sales/prospek/form', [
+            'page_title' => 'Edit Pengajuan',
+            'pengajuan'  => $pengajuan,
+            'debitur'    => $debitur,
+            'emergency'  => $this->ecModel->where('pengajuan_id', $id)->first(),
+            'produks'    => (new ProdukKreditModel())->where('is_active', 1)->findAll(),
+            'cabangs'    => (new CabangModel())->where('is_active', 1)->findAll(),
+        ]);
+    }
+
+    public function update(int $id)
+    {
+        $current = $this->pengajuanModel->find($id);
+        if ($current === null) {
+            return redirect()->to('/sales/prospek')->with('error', 'Pengajuan tidak ditemukan.');
+        }
+        if (! in_array($current['status'], ['DRAFT', 'PROSPEK', 'NEED_REVISION'], true)) {
+            return redirect()->to('/sales/prospek/view/' . $id)->with('error', 'Pengajuan tidak bisa diedit di status saat ini.');
+        }
+
+        $rules = [
+            'cabang_id'        => 'required|integer',
+            'produk_kredit_id' => 'required|integer',
+            'plafond_diajukan' => 'required|integer|greater_than[0]',
+            'tenor_bulan'      => 'required|integer|greater_than[0]',
+            'tujuan_kredit'    => 'required|in_list[Modal Usaha,Investasi]',
+            'ec_nama'          => 'required|max_length[200]',
+            'ec_no_hp'         => 'required|max_length[25]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        $data = [
+            'cabang_id'        => (int) $this->request->getPost('cabang_id'),
+            'produk_kredit_id' => (int) $this->request->getPost('produk_kredit_id'),
+            'plafond_diajukan' => (int) $this->request->getPost('plafond_diajukan'),
+            'tenor_bulan'      => (int) $this->request->getPost('tenor_bulan'),
+            'tujuan_kredit'    => $this->request->getPost('tujuan_kredit'),
+            'narasi_tujuan'    => $this->request->getPost('narasi_tujuan'),
+        ];
+
+        $this->pengajuanModel->update($id, $data);
+
+        $ec = $this->ecModel->where('pengajuan_id', $id)->first();
+        $ecData = [
+            'nama'     => $this->request->getPost('ec_nama'),
+            'alamat'   => $this->request->getPost('ec_alamat'),
+            'no_hp'    => $this->request->getPost('ec_no_hp'),
+            'hubungan' => $this->request->getPost('ec_hubungan'),
+        ];
+        if ($ec) {
+            $this->ecModel->update($ec['id'], $ecData);
+        } else {
+            $this->ecModel->insert(array_merge(['pengajuan_id' => $id], $ecData));
+        }
+
+        audit_log('s_pengajuan', $id, 'update', $current, $data);
+
+        return redirect()->to('/sales/prospek/view/' . $id)->with('success', 'Pengajuan diperbarui.');
+    }
+
+    public function view(int $id): string
+    {
+        $pengajuan = $this->pengajuanModel->findFullDetail($id);
+        if ($pengajuan === null) {
+            return redirect()->to('/sales/prospek')->with('error', 'Pengajuan tidak ditemukan.');
+        }
+
+        $history = (new StatusHistoryModel())->getHistory($id);
+
+        return view('sales/prospek/view', [
+            'page_title' => 'Detail Pengajuan',
+            'pengajuan'  => $pengajuan,
+            'history'    => $history,
+        ]);
+    }
+
+    public function delete(int $id)
+    {
+        $current = $this->pengajuanModel->find($id);
+        if ($current === null) return redirect()->to('/sales/prospek')->with('error', 'Pengajuan tidak ditemukan.');
+        if (! in_array($current['status'], ['DRAFT', 'PROSPEK'], true)) {
+            return redirect()->to('/sales/prospek')->with('error', 'Hanya pengajuan DRAFT/PROSPEK yang bisa dihapus.');
+        }
+        $this->pengajuanModel->delete($id);
+        audit_log('s_pengajuan', $id, 'delete', $current, null);
+        return redirect()->to('/sales/prospek')->with('success', 'Pengajuan dihapus.');
+    }
+
+    public function uploadDokumen(int $id)
+    {
+        $pengajuan = $this->pengajuanModel->find($id);
+        if ($pengajuan === null) {
+            return redirect()->to('/sales/prospek')->with('error', 'Pengajuan tidak ditemukan.');
+        }
+
+        $rules = [
+            'jenis_dokumen' => 'required|in_list[ktp,kk,dokumen_usaha,dokumen_agunan,lainnya]',
+            'file'          => 'uploaded[file]|max_size[file,5120]|ext_in[file,jpg,jpeg,png,pdf]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->with('errors', $this->validator->getErrors());
+        }
+
+        $file = $this->request->getFile('file');
+        if (! $file->isValid()) {
+            return redirect()->back()->with('error', 'File tidak valid.');
+        }
+
+        $targetDir = WRITEPATH . 'uploads/dokumen/' . $id;
+        if (! is_dir($targetDir)) {
+            mkdir($targetDir, 0775, true);
+        }
+
+        $newName = $file->getRandomName();
+        $file->move($targetDir, $newName);
+
+        $this->dokumenModel->insert([
+            'pengajuan_id'  => $id,
+            'jenis_dokumen' => $this->request->getPost('jenis_dokumen'),
+            'file_name'     => $file->getClientName(),
+            'file_path'     => 'uploads/dokumen/' . $id . '/' . $newName,
+            'mime_type'     => $file->getClientMimeType(),
+            'file_size'     => $file->getSize(),
+            'uploaded_by'   => session('user_id'),
+        ]);
+
+        audit_log('s_dokumen_upload', $this->dokumenModel->getInsertID(), 'create', null, ['pengajuan_id' => $id, 'file_name' => $file->getClientName()]);
+
+        return redirect()->to('/sales/prospek/view/' . $id)->with('success', 'Dokumen berhasil diupload.');
+    }
+
+    public function dokumen(int $id)
+    {
+        $dok = $this->dokumenModel->find($id);
+        if ($dok === null) {
+            return redirect()->back()->with('error', 'Dokumen tidak ditemukan.');
+        }
+        $filePath = WRITEPATH . $dok['file_path'];
+        if (! is_file($filePath)) {
+            return redirect()->back()->with('error', 'File tidak ada di server.');
+        }
+        return $this->response->download($filePath, null)->setFileName($dok['file_name']);
+    }
+
+    public function dokumenDelete(int $id)
+    {
+        $dok = $this->dokumenModel->find($id);
+        if ($dok === null) {
+            return redirect()->back()->with('error', 'Dokumen tidak ditemukan.');
+        }
+        $pengajuanId = $dok['pengajuan_id'];
+
+        $filePath = WRITEPATH . $dok['file_path'];
+        if (is_file($filePath)) {
+            @unlink($filePath);
+        }
+
+        $this->dokumenModel->delete($id);
+        audit_log('s_dokumen_upload', $id, 'delete', $dok, null);
+
+        return redirect()->to('/sales/prospek/view/' . $pengajuanId)->with('success', 'Dokumen dihapus.');
+    }
+
+    public function submitToAnalis(int $id)
+    {
+        $pengajuan = $this->pengajuanModel->find($id);
+        if ($pengajuan === null) {
+            return redirect()->to('/sales/prospek')->with('error', 'Pengajuan tidak ditemukan.');
+        }
+
+        // Cek dokumen wajib (KTP, KK, Dokumen Usaha, Dokumen Agunan)
+        $wajib  = ['ktp', 'kk', 'dokumen_usaha', 'dokumen_agunan'];
+        $upload = $this->dokumenModel->where('pengajuan_id', $id)->findAll();
+        $jenis  = array_column($upload, 'jenis_dokumen');
+        $missing = array_diff($wajib, $jenis);
+
+        if (! empty($missing)) {
+            return redirect()->to('/sales/prospek/view/' . $id)
+                ->with('error', 'Dokumen belum lengkap: ' . implode(', ', $missing));
+        }
+
+        // Generate no_aplikasi jika belum ada
+        if (empty($pengajuan['no_aplikasi'])) {
+            $noAplikasi = $this->pengajuanModel->generateNoAplikasi((int) $pengajuan['cabang_id']);
+            $this->pengajuanModel->update($id, [
+                'no_aplikasi'  => $noAplikasi,
+                'submitted_at' => date('Y-m-d H:i:s'),
+            ]);
+        }
+
+        $currentStatus = $pengajuan['status'];
+
+        if ($currentStatus === 'NEED_REVISION') {
+            // Revisi dari Sales setelah dikembalikan Analis → kembali ke UNDER_REVIEW (analis yang sama)
+            $ok     = transition_status($id, 'UNDER_REVIEW', 'Revisi Sales selesai, dikirim ulang ke Analis.');
+            $target = 'UNDER_REVIEW';
+        } else {
+            // Pengajuan baru (DRAFT / PROSPEK) → masuk antrian analis baru
+            if ($currentStatus === 'DRAFT') {
+                transition_status($id, 'PROSPEK', 'Sales menyiapkan pengajuan.');
+            }
+            $ok     = transition_status($id, 'NEW_SUBMISSION', 'Disubmit Sales ke Analis.');
+            $target = 'NEW_SUBMISSION';
+        }
+
+        if (! $ok) {
+            return redirect()->to('/sales/prospek/view/' . $id)
+                ->with('error', 'Transisi status gagal. Status saat ini: ' . $currentStatus);
+        }
+
+        audit_log('s_pengajuan', $id, 'status', $pengajuan, ['status' => $target]);
+
+        return redirect()->to('/sales/prospek/view/' . $id)
+            ->with('success', 'Pengajuan berhasil dikirim ke Analis Kredit.');
+    }
+}
