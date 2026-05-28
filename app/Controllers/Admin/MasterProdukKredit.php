@@ -33,7 +33,7 @@ class MasterProdukKredit extends BaseController
     public function store()
     {
         if (! $this->validate([
-            'kode' => 'required|max_length[20]|is_unique[s_master_produk_kredit.kode]',
+            'kode' => 'required|max_length[20]|is_unique[master_produk_kredit.kode]',
             'nama' => 'required|max_length[150]',
             'bunga_default_tahun' => 'required|decimal',
             'tenor_max_bulan'     => 'required|integer',
@@ -51,7 +51,7 @@ class MasterProdukKredit extends BaseController
             'is_active'           => (int) $this->request->getPost('is_active'),
         ];
         $this->model->insert($data);
-        audit_log('s_master_produk_kredit', $this->model->getInsertID(), 'create', null, $data);
+        audit_log('master_produk_kredit', $this->model->getInsertID(), 'create', null, $data);
         return redirect()->to('/admin/master/produk-kredit')->with('success', 'Produk kredit dibuat.');
     }
 
@@ -67,7 +67,7 @@ class MasterProdukKredit extends BaseController
         $current = $this->model->find($id);
         if ($current === null) return redirect()->to('/admin/master/produk-kredit')->with('error', 'Data tidak ditemukan.');
         if (! $this->validate([
-            'kode' => "required|max_length[20]|is_unique[s_master_produk_kredit.kode,id,{$id}]",
+            'kode' => "required|max_length[20]|is_unique[master_produk_kredit.kode,id,{$id}]",
             'nama' => 'required|max_length[150]',
             'bunga_default_tahun' => 'required|decimal',
             'tenor_max_bulan'     => 'required|integer',
@@ -84,7 +84,7 @@ class MasterProdukKredit extends BaseController
             'is_active'           => (int) $this->request->getPost('is_active'),
         ];
         $this->model->update($id, $data);
-        audit_log('s_master_produk_kredit', $id, 'update', $current, $data);
+        audit_log('master_produk_kredit', $id, 'update', $current, $data);
         return redirect()->to('/admin/master/produk-kredit')->with('success', 'Produk kredit diperbarui.');
     }
 
@@ -93,7 +93,7 @@ class MasterProdukKredit extends BaseController
         $current = $this->model->find($id);
         if ($current === null) return redirect()->to('/admin/master/produk-kredit')->with('error', 'Data tidak ditemukan.');
         $this->model->delete($id);
-        audit_log('s_master_produk_kredit', $id, 'delete', $current, null);
+        audit_log('master_produk_kredit', $id, 'delete', $current, null);
         return redirect()->to('/admin/master/produk-kredit')->with('success', 'Produk kredit dihapus.');
     }
 }

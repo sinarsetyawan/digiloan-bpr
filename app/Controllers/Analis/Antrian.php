@@ -32,26 +32,26 @@ class Antrian extends BaseController
 
         // Untuk tab proses/return/selesai: filter hanya milik analis ini
         $builder = $this->pengajuanModel
-            ->select('s_pengajuan.*, s_debitur.nama_lengkap as debitur_nama, s_debitur.nik, s_debitur.no_hp as debitur_hp, s_master_cabang.kode_cabang, s_master_produk_kredit.nama as produk_nama, s_users.nama_lengkap as sales_nama')
-            ->join('s_debitur', 's_debitur.id = s_pengajuan.debitur_id', 'left')
-            ->join('s_master_cabang', 's_master_cabang.id = s_pengajuan.cabang_id', 'left')
-            ->join('s_master_produk_kredit', 's_master_produk_kredit.id = s_pengajuan.produk_kredit_id', 'left')
-            ->join('s_users', 's_users.id = s_pengajuan.created_by', 'left')
-            ->where('s_pengajuan.status', $status);
+            ->select('pengajuan.*, debitur.nama_lengkap as debitur_nama, debitur.nik, debitur.no_hp as debitur_hp, master_cabang.kode_cabang, master_produk_kredit.nama as produk_nama, users.nama_lengkap as sales_nama')
+            ->join('debitur', 'debitur.id = pengajuan.debitur_id', 'left')
+            ->join('master_cabang', 'master_cabang.id = pengajuan.cabang_id', 'left')
+            ->join('master_produk_kredit', 'master_produk_kredit.id = pengajuan.produk_kredit_id', 'left')
+            ->join('users', 'users.id = pengajuan.created_by', 'left')
+            ->where('pengajuan.status', $status);
 
         if (in_array($tab, ['proses', 'return', 'selesai'], true)) {
-            $builder->where('s_pengajuan.assigned_analis_id', $analisId);
+            $builder->where('pengajuan.assigned_analis_id', $analisId);
         }
 
         if (! empty($keyword)) {
             $builder->groupStart()
-                    ->like('s_pengajuan.no_aplikasi', $keyword)
-                    ->orLike('s_debitur.nama_lengkap', $keyword)
-                    ->orLike('s_debitur.nik', $keyword)
+                    ->like('pengajuan.no_aplikasi', $keyword)
+                    ->orLike('debitur.nama_lengkap', $keyword)
+                    ->orLike('debitur.nik', $keyword)
                     ->groupEnd();
         }
 
-        $rows = $builder->orderBy('s_pengajuan.submitted_at', 'ASC')->paginate(15);
+        $rows = $builder->orderBy('pengajuan.submitted_at', 'ASC')->paginate(15);
 
         // Hitung badge masing-masing tab
         $counts = [];
@@ -94,7 +94,7 @@ class Antrian extends BaseController
             return redirect()->to('/analis/antrian')->with('error', 'Gagal mengubah status pengajuan.');
         }
 
-        audit_log('s_pengajuan', $id, 'status', $pengajuan, ['status' => 'UNDER_REVIEW', 'assigned_analis_id' => $analisId]);
+        audit_log('pengajuan', $id, 'status', $pengajuan, ['status' => 'UNDER_REVIEW', 'assigned_analis_id' => $analisId]);
 
         return redirect()->to('/analis/antrian/view/' . $id)->with('success', 'Pengajuan berhasil diambil. Silakan lanjutkan analisa.');
     }
@@ -117,7 +117,7 @@ class Antrian extends BaseController
             return redirect()->to('/analis/antrian/view/' . $id)->with('error', 'Gagal return pengajuan.');
         }
 
-        audit_log('s_pengajuan', $id, 'status', $pengajuan, ['status' => 'NEED_REVISION', 'catatan' => $catatan]);
+        audit_log('pengajuan', $id, 'status', $pengajuan, ['status' => 'NEED_REVISION', 'catatan' => $catatan]);
 
         return redirect()->to('/analis/antrian')->with('success', 'Pengajuan dikembalikan ke Sales untuk revisi.');
     }

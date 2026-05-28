@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Controllers\Analis;
+
+use App\Controllers\BaseController;
+use App\Models\AnalisaKeuanganModel;
+use App\Models\PengajuanModel;
+
+class AnalisaKeuangan extends BaseController
+{
+    protected AnalisaKeuanganModel $model;
+    protected PengajuanModel $pengajuanModel;
+
+    public function __construct()
+    {
+        $this->model          = new AnalisaKeuanganModel();
+        $this->pengajuanModel = new PengajuanModel();
+    }
+
+    public function index(int $pengajuanId): string
+    {
+        $pengajuan = $this->getPengajuanOrFail($pengajuanId);
+        if (! $pengajuan) {
+            return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan atau tidak bisa diakses.');
+        }
+
+        $existing = $this->model->findByPengajuan($pengajuanId);
+
+        return view('analis/analisa_keuangan/form', [
+            'page_title'    => 'Lembar Analisa 1 — Keuangan',
+            'page_subtitle' => 'No. Aplikasi: ' . ($pengajuan['no_aplikasi'] ?? '—') . ' | ' . ($pengajuan['debitur_nama'] ?? ''),
+            'pengajuan'     => $pengajuan,
+            'existing'      => $existing,
+        ]);
+    }
+
+    public function store(int $pengajuanId)
+    {
+        $pengajuan = $this->getPengajuanOrFail($pengajuanId);
+        if (! $pengajuan) {
+            return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan atau tidak bisa diakses.');
+        }
+
+        $input  = $this->request->getPost();
+        $kalkulasi = $this->model->kalkulasi($input);
+
+        $data = array_merge($kalkulasi, [
+            'pengajuan_id' => $pengajuanId,
+            'analis_id'    => (int) session('user_id'),
+        ]);
+
+        $existing = $this->model->findByPengajuan($pengajuanId);
+        if ($existing) {
+            $this->model->update($existing['id'], $data);
+            audit_log('analisa_keuangan', $existing['id'], 'update', $existing, $data);
+        } else {
+            $this->model->insert($data);
+            audit_log('analisa_keuangan', $this->model->getInsertID(), 'create', null, $data);
+        }
+
+        return redirect()->to('/analis/antrian/view/' . $pengajuanId)
+            ->with('success', 'Lembar Analisa 1 (Keuangan) berhasil disimpan.');
+    }
+
+    private function getPengajuanOrFail(int $id): ?array
+    {
+        $pengajuan = $this->pengajuanModel->findFullDetail($id);
+        if ($pengajuan === null) return null;
+
+        if (! in_array($pengajuan['status'], ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND'], true)) {
+            return null;
+        }
+
+        $analisId = (int) session('user_id');
+        $role     = session('role');
+        if ($role !== 'admin' && (int) ($pengajuan['assigned_analis_id'] ?? 0) !== $analisId) {
+            return null;
+        }
+
+        return $pengajuan;
+    }
+}

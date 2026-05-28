@@ -6,7 +6,7 @@ use CodeIgniter\Model;
 
 class DokumenUploadModel extends Model
 {
-    protected $table            = 's_dokumen_upload';
+    protected $table            = 'dokumen_upload';
     protected $primaryKey       = 'id';
     protected $returnType       = 'array';
     protected $useTimestamps    = true;

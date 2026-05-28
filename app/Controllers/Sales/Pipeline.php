@@ -56,7 +56,7 @@ class Pipeline extends BaseController
 
         $this->savePasangan($debiturId);
 
-        audit_log('s_debitur', $debiturId, 'create', null, $data);
+        audit_log('debitur', $debiturId, 'create', null, $data);
 
         return redirect()->to('/sales/pipeline')->with('success', 'Debitur berhasil ditambahkan.');
     }
@@ -84,7 +84,7 @@ class Pipeline extends BaseController
         }
 
         $rules = $this->debiturModel->getValidationRules();
-        $rules['nik'] = "required|exact_length[16]|is_unique[s_debitur.nik,id,{$id}]";
+        $rules['nik'] = "required|exact_length[16]|is_unique[debitur.nik,id,{$id}]";
 
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
@@ -96,7 +96,7 @@ class Pipeline extends BaseController
         $this->pasanganModel->where('debitur_id', $id)->delete();
         $this->savePasangan($id);
 
-        audit_log('s_debitur', $id, 'update', $current, $data);
+        audit_log('debitur', $id, 'update', $current, $data);
 
         return redirect()->to('/sales/pipeline')->with('success', 'Debitur berhasil diperbarui.');
     }
@@ -133,7 +133,7 @@ class Pipeline extends BaseController
             return redirect()->to('/sales/pipeline')->with('error', 'Debitur tidak ditemukan.');
         }
         $this->debiturModel->delete($id);
-        audit_log('s_debitur', $id, 'delete', $current, null);
+        audit_log('debitur', $id, 'delete', $current, null);
         return redirect()->to('/sales/pipeline')->with('success', 'Debitur dihapus.');
     }
 

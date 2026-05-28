@@ -53,10 +53,10 @@ class UserSeeder extends Seeder
             ],
         ];
 
-        $table = $this->db->table('s_users');
+        $table = $this->db->table('users');
 
         foreach ($data as $row) {
-            $exists = $this->db->table('s_users')
+            $exists = $this->db->table('users')
                 ->where('username', $row['username'])
                 ->orWhere('email', $row['email'])
                 ->countAllResults() > 0;
@@ -66,7 +66,7 @@ class UserSeeder extends Seeder
                 $update = $row;
                 unset($update['username']); // jangan ubah username
                 $update['updated_at'] = $now;
-                $this->db->table('s_users')
+                $this->db->table('users')
                     ->where('username', $row['username'])
                     ->orWhere('email', $row['email'])
                     ->update($update);

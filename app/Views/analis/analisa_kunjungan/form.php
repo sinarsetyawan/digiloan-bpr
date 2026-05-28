@@ -1,0 +1,231 @@
+<?= $this->extend('layouts/main') ?>
+
+<?= $this->section('content') ?>
+<div class="p-4 sm:p-6 max-w-5xl mx-auto space-y-5">
+
+    <a href="<?= base_url('analis/antrian/view/' . $pengajuan['id']) ?>" class="text-sm text-gray-500 hover:text-primary-600">
+        <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Detail Pengajuan
+    </a>
+
+    <form action="<?= base_url('analis/kunjungan/store/' . $pengajuan['id']) ?>" method="post" id="formKunjungan">
+        <?= csrf_field() ?>
+
+        <!-- OTS -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
+            <h3 class="text-base font-semibold text-gray-800">Data Lapangan (OTS)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-blue-50 border border-blue-100 rounded-lg p-3 md:col-span-2 grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                    <div><span class="text-gray-500 block">No. Aplikasi</span><b><?= esc($pengajuan['no_aplikasi'] ?? '—') ?></b></div>
+                    <div><span class="text-gray-500 block">Debitur</span><b><?= esc($pengajuan['debitur_nama'] ?? '—') ?></b></div>
+                    <div><span class="text-gray-500 block">No. HP</span><?= esc($pengajuan['debitur_hp'] ?? '—') ?></div>
+                    <div><span class="text-gray-500 block">Tujuan</span><?= esc($pengajuan['tujuan_kredit'] ?? '—') ?></div>
+                </div>
+                <div>
+                    <label class="lbl">Nama Orang yang Ditemui</label>
+                    <input type="text" name="nama_yang_ditemui" value="<?= esc(old('nama_yang_ditemui', $existing['nama_yang_ditemui'] ?? '')) ?>" class="ipt">
+                </div>
+                <div>
+                    <label class="lbl">Hubungan dengan Pemohon</label>
+                    <select name="hubungan_pemohon" class="ipt bg-white">
+                        <option value="">— Pilih —</option>
+                        <?php foreach (['Pemohon Sendiri','Orang Tua','Anak','Tetangga','Lainnya'] as $h): ?>
+                        <option value="<?= $h ?>" <?= (old('hubungan_pemohon', $existing['hubungan_pemohon'] ?? '') === $h) ? 'selected' : '' ?>><?= $h ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profil Usaha -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
+            <h3 class="text-base font-semibold text-gray-800">Data Usaha</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="lbl">Nama Usaha <span class="req">*</span></label>
+                    <input type="text" name="nama_usaha" value="<?= esc(old('nama_usaha', $existing['nama_usaha'] ?? '')) ?>" required class="ipt">
+                </div>
+                <div>
+                    <label class="lbl">Bidang Usaha <span class="req">*</span></label>
+                    <input type="text" name="bidang_usaha" value="<?= esc(old('bidang_usaha', $existing['bidang_usaha'] ?? '')) ?>" required class="ipt">
+                </div>
+                <div class="flex gap-2">
+                    <div class="flex-1">
+                        <label class="lbl">Lama Usaha (tahun)</label>
+                        <input type="number" name="lama_usaha_tahun" value="<?= esc(old('lama_usaha_tahun', $existing['lama_usaha_tahun'] ?? 0)) ?>" min="0" class="ipt">
+                    </div>
+                    <div class="flex-1">
+                        <label class="lbl">Bulan</label>
+                        <input type="number" name="lama_usaha_bulan" value="<?= esc(old('lama_usaha_bulan', $existing['lama_usaha_bulan'] ?? 0)) ?>" min="0" max="11" class="ipt">
+                    </div>
+                </div>
+                <div>
+                    <label class="lbl">Status Tempat Usaha</label>
+                    <select name="status_tempat_usaha" class="ipt bg-white">
+                        <option value="">— Pilih —</option>
+                        <?php foreach (['Milik Sendiri','Sewa','Kontrak'] as $s): ?>
+                        <option value="<?= $s ?>" <?= (old('status_tempat_usaha', $existing['status_tempat_usaha'] ?? '') === $s) ? 'selected' : '' ?>><?= $s ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
+                    <label class="lbl">Kondisi Usaha (narasi)</label>
+                    <textarea name="kondisi_usaha" rows="3" class="ipt"><?= esc(old('kondisi_usaha', $existing['kondisi_usaha'] ?? '')) ?></textarea>
+                </div>
+                <div>
+                    <label class="lbl">Siklus Usaha (narasi)</label>
+                    <textarea name="siklus_usaha" rows="3" class="ipt"><?= esc(old('siklus_usaha', $existing['siklus_usaha'] ?? '')) ?></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fasilitas Kredit Berjalan -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-semibold text-gray-800">Fasilitas Kredit Berjalan</h3>
+                <button type="button" id="addFasilitas" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg">
+                    <i class="fa-solid fa-plus mr-1"></i> Tambah
+                </button>
+            </div>
+
+            <div id="fasilitasList" class="space-y-2">
+                <?php foreach ($fasilitas as $i => $f): ?>
+                <div class="fasilitas-row grid grid-cols-2 md:grid-cols-4 gap-2 p-2 border border-gray-200 rounded-lg relative">
+                    <button type="button" class="remove-row absolute top-1 right-1 text-red-400 hover:bg-red-50 w-5 h-5 rounded text-xs flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                    <div><label class="lbl">Nama Bank</label><input type="text" name="fasilitas[<?= $i ?>][nama_bank]" value="<?= esc($f['nama_bank']) ?>" class="ipt text-xs"></div>
+                    <div><label class="lbl">Plafond (Rp)</label><input type="number" name="fasilitas[<?= $i ?>][plafond]" value="<?= esc($f['plafond']) ?>" class="ipt text-xs"></div>
+                    <div><label class="lbl">Jangka (bln)</label><input type="number" name="fasilitas[<?= $i ?>][jangka_waktu]" value="<?= esc($f['jangka_waktu']) ?>" class="ipt text-xs"></div>
+                    <div><label class="lbl">Angsuran/bln (Rp)</label><input type="number" name="fasilitas[<?= $i ?>][angsuran_bulan]" value="<?= esc($f['angsuran_bulan']) ?>" class="ipt text-xs angsuran-input"></div>
+                </div>
+                <?php endforeach; ?>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+                <span class="text-xs text-gray-600 font-medium">Total Angsuran Berjalan:</span>
+                <span id="totalAngsuranBerjalan" class="text-sm font-bold text-primary-700 font-mono">Rp 0</span>
+            </div>
+        </div>
+
+        <!-- Rekomendasi Fasilitas -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
+            <h3 class="text-base font-semibold text-gray-800">Rekomendasi Fasilitas Kredit</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="lbl">Jenis Produk</label>
+                    <select name="produk_kredit_id" id="produkSelect" class="ipt bg-white">
+                        <option value="">— Pilih —</option>
+                        <?php foreach ($produks as $p): ?>
+                        <option value="<?= $p['id'] ?>" data-bunga="<?= $p['bunga_default_tahun'] ?>" data-plafond="<?= $p['plafond_max'] ?>" data-tenor="<?= $p['tenor_max_bulan'] ?>"
+                            <?= ((int) old('produk_kredit_id', $existing['produk_kredit_id'] ?? 0) === (int) $p['id']) ? 'selected' : '' ?>>
+                            <?= esc($p['kode']) ?> — <?= esc($p['nama']) ?>
+                        </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
+                    <label class="lbl">Plafond Rekomendasi (Rp)</label>
+                    <input type="number" name="plafond_rekomendasi" id="plafondRek" value="<?= esc(old('plafond_rekomendasi', $existing['plafond_rekomendasi'] ?? 0)) ?>" min="0" class="ipt angsuran-calc">
+                </div>
+                <div>
+                    <label class="lbl">Bunga per Tahun (%)</label>
+                    <input type="number" step="0.01" name="bunga_tahun" id="bungaRek" value="<?= esc(old('bunga_tahun', $existing['bunga_tahun'] ?? 0)) ?>" min="0" class="ipt angsuran-calc">
+                </div>
+                <div>
+                    <label class="lbl">Tenor (bulan)</label>
+                    <input type="number" name="tenor_rekomendasi" id="tenorRek" value="<?= esc(old('tenor_rekomendasi', $existing['tenor_rekomendasi'] ?? 0)) ?>" min="0" class="ipt angsuran-calc">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="lbl font-bold text-primary-700">Estimasi Angsuran per Bulan (Rp)</label>
+                    <input type="number" id="angsuranRek" readonly value="<?= esc($existing['angsuran_per_bulan'] ?? 0) ?>" class="ipt bg-primary-50 text-primary-800 font-mono font-bold">
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-2">
+            <a href="<?= base_url('analis/antrian/view/' . $pengajuan['id']) ?>" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Batal</a>
+            <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-5 py-2 rounded-lg">
+                <i class="fa-solid fa-save mr-1"></i> Simpan Lembar Analisa 2
+            </button>
+        </div>
+    </form>
+</div>
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<style>
+.lbl { display: block; font-size: .7rem; font-weight: 600; color: #4b5563; margin-bottom: .2rem; text-transform: uppercase; letter-spacing: .04em; }
+.req { color: #ef4444; }
+.ipt { width: 100%; padding: .45rem .6rem; border: 1px solid #e5e7eb; border-radius: .5rem; font-size: .85rem; }
+</style>
+<script>
+(function() {
+    var fasilitasList = document.getElementById('fasilitasList');
+    var counter = <?= count($fasilitas) ?>;
+
+    function rowHTML(idx) {
+        return `<div class="fasilitas-row grid grid-cols-2 md:grid-cols-4 gap-2 p-2 border border-gray-200 rounded-lg relative">
+            <button type="button" class="remove-row absolute top-1 right-1 text-red-400 hover:bg-red-50 w-5 h-5 rounded text-xs flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            <div><label class="lbl">Nama Bank</label><input type="text" name="fasilitas[${idx}][nama_bank]" class="ipt text-xs"></div>
+            <div><label class="lbl">Plafond (Rp)</label><input type="number" name="fasilitas[${idx}][plafond]" class="ipt text-xs"></div>
+            <div><label class="lbl">Jangka (bln)</label><input type="number" name="fasilitas[${idx}][jangka_waktu]" class="ipt text-xs"></div>
+            <div><label class="lbl">Angsuran/bln (Rp)</label><input type="number" name="fasilitas[${idx}][angsuran_bulan]" class="ipt text-xs angsuran-input"></div>
+        </div>`;
+    }
+
+    document.getElementById('addFasilitas').addEventListener('click', function() {
+        var wrap = document.createElement('div');
+        wrap.innerHTML = rowHTML(counter++);
+        fasilitasList.appendChild(wrap.firstElementChild);
+        bindAngsuranInput();
+        calcTotalAngsuran();
+    });
+
+    fasilitasList.addEventListener('click', function(e) {
+        if (e.target.closest('.remove-row')) {
+            e.target.closest('.fasilitas-row').remove();
+            calcTotalAngsuran();
+        }
+    });
+
+    function calcTotalAngsuran() {
+        var total = 0;
+        document.querySelectorAll('.angsuran-input').forEach(function(el) { total += (parseFloat(el.value) || 0); });
+        var fmt = new Intl.NumberFormat('id-ID').format(total);
+        document.getElementById('totalAngsuranBerjalan').textContent = 'Rp ' + fmt;
+    }
+
+    function bindAngsuranInput() {
+        document.querySelectorAll('.angsuran-input').forEach(function(el) {
+            el.removeEventListener('input', calcTotalAngsuran);
+            el.addEventListener('input', calcTotalAngsuran);
+        });
+    }
+    bindAngsuranInput();
+    calcTotalAngsuran();
+
+    // Auto-fill bunga dari produk
+    document.getElementById('produkSelect').addEventListener('change', function() {
+        var opt = this.options[this.selectedIndex];
+        var bunga = opt.dataset.bunga;
+        var tenor = opt.dataset.tenor;
+        if (bunga) document.getElementById('bungaRek').value = bunga;
+        if (tenor) document.getElementById('tenorRek').value = tenor;
+        calcAngsuran();
+    });
+
+    function calcAngsuran() {
+        var P = parseFloat(document.getElementById('plafondRek').value) || 0;
+        var bungaTahun = parseFloat(document.getElementById('bungaRek').value) || 0;
+        var n = parseInt(document.getElementById('tenorRek').value) || 0;
+        if (P <= 0 || bungaTahun <= 0 || n <= 0) { document.getElementById('angsuranRek').value = 0; return; }
+        var i = (bungaTahun / 100) / 12;
+        var angsuran = P * (i * Math.pow(1+i,n)) / (Math.pow(1+i,n) - 1);
+        document.getElementById('angsuranRek').value = Math.round(angsuran);
+    }
+
+    ['plafondRek','bungaRek','tenorRek'].forEach(function(id) {
+        document.getElementById(id).addEventListener('input', calcAngsuran);
+    });
+    calcAngsuran();
+})();
+</script>
+<?= $this->endSection() ?>

@@ -41,7 +41,7 @@ class MasterJenisUsaha extends BaseController
             'is_active' => (int) $this->request->getPost('is_active'),
         ];
         $this->model->insert($data);
-        audit_log('s_master_jenis_usaha', $this->model->getInsertID(), 'create', null, $data);
+        audit_log('master_jenis_usaha', $this->model->getInsertID(), 'create', null, $data);
         return redirect()->to('/admin/master/jenis-usaha')->with('success', 'Jenis usaha berhasil dibuat.');
     }
 
@@ -65,7 +65,7 @@ class MasterJenisUsaha extends BaseController
             'is_active' => (int) $this->request->getPost('is_active'),
         ];
         $this->model->update($id, $data);
-        audit_log('s_master_jenis_usaha', $id, 'update', $current, $data);
+        audit_log('master_jenis_usaha', $id, 'update', $current, $data);
         return redirect()->to('/admin/master/jenis-usaha')->with('success', 'Jenis usaha diperbarui.');
     }
 
@@ -74,7 +74,7 @@ class MasterJenisUsaha extends BaseController
         $current = $this->model->find($id);
         if ($current === null) return redirect()->to('/admin/master/jenis-usaha')->with('error', 'Data tidak ditemukan.');
         $this->model->delete($id);
-        audit_log('s_master_jenis_usaha', $id, 'delete', $current, null);
+        audit_log('master_jenis_usaha', $id, 'delete', $current, null);
         return redirect()->to('/admin/master/jenis-usaha')->with('success', 'Jenis usaha dihapus.');
     }
 }

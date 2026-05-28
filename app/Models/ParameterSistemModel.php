@@ -6,7 +6,7 @@ use CodeIgniter\Model;
 
 class ParameterSistemModel extends Model
 {
-    protected $table         = 's_parameter_sistem';
+    protected $table         = 'parameter_sistem';
     protected $primaryKey    = 'id';
     protected $returnType    = 'array';
     protected $useTimestamps = true;

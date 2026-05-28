@@ -6,7 +6,7 @@ use CodeIgniter\Model;
 
 class StatusHistoryModel extends Model
 {
-    protected $table         = 's_status_history';
+    protected $table         = 'status_history';
     protected $primaryKey    = 'id';
     protected $returnType    = 'array';
     protected $useTimestamps = false;
@@ -14,8 +14,8 @@ class StatusHistoryModel extends Model
 
     public function getHistory(int $pengajuanId): array
     {
-        return $this->select('s_status_history.*, s_users.nama_lengkap as changed_by_name')
-                    ->join('s_users', 's_users.id = s_status_history.changed_by', 'left')
+        return $this->select('status_history.*, users.nama_lengkap as changed_by_name')
+                    ->join('users', 'users.id = status_history.changed_by', 'left')
                     ->where('pengajuan_id', $pengajuanId)
                     ->orderBy('changed_at', 'ASC')
                     ->findAll();

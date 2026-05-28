@@ -15,7 +15,7 @@ class MasterSeeder extends Seeder
             ['kode_cabang' => 'JKT', 'nama_cabang' => 'Cabang Jakarta', 'alamat' => 'Jl. Sudirman No. 50',   'is_active' => 1],
             ['kode_cabang' => 'BDG', 'nama_cabang' => 'Cabang Bandung', 'alamat' => 'Jl. Asia Afrika No. 12','is_active' => 1],
         ];
-        $this->upsertBy('s_master_cabang', 'kode_cabang', $cabangs, $now);
+        $this->upsertBy('master_cabang', 'kode_cabang', $cabangs, $now);
 
         $jenisUsaha = [
             ['nama' => 'Perdagangan', 'deskripsi' => 'Usaha jual beli barang', 'is_active' => 1],
@@ -23,7 +23,7 @@ class MasterSeeder extends Seeder
             ['nama' => 'Manufaktur',  'deskripsi' => 'Usaha produksi barang',   'is_active' => 1],
             ['nama' => 'Pertanian',   'deskripsi' => 'Usaha agrikultur',         'is_active' => 1],
         ];
-        $this->upsertBy('s_master_jenis_usaha', 'nama', $jenisUsaha, $now);
+        $this->upsertBy('master_jenis_usaha', 'nama', $jenisUsaha, $now);
 
         $jenisAgunan = [
             ['nama' => 'Tanah Kosong',     'deskripsi' => 'Tanah belum ada bangunan', 'is_active' => 1],
@@ -34,14 +34,14 @@ class MasterSeeder extends Seeder
             ['nama' => 'Deposito',         'deskripsi' => 'Bilyet Deposito',          'is_active' => 1],
             ['nama' => 'Tabungan',         'deskripsi' => 'Saldo Tabungan',           'is_active' => 1],
         ];
-        $this->upsertBy('s_master_jenis_agunan', 'nama', $jenisAgunan, $now);
+        $this->upsertBy('master_jenis_agunan', 'nama', $jenisAgunan, $now);
 
         $produk = [
             ['kode' => 'KMU', 'nama' => 'Kredit Modal Usaha', 'bunga_default_tahun' => 14.00, 'tenor_max_bulan' => 36, 'plafond_max' => 500000000,  'is_active' => 1],
             ['kode' => 'KIV', 'nama' => 'Kredit Investasi',    'bunga_default_tahun' => 12.50, 'tenor_max_bulan' => 60, 'plafond_max' => 2000000000, 'is_active' => 1],
             ['kode' => 'KMK', 'nama' => 'Kredit Modal Kerja',  'bunga_default_tahun' => 13.00, 'tenor_max_bulan' => 24, 'plafond_max' => 1000000000, 'is_active' => 1],
         ];
-        $this->upsertBy('s_master_produk_kredit', 'kode', $produk, $now);
+        $this->upsertBy('master_produk_kredit', 'kode', $produk, $now);
 
         $params = [
             ['param_key' => 'idir_max',          'param_value' => '60',  'param_type' => 'percent', 'keterangan' => 'Batas maksimum IDIR (%)'],
@@ -52,7 +52,7 @@ class MasterSeeder extends Seeder
             ['param_key' => 'sla_analis_hari',   'param_value' => '3',   'param_type' => 'number',  'keterangan' => 'SLA Analis (hari kerja)'],
             ['param_key' => 'sla_pimpinan_hari', 'param_value' => '1',   'param_type' => 'number',  'keterangan' => 'SLA Pimpinan (hari kerja)'],
         ];
-        $this->upsertBy('s_parameter_sistem', 'param_key', $params, $now);
+        $this->upsertBy('parameter_sistem', 'param_key', $params, $now);
     }
 
     private function upsertBy(string $table, string $uniqueKey, array $rows, string $now): void

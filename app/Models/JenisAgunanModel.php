@@ -6,7 +6,7 @@ use CodeIgniter\Model;
 
 class JenisAgunanModel extends Model
 {
-    protected $table         = 's_master_jenis_agunan';
+    protected $table         = 'master_jenis_agunan';
     protected $primaryKey    = 'id';
     protected $returnType    = 'array';
     protected $useTimestamps = true;

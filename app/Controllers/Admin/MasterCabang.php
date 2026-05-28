@@ -35,7 +35,7 @@ class MasterCabang extends BaseController
     public function store()
     {
         if (! $this->validate([
-            'kode_cabang' => 'required|max_length[10]|is_unique[s_master_cabang.kode_cabang]',
+            'kode_cabang' => 'required|max_length[10]|is_unique[master_cabang.kode_cabang]',
             'nama_cabang' => 'required|max_length[150]',
         ])) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
@@ -48,7 +48,7 @@ class MasterCabang extends BaseController
             'is_active'   => (int) $this->request->getPost('is_active'),
         ];
         $this->model->insert($data);
-        audit_log('s_master_cabang', $this->model->getInsertID(), 'create', null, $data);
+        audit_log('master_cabang', $this->model->getInsertID(), 'create', null, $data);
 
         return redirect()->to('/admin/master/cabang')->with('success', 'Cabang berhasil dibuat.');
     }
@@ -68,7 +68,7 @@ class MasterCabang extends BaseController
         if ($current === null) return redirect()->to('/admin/master/cabang')->with('error', 'Data tidak ditemukan.');
 
         if (! $this->validate([
-            'kode_cabang' => "required|max_length[10]|is_unique[s_master_cabang.kode_cabang,id,{$id}]",
+            'kode_cabang' => "required|max_length[10]|is_unique[master_cabang.kode_cabang,id,{$id}]",
             'nama_cabang' => 'required|max_length[150]',
         ])) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
@@ -81,7 +81,7 @@ class MasterCabang extends BaseController
             'is_active'   => (int) $this->request->getPost('is_active'),
         ];
         $this->model->update($id, $data);
-        audit_log('s_master_cabang', $id, 'update', $current, $data);
+        audit_log('master_cabang', $id, 'update', $current, $data);
 
         return redirect()->to('/admin/master/cabang')->with('success', 'Cabang berhasil diperbarui.');
     }
@@ -91,7 +91,7 @@ class MasterCabang extends BaseController
         $current = $this->model->find($id);
         if ($current === null) return redirect()->to('/admin/master/cabang')->with('error', 'Data tidak ditemukan.');
         $this->model->delete($id);
-        audit_log('s_master_cabang', $id, 'delete', $current, null);
+        audit_log('master_cabang', $id, 'delete', $current, null);
         return redirect()->to('/admin/master/cabang')->with('success', 'Cabang dihapus.');
     }
 }

@@ -6,7 +6,7 @@ use CodeIgniter\Model;
 
 class UserModel extends Model
 {
-    protected $table            = 's_users';
+    protected $table            = 'users';
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
@@ -30,8 +30,8 @@ class UserModel extends Model
     protected $updatedField  = 'updated_at';
 
     protected $validationRules = [
-        'username'     => 'required|min_length[3]|max_length[100]|is_unique[s_users.username,id,{id}]',
-        'email'        => 'required|valid_email|is_unique[s_users.email,id,{id}]',
+        'username'     => 'required|min_length[3]|max_length[100]|is_unique[users.username,id,{id}]',
+        'email'        => 'required|valid_email|is_unique[users.email,id,{id}]',
         'nama_lengkap' => 'required|min_length[3]|max_length[200]',
         'role'         => 'required|in_list[sales,analis,pimpinan,admin]',
     ];
@@ -66,9 +66,9 @@ class UserModel extends Model
 
     public function listWithCabang(int $perPage = 15)
     {
-        return $this->select('s_users.*, s_master_cabang.nama_cabang')
-                    ->join('s_master_cabang', 's_master_cabang.id = s_users.cabang_id', 'left')
-                    ->orderBy('s_users.id', 'DESC')
+        return $this->select('users.*, master_cabang.nama_cabang')
+                    ->join('master_cabang', 'master_cabang.id = users.cabang_id', 'left')
+                    ->orderBy('users.id', 'DESC')
                     ->paginate($perPage);
     }
 }

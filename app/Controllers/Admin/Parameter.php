@@ -34,7 +34,7 @@ class Parameter extends BaseController
             if ($row === null) continue;
             if ((string) $row['param_value'] !== (string) $value) {
                 $this->model->update($row['id'], ['param_value' => $value]);
-                audit_log('s_parameter_sistem', $row['id'], 'update', $row, ['param_value' => $value]);
+                audit_log('parameter_sistem', $row['id'], 'update', $row, ['param_value' => $value]);
                 $updatedKeys[] = $key;
             }
         }

@@ -6,7 +6,7 @@ use CodeIgniter\Model;
 
 class PengajuanModel extends Model
 {
-    protected $table            = 's_pengajuan';
+    protected $table            = 'pengajuan';
     protected $primaryKey       = 'id';
     protected $returnType       = 'array';
     protected $useSoftDeletes   = true;
@@ -50,11 +50,11 @@ class PengajuanModel extends Model
 
     public function findFullDetail(int $id): ?array
     {
-        $row = $this->select('s_pengajuan.*, s_debitur.nik, s_debitur.nama_lengkap as debitur_nama, s_debitur.no_hp as debitur_hp, s_debitur.alamat as debitur_alamat, s_master_cabang.nama_cabang, s_master_cabang.kode_cabang, s_master_produk_kredit.nama as produk_nama, s_master_produk_kredit.kode as produk_kode')
-                    ->join('s_debitur', 's_debitur.id = s_pengajuan.debitur_id', 'left')
-                    ->join('s_master_cabang', 's_master_cabang.id = s_pengajuan.cabang_id', 'left')
-                    ->join('s_master_produk_kredit', 's_master_produk_kredit.id = s_pengajuan.produk_kredit_id', 'left')
-                    ->where('s_pengajuan.id', $id)
+        $row = $this->select('pengajuan.*, debitur.nik, debitur.nama_lengkap as debitur_nama, debitur.no_hp as debitur_hp, debitur.alamat as debitur_alamat, master_cabang.nama_cabang, master_cabang.kode_cabang, master_produk_kredit.nama as produk_nama, master_produk_kredit.kode as produk_kode')
+                    ->join('debitur', 'debitur.id = pengajuan.debitur_id', 'left')
+                    ->join('master_cabang', 'master_cabang.id = pengajuan.cabang_id', 'left')
+                    ->join('master_produk_kredit', 'master_produk_kredit.id = pengajuan.produk_kredit_id', 'left')
+                    ->where('pengajuan.id', $id)
                     ->first();
 
         if ($row === null) {
@@ -68,23 +68,23 @@ class PengajuanModel extends Model
 
     public function paginateWithDebitur(?string $statusFilter = null, ?string $keyword = null, int $perPage = 15)
     {
-        $builder = $this->select('s_pengajuan.*, s_debitur.nama_lengkap as debitur_nama, s_debitur.nik, s_master_cabang.kode_cabang, s_master_produk_kredit.nama as produk_nama')
-                        ->join('s_debitur', 's_debitur.id = s_pengajuan.debitur_id', 'left')
-                        ->join('s_master_cabang', 's_master_cabang.id = s_pengajuan.cabang_id', 'left')
-                        ->join('s_master_produk_kredit', 's_master_produk_kredit.id = s_pengajuan.produk_kredit_id', 'left');
+        $builder = $this->select('pengajuan.*, debitur.nama_lengkap as debitur_nama, debitur.nik, master_cabang.kode_cabang, master_produk_kredit.nama as produk_nama')
+                        ->join('debitur', 'debitur.id = pengajuan.debitur_id', 'left')
+                        ->join('master_cabang', 'master_cabang.id = pengajuan.cabang_id', 'left')
+                        ->join('master_produk_kredit', 'master_produk_kredit.id = pengajuan.produk_kredit_id', 'left');
 
         if (! empty($statusFilter)) {
-            $builder->where('s_pengajuan.status', $statusFilter);
+            $builder->where('pengajuan.status', $statusFilter);
         }
 
         if (! empty($keyword)) {
             $builder->groupStart()
-                    ->like('s_pengajuan.no_aplikasi', $keyword)
-                    ->orLike('s_debitur.nama_lengkap', $keyword)
-                    ->orLike('s_debitur.nik', $keyword)
+                    ->like('pengajuan.no_aplikasi', $keyword)
+                    ->orLike('debitur.nama_lengkap', $keyword)
+                    ->orLike('debitur.nik', $keyword)
                     ->groupEnd();
         }
 
-        return $builder->orderBy('s_pengajuan.id', 'DESC')->paginate($perPage);
+        return $builder->orderBy('pengajuan.id', 'DESC')->paginate($perPage);
     }
 }

@@ -116,14 +116,36 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
         $routes->post('antrian/return-sales/(:num)',   'Antrian::returnToSales/$1');
         $routes->get('antrian/view/(:num)',            'Antrian::view/$1');
 
-        // TODO: Phase 2 lanjutan
-        // Lembar Analisa 1 (Keuangan), Analisa 2 (Kunjungan), Agunan, MAK
+        // Lembar Analisa 1 — Keuangan
+        $routes->get('keuangan/(:num)',        'AnalisaKeuangan::index/$1');
+        $routes->post('keuangan/store/(:num)', 'AnalisaKeuangan::store/$1');
+
+        // Lembar Analisa 2 — Kunjungan
+        $routes->get('kunjungan/(:num)',        'AnalisaKunjungan::index/$1');
+        $routes->post('kunjungan/store/(:num)', 'AnalisaKunjungan::store/$1');
+
+        // Agunan
+        $routes->get('agunan/(:num)',                'Agunan::index/$1');
+        $routes->get('agunan/create/(:num)',         'Agunan::create/$1');
+        $routes->post('agunan/store/(:num)',         'Agunan::store/$1');
+        $routes->get('agunan/detail/(:num)',         'Agunan::detail/$1');
+        $routes->post('agunan/detail/store/(:num)',  'Agunan::detailStore/$1');
+        $routes->get('agunan/delete/(:num)',         'Agunan::delete/$1');
+
+        // MAK
+        $routes->get('mak/(:num)',              'Mak::index/$1');
+        $routes->post('mak/store/(:num)',       'Mak::store/$1');
+        $routes->post('mak/kirim/(:num)',       'Mak::kirim/$1');
     });
 
     // ══════════════════════════════════════════════════════════
-    // MODUL PIMPINAN — TODO: Phase 3
+    // MODUL PIMPINAN — role:pimpinan,admin
     // ══════════════════════════════════════════════════════════
-    // $routes->group('pimpinan', ['filter' => 'role:pimpinan,admin', 'namespace' => 'App\Controllers\Pimpinan'], function (RouteCollection $routes) {
-    //     // Review MAK, Approve/Reject/Return
-    // });
+    $routes->group('pimpinan', ['filter' => 'role:pimpinan,admin', 'namespace' => 'App\Controllers\Pimpinan'], function (RouteCollection $routes) {
+        $routes->get('antrian',                       'Antrian::index');
+        $routes->get('antrian/view/(:num)',           'Antrian::view/$1');
+        $routes->post('antrian/approve/(:num)',       'Antrian::approve/$1');
+        $routes->post('antrian/reject/(:num)',        'Antrian::reject/$1');
+        $routes->post('antrian/return/(:num)',        'Antrian::returnToAnalis/$1');
+    });
 });

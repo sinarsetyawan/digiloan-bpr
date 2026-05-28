@@ -19,18 +19,18 @@ class Users extends BaseController
     {
         $keyword = $this->request->getGet('q');
         $builder = $this->userModel
-            ->select('s_users.*, s_master_cabang.nama_cabang')
-            ->join('s_master_cabang', 's_master_cabang.id = s_users.cabang_id', 'left');
+            ->select('users.*, master_cabang.nama_cabang')
+            ->join('master_cabang', 'master_cabang.id = users.cabang_id', 'left');
 
         if (! empty($keyword)) {
             $builder->groupStart()
-                    ->like('s_users.username', $keyword)
-                    ->orLike('s_users.email', $keyword)
-                    ->orLike('s_users.nama_lengkap', $keyword)
+                    ->like('users.username', $keyword)
+                    ->orLike('users.email', $keyword)
+                    ->orLike('users.nama_lengkap', $keyword)
                     ->groupEnd();
         }
 
-        $users = $builder->orderBy('s_users.id', 'DESC')->paginate(15);
+        $users = $builder->orderBy('users.id', 'DESC')->paginate(15);
 
         return view('admin/users/index', [
             'page_title'    => 'Manajemen User',
@@ -54,8 +54,8 @@ class Users extends BaseController
     public function store()
     {
         $rules = [
-            'username'     => 'required|min_length[3]|max_length[100]|is_unique[s_users.username]',
-            'email'        => 'required|valid_email|is_unique[s_users.email]',
+            'username'     => 'required|min_length[3]|max_length[100]|is_unique[users.username]',
+            'email'        => 'required|valid_email|is_unique[users.email]',
             'password'     => 'required|min_length[6]',
             'nama_lengkap' => 'required|max_length[200]',
             'role'         => 'required|in_list[sales,analis,pimpinan,admin]',
@@ -79,7 +79,7 @@ class Users extends BaseController
 
         $this->userModel->insert($data);
         $newId = $this->userModel->getInsertID();
-        audit_log('s_users', $newId, 'create', null, array_diff_key($data, ['password' => true]));
+        audit_log('users', $newId, 'create', null, array_diff_key($data, ['password' => true]));
 
         return redirect()->to('/admin/users')->with('success', 'User berhasil dibuat.');
     }
@@ -107,7 +107,7 @@ class Users extends BaseController
         }
 
         $rules = [
-            'email'        => "required|valid_email|is_unique[s_users.email,id,{$id}]",
+            'email'        => "required|valid_email|is_unique[users.email,id,{$id}]",
             'nama_lengkap' => 'required|max_length[200]',
             'role'         => 'required|in_list[sales,analis,pimpinan,admin]',
             'cabang_id'    => 'required|integer',
@@ -131,7 +131,7 @@ class Users extends BaseController
         }
 
         $this->userModel->update($id, $data);
-        audit_log('s_users', $id, 'update', $current, $data);
+        audit_log('users', $id, 'update', $current, $data);
 
         return redirect()->to('/admin/users')->with('success', 'User berhasil diperbarui.');
     }
@@ -148,7 +148,7 @@ class Users extends BaseController
         }
 
         $this->userModel->delete($id);
-        audit_log('s_users', $id, 'delete', $current, null);
+        audit_log('users', $id, 'delete', $current, null);
 
         return redirect()->to('/admin/users')->with('success', 'User berhasil dihapus.');
     }

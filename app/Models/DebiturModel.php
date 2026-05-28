@@ -6,7 +6,7 @@ use CodeIgniter\Model;
 
 class DebiturModel extends Model
 {
-    protected $table            = 's_debitur';
+    protected $table            = 'debitur';
     protected $primaryKey       = 'id';
     protected $returnType       = 'array';
     protected $useSoftDeletes   = true;
@@ -20,7 +20,7 @@ class DebiturModel extends Model
     ];
 
     protected $validationRules = [
-        'nik'           => 'required|exact_length[16]|is_unique[s_debitur.nik,id,{id}]',
+        'nik'           => 'required|exact_length[16]|is_unique[debitur.nik,id,{id}]',
         'nama_lengkap'  => 'required|max_length[200]',
         'alamat'        => 'required',
         'no_hp'         => 'required|max_length[25]',
@@ -51,17 +51,17 @@ class DebiturModel extends Model
 
     public function searchPaginate(?string $keyword = null, int $perPage = 15)
     {
-        $builder = $this->select('s_debitur.*, s_master_jenis_usaha.nama as jenis_usaha_nama')
-                        ->join('s_master_jenis_usaha', 's_master_jenis_usaha.id = s_debitur.jenis_usaha_id', 'left');
+        $builder = $this->select('debitur.*, master_jenis_usaha.nama as jenis_usaha_nama')
+                        ->join('master_jenis_usaha', 'master_jenis_usaha.id = debitur.jenis_usaha_id', 'left');
 
         if (! empty($keyword)) {
             $builder->groupStart()
-                    ->like('s_debitur.nama_lengkap', $keyword)
-                    ->orLike('s_debitur.nik', $keyword)
-                    ->orLike('s_debitur.no_hp', $keyword)
+                    ->like('debitur.nama_lengkap', $keyword)
+                    ->orLike('debitur.nik', $keyword)
+                    ->orLike('debitur.no_hp', $keyword)
                     ->groupEnd();
         }
 
-        return $builder->orderBy('s_debitur.id', 'DESC')->paginate($perPage);
+        return $builder->orderBy('debitur.id', 'DESC')->paginate($perPage);
     }
 }

@@ -6,7 +6,7 @@ use CodeIgniter\Model;
 
 class EmergencyContactModel extends Model
 {
-    protected $table         = 's_emergency_contact';
+    protected $table         = 'emergency_contact';
     protected $primaryKey    = 'id';
     protected $returnType    = 'array';
     protected $useTimestamps = true;

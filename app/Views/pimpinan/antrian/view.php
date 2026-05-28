@@ -1,0 +1,266 @@
+<?= $this->extend('layouts/main') ?>
+
+<?= $this->section('content') ?>
+<?php
+$keuangan  = $summary['keuangan']  ?? null;
+$kunjungan = $summary['kunjungan'] ?? null;
+$fasilitas = $summary['fasilitas'] ?? [];
+$agunanList= $summary['agunan']    ?? [];
+$mak       = $summary['mak']       ?? null;
+$plafondRek = (int) ($mak['plafond_direkomendasikan'] ?? 0);
+$canDecide = $pengajuan['status'] === 'RECOMMENDED';
+
+function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
+?>
+<div class="p-4 sm:p-6 max-w-5xl mx-auto space-y-5">
+
+    <!-- Header + Action Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <a href="<?= base_url('pimpinan/antrian') ?>" class="text-sm text-gray-500 hover:text-primary-600">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Antrian
+        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold px-3 py-1.5 rounded-full <?= status_badge_class($pengajuan['status']) ?>">
+                <?= esc($pengajuan['status']) ?>
+            </span>
+            <?php if ($canDecide): ?>
+                <?php if (! $pin_exists): ?>
+                <span class="text-xs text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> Set PIN dulu di <a href="<?= base_url('profil') ?>" class="underline">Profil</a>
+                </span>
+                <?php else: ?>
+                <button onclick="openModal('modalApprove')" class="bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-4 py-1.5 rounded-lg">
+                    <i class="fa-solid fa-circle-check mr-1"></i> Approve
+                </button>
+                <button onclick="openModal('modalReject')" class="bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-1.5 rounded-lg">
+                    <i class="fa-solid fa-circle-xmark mr-1"></i> Reject
+                </button>
+                <button onclick="openModal('modalReturn')" class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium px-4 py-1.5 rounded-lg">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Return
+                </button>
+                <?php endif; ?>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- Data Pengajuan -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Data Pengajuan</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+            <div><span class="text-xs text-gray-500 block">No. Aplikasi</span><b class="font-mono"><?= esc($pengajuan['no_aplikasi'] ?? '—') ?></b></div>
+            <div><span class="text-xs text-gray-500 block">Debitur</span><?= esc($pengajuan['debitur_nama'] ?? '—') ?></div>
+            <div><span class="text-xs text-gray-500 block">Cabang</span><?= esc($pengajuan['kode_cabang'] ?? '—') ?></div>
+            <div><span class="text-xs text-gray-500 block">Produk</span><?= esc($pengajuan['produk_kode'] ?? '—') ?></div>
+            <div><span class="text-xs text-gray-500 block">Plafond Diajukan</span><b class="font-mono"><?= rp((int) ($pengajuan['plafond_diajukan'] ?? 0)) ?></b></div>
+            <div><span class="text-xs text-gray-500 block">Tenor</span><?= (int) ($pengajuan['tenor_bulan'] ?? 0) ?> bulan</div>
+            <div><span class="text-xs text-gray-500 block">Tujuan</span><?= esc($pengajuan['tujuan_kredit'] ?? '—') ?></div>
+            <div><span class="text-xs text-gray-500 block">Submitted ke Pimpinan</span><?= esc($mak['submitted_at'] ?? '—') ?></div>
+        </div>
+    </div>
+
+    <!-- Ringkasan Keuangan + Rasio -->
+    <?php if ($keuangan): ?>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Analisa Keuangan</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+            <div><span class="text-xs text-gray-500 block">Total Pendapatan</span><?= rp((int) $keuangan['total_pendapatan']) ?></div>
+            <div><span class="text-xs text-gray-500 block">HPP</span><?= rp((int) $keuangan['hpp']) ?></div>
+            <div><span class="text-xs text-gray-500 block">Laba Kotor</span><?= rp((int) $keuangan['laba_kotor']) ?></div>
+            <div><span class="text-xs text-gray-500 block font-semibold">Laba Bersih</span><b><?= rp((int) $keuangan['laba_bersih']) ?></b></div>
+            <div><span class="text-xs text-gray-500 block">Disposable Income</span><?= rp((int) $keuangan['disposable_income']) ?></div>
+            <div><span class="text-xs text-gray-500 block">RPC</span><?= rp((int) $keuangan['rpc']) ?></div>
+            <?php $idir = (float) $keuangan['idir']; ?>
+            <div class="md:col-span-2 px-3 py-2 rounded-lg <?= $idir > 60 ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700' ?>">
+                <span class="text-xs block font-semibold">IDIR</span>
+                <b class="text-base"><?= number_format($idir, 2, ',', '.') ?>%</b>
+                <span class="text-xs ml-1"><?= $idir > 60 ? '⚠️ Melebihi 60%' : '✅ OK' ?></span>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <!-- Ringkasan Kunjungan -->
+    <?php if ($kunjungan): ?>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Analisa Kunjungan & Rekomendasi</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm mb-3">
+            <div><span class="text-xs text-gray-500 block">Nama Usaha</span><?= esc($kunjungan['nama_usaha'] ?? '—') ?></div>
+            <div><span class="text-xs text-gray-500 block">Bidang</span><?= esc($kunjungan['bidang_usaha'] ?? '—') ?></div>
+            <div><span class="text-xs text-gray-500 block">Lama Usaha</span><?= (int) ($kunjungan['lama_usaha_tahun'] ?? 0) ?> thn <?= (int) ($kunjungan['lama_usaha_bulan'] ?? 0) ?> bln</div>
+            <div><span class="text-xs text-gray-500 block">Total Angsuran Berjalan</span><b class="font-mono"><?= rp((int) ($kunjungan['total_angsuran_berjalan'] ?? 0)) ?></b></div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm bg-primary-50 rounded-lg p-3">
+            <div><span class="text-xs text-gray-500 block">Plafond Rekomendasi</span><b class="font-mono text-primary-800"><?= rp($plafondRek) ?></b></div>
+            <div><span class="text-xs text-gray-500 block">Bunga/Tahun</span><?= number_format((float) ($kunjungan['bunga_tahun'] ?? 0), 2, ',', '.') ?>%</div>
+            <div><span class="text-xs text-gray-500 block">Tenor</span><?= (int) ($kunjungan['tenor_rekomendasi'] ?? 0) ?> bulan</div>
+            <div><span class="text-xs text-gray-500 block">Angsuran/bulan</span><b class="font-mono"><?= rp((int) ($kunjungan['angsuran_per_bulan'] ?? 0)) ?></b></div>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <!-- Agunan -->
+    <?php if (! empty($agunanList)): ?>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Agunan</h3>
+        <div class="space-y-1">
+            <?php $totalTaksasi = 0; foreach ($agunanList as $a): $totalTaksasi += (int) $a['nilai_taksasi']; ?>
+            <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0 text-sm">
+                <span><?= esc($a['jenis_agunan']) ?></span>
+                <span class="font-mono text-gray-800"><?= rp((int) $a['nilai_taksasi']) ?></span>
+            </div>
+            <?php endforeach; ?>
+            <div class="flex items-center justify-between pt-2 text-sm font-bold">
+                <span>Total Nilai Taksasi</span>
+                <span class="font-mono text-amber-700"><?= rp($totalTaksasi) ?></span>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <!-- Rekomendasi Analis (read-only) -->
+    <?php if ($mak): ?>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Rekomendasi Analis</h3>
+        <div class="text-sm space-y-3">
+            <div>
+                <p class="text-xs text-gray-500 font-semibold uppercase mb-1">Rekomendasi</p>
+                <p class="whitespace-pre-line text-gray-800"><?= esc($mak['rekomendasi_analis'] ?? '—') ?></p>
+            </div>
+            <?php if (! empty($mak['catatan_syarat'])): ?>
+            <div>
+                <p class="text-xs text-gray-500 font-semibold uppercase mb-1">Catatan / Syarat</p>
+                <p class="whitespace-pre-line text-gray-800"><?= esc($mak['catatan_syarat']) ?></p>
+            </div>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <!-- Riwayat Keputusan Pimpinan -->
+    <?php if (! empty($keputusan_history)): ?>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Riwayat Keputusan</h3>
+        <div class="space-y-2">
+            <?php foreach ($keputusan_history as $kp): ?>
+            <div class="border border-gray-100 rounded-lg p-3 text-sm">
+                <div class="flex items-center justify-between mb-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full
+                            <?= match($kp['keputusan']) {
+                                'APPROVED' => 'bg-green-100 text-green-700',
+                                'REJECTED' => 'bg-red-100 text-red-700',
+                                'RETURN'   => 'bg-amber-100 text-amber-700',
+                                default    => 'bg-gray-100 text-gray-600',
+                            } ?>"><?= esc($kp['keputusan']) ?></span>
+                        <span class="text-xs text-gray-500"><?= esc($kp['pimpinan_nama'] ?? '—') ?></span>
+                    </div>
+                    <span class="text-xs text-gray-400"><?= esc($kp['tgl_keputusan']) ?></span>
+                </div>
+                <?php if ((int) $kp['nominal_disetujui'] > 0): ?>
+                <p class="text-xs">Nominal Disetujui: <b class="font-mono"><?= rp((int) $kp['nominal_disetujui']) ?></b></p>
+                <?php endif; ?>
+                <?php if (! empty($kp['alasan'])): ?>
+                <p class="text-xs text-gray-600 italic mt-1">"<?= esc($kp['alasan']) ?>"</p>
+                <?php endif; ?>
+            </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+    <?php endif; ?>
+</div>
+
+<!-- ════ MODAL APPROVE ════ -->
+<?php if ($canDecide && $pin_exists): ?>
+<div id="modalApprove" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+        <h3 class="text-base font-semibold text-gray-800 mb-1">Setujui Pengajuan</h3>
+        <p class="text-xs text-gray-500 mb-4">Tanda tangan digital dengan PIN Anda. Plafond rekomendasi Analis: <b class="font-mono"><?= rp($plafondRek) ?></b></p>
+        <form action="<?= base_url('pimpinan/antrian/approve/' . $pengajuan['id']) ?>" method="post">
+            <?= csrf_field() ?>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Nominal Disetujui (Rp) <span class="text-red-500">*</span></label>
+                    <input type="number" name="nominal_disetujui" min="1" max="<?= $plafondRek ?>" value="<?= $plafondRek ?>" required
+                           class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:border-primary-500">
+                    <p class="text-[10px] text-gray-400 mt-1">Maksimal: <?= rp($plafondRek) ?> (sesuai rekomendasi Analis)</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Catatan Tambahan</label>
+                    <textarea name="catatan_tambahan" rows="2" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">PIN Tanda Tangan (6 digit) <span class="text-red-500">*</span></label>
+                    <input type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" required autocomplete="off"
+                           class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm tracking-widest font-mono focus:border-primary-500">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
+                <button type="button" onclick="closeModal('modalApprove')" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Batal</button>
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-5 py-2 rounded-lg">
+                    <i class="fa-solid fa-circle-check mr-1"></i> Setujui
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ════ MODAL REJECT ════ -->
+<div id="modalReject" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+        <h3 class="text-base font-semibold text-gray-800 mb-1">Tolak Pengajuan</h3>
+        <p class="text-xs text-gray-500 mb-4">Penolakan bersifat final. Wajib cantumkan alasan.</p>
+        <form action="<?= base_url('pimpinan/antrian/reject/' . $pengajuan['id']) ?>" method="post">
+            <?= csrf_field() ?>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Alasan Penolakan <span class="text-red-500">*</span></label>
+                    <textarea name="alasan" rows="4" required minlength="10" placeholder="Tuliskan alasan penolakan secara jelas..."
+                              class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-red-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">PIN Tanda Tangan (6 digit) <span class="text-red-500">*</span></label>
+                    <input type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" required autocomplete="off"
+                           class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm tracking-widest font-mono focus:border-red-500">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
+                <button type="button" onclick="closeModal('modalReject')" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Batal</button>
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-5 py-2 rounded-lg">
+                    <i class="fa-solid fa-circle-xmark mr-1"></i> Tolak
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ════ MODAL RETURN ════ -->
+<div id="modalReturn" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+        <h3 class="text-base font-semibold text-gray-800 mb-1">Kembalikan ke Analis</h3>
+        <p class="text-xs text-gray-500 mb-4">Pengajuan akan kembali ke Analis untuk direvisi. Tidak perlu PIN.</p>
+        <form action="<?= base_url('pimpinan/antrian/return/' . $pengajuan['id']) ?>" method="post">
+            <?= csrf_field() ?>
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Catatan untuk Analis <span class="text-red-500">*</span></label>
+                <textarea name="catatan" rows="4" required minlength="10" placeholder="Apa yang perlu diperbaiki/dilengkapi oleh Analis..."
+                          class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-amber-500"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
+                <button type="button" onclick="closeModal('modalReturn')" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Batal</button>
+                <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium px-5 py-2 rounded-lg">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Kembalikan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php endif; ?>
+
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<script>
+function openModal(id)  { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+</script>
+<?= $this->endSection() ?>

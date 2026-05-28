@@ -6,7 +6,7 @@ use CodeIgniter\Model;
 
 class AuditTrailModel extends Model
 {
-    protected $table            = 's_audit_trail';
+    protected $table            = 'audit_trail';
     protected $primaryKey       = 'id';
     protected $returnType       = 'array';
     protected $useTimestamps    = true;
@@ -16,8 +16,8 @@ class AuditTrailModel extends Model
 
     public function paginateWithUser(?string $tableFilter = null, ?int $userFilter = null, int $perPage = 15)
     {
-        $builder = $this->select('s_audit_trail.*, s_users.nama_lengkap as user_name, s_users.username')
-                        ->join('s_users', 's_users.id = s_audit_trail.user_id', 'left');
+        $builder = $this->select('audit_trail.*, users.nama_lengkap as user_name, users.username')
+                        ->join('users', 'users.id = audit_trail.user_id', 'left');
 
         if (! empty($tableFilter)) {
             $builder->where('table_name', $tableFilter);
@@ -26,6 +26,6 @@ class AuditTrailModel extends Model
             $builder->where('user_id', $userFilter);
         }
 
-        return $builder->orderBy('s_audit_trail.id', 'DESC')->paginate($perPage);
+        return $builder->orderBy('audit_trail.id', 'DESC')->paginate($perPage);
     }
 }

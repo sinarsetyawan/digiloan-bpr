@@ -6,14 +6,14 @@ use CodeIgniter\Model;
 
 class ProdukKreditModel extends Model
 {
-    protected $table         = 's_master_produk_kredit';
+    protected $table         = 'master_produk_kredit';
     protected $primaryKey    = 'id';
     protected $returnType    = 'array';
     protected $useTimestamps = true;
     protected $allowedFields = ['kode', 'nama', 'bunga_default_tahun', 'tenor_max_bulan', 'plafond_max', 'is_active'];
 
     protected $validationRules = [
-        'kode' => 'required|max_length[20]|is_unique[s_master_produk_kredit.kode,id,{id}]',
+        'kode' => 'required|max_length[20]|is_unique[master_produk_kredit.kode,id,{id}]',
         'nama' => 'required|max_length[150]',
         'bunga_default_tahun' => 'required|decimal',
         'tenor_max_bulan'     => 'required|integer',

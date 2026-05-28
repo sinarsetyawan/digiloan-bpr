@@ -1,0 +1,232 @@
+<?= $this->extend('layouts/main') ?>
+
+<?= $this->section('content') ?>
+<div class="p-4 sm:p-6 max-w-5xl mx-auto space-y-5">
+
+    <div class="flex items-center justify-between">
+        <a href="<?= base_url('analis/antrian/view/' . $pengajuan['id']) ?>" class="text-sm text-gray-500 hover:text-primary-600">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Detail Pengajuan
+        </a>
+    </div>
+
+    <form action="<?= base_url('analis/keuangan/store/' . $pengajuan['id']) ?>" method="post" id="formKeuangan">
+        <?= csrf_field() ?>
+
+        <!-- ── Laporan Laba Rugi ── -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
+            <h3 class="text-base font-semibold text-gray-800">Laporan Laba Rugi Usaha <span class="text-xs text-gray-500 font-normal">(per bulan)</span></h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="lbl">Pendapatan Usaha (Rp) <span class="req">*</span></label>
+                    <input type="number" name="pendapatan_usaha" value="<?= esc(old('pendapatan_usaha', $existing['pendapatan_usaha'] ?? 0)) ?>" min="0" class="ipt calc-field" data-target="total_pendapatan">
+                </div>
+                <div>
+                    <label class="lbl">Pendapatan Lainnya (Rp)</label>
+                    <input type="number" name="pendapatan_lainnya" value="<?= esc(old('pendapatan_lainnya', $existing['pendapatan_lainnya'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="lbl font-semibold text-blue-700">Total Pendapatan (Rp)</label>
+                    <input type="number" id="total_pendapatan" readonly value="<?= esc($existing['total_pendapatan'] ?? 0) ?>" class="ipt bg-blue-50 font-mono text-blue-800 font-semibold">
+                </div>
+
+                <div>
+                    <label class="lbl">Harga Pokok Pembelian (Rp)</label>
+                    <input type="number" name="hpp_pembelian" value="<?= esc(old('hpp_pembelian', $existing['hpp_pembelian'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                </div>
+                <div>
+                    <label class="lbl">Biaya Operasional Produk (Rp)</label>
+                    <input type="number" name="biaya_ops_produk" value="<?= esc(old('biaya_ops_produk', $existing['biaya_ops_produk'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                </div>
+                <div>
+                    <label class="lbl font-semibold text-gray-700">HPP (Rp)</label>
+                    <input type="number" id="hpp" readonly value="<?= esc($existing['hpp'] ?? 0) ?>" class="ipt bg-gray-50 font-mono">
+                </div>
+                <div>
+                    <label class="lbl font-semibold text-emerald-700">Laba Kotor (Rp)</label>
+                    <input type="number" id="laba_kotor" readonly value="<?= esc($existing['laba_kotor'] ?? 0) ?>" class="ipt bg-emerald-50 font-mono text-emerald-800 font-semibold">
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Biaya Operasional & Pemasaran ── -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
+            <h3 class="text-base font-semibold text-gray-800">Biaya Operasional & Pemasaran</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="lbl">Sewa / Kontrak (Rp)</label>
+                    <input type="number" name="sewa_kontrak" value="<?= esc(old('sewa_kontrak', $existing['sewa_kontrak'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                </div>
+                <div>
+                    <label class="lbl">Gaji Pegawai (Rp)</label>
+                    <input type="number" name="gaji_pegawai" value="<?= esc(old('gaji_pegawai', $existing['gaji_pegawai'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                </div>
+                <div>
+                    <label class="lbl">Telepon, Listrik, Air (Rp)</label>
+                    <input type="number" name="telepon_listrik" value="<?= esc(old('telepon_listrik', $existing['telepon_listrik'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                </div>
+                <div>
+                    <label class="lbl">Transportasi (Rp)</label>
+                    <input type="number" name="transportasi" value="<?= esc(old('transportasi', $existing['transportasi'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                </div>
+                <div>
+                    <label class="lbl">Pengeluaran Lainnya (Rp)</label>
+                    <input type="number" name="pengeluaran_lainnya" value="<?= esc(old('pengeluaran_lainnya', $existing['pengeluaran_lainnya'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                </div>
+                <div>
+                    <label class="lbl font-semibold text-gray-700">Total Biaya Ops (Rp)</label>
+                    <input type="number" id="total_biaya_ops" readonly value="<?= esc($existing['total_biaya_ops'] ?? 0) ?>" class="ipt bg-gray-50 font-mono">
+                </div>
+                <div>
+                    <label class="lbl">Biaya Promosi & Iklan (Rp)</label>
+                    <input type="number" name="biaya_promosi" value="<?= esc(old('biaya_promosi', $existing['biaya_promosi'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                </div>
+                <div>
+                    <label class="lbl">Souvenir / Komisi (Rp)</label>
+                    <input type="number" name="komisi_penjualan" value="<?= esc(old('komisi_penjualan', $existing['komisi_penjualan'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                </div>
+                <div>
+                    <label class="lbl font-semibold text-gray-700">Total Beban Pemasaran (Rp)</label>
+                    <input type="number" id="total_beban_pemasaran" readonly value="<?= esc($existing['total_beban_pemasaran'] ?? 0) ?>" class="ipt bg-gray-50 font-mono">
+                </div>
+                <div class="md:col-span-3">
+                    <label class="lbl font-bold text-emerald-700">Laba Bersih (Rp)</label>
+                    <input type="number" id="laba_bersih" readonly value="<?= esc($existing['laba_bersih'] ?? 0) ?>" class="ipt bg-emerald-50 font-mono text-emerald-800 text-base font-bold">
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Analisa Rasio Keuangan ── -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
+            <h3 class="text-base font-semibold text-gray-800">Analisa Rasio Keuangan</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="lbl">Biaya Rumah Tangga / Prive (Rp) <span class="req">*</span></label>
+                    <input type="number" name="biaya_rumah_tangga" value="<?= esc(old('biaya_rumah_tangga', $existing['biaya_rumah_tangga'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                </div>
+                <div>
+                    <label class="lbl">Angsuran Kredit Berjalan (Rp)</label>
+                    <input type="number" name="angsuran_berjalan" value="<?= esc(old('angsuran_berjalan', $existing['angsuran_berjalan'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                </div>
+                <div>
+                    <label class="lbl">Rekomendasi Angsuran Baru (Rp)</label>
+                    <input type="number" name="angsuran_baru" value="<?= esc(old('angsuran_baru', $existing['angsuran_baru'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                </div>
+
+                <div>
+                    <label class="lbl font-semibold text-blue-700">Disposable Income (Rp)</label>
+                    <input type="number" id="disposable_income" readonly value="<?= esc($existing['disposable_income'] ?? 0) ?>" class="ipt bg-blue-50 font-mono text-blue-800 font-semibold">
+                    <p class="text-xs text-gray-500 mt-1">= Laba Bersih − Biaya Rumah Tangga</p>
+                </div>
+                <div>
+                    <label class="lbl font-semibold text-indigo-700">RPC — Repayment Capacity (Rp)</label>
+                    <input type="number" id="rpc" readonly value="<?= esc($existing['rpc'] ?? 0) ?>" class="ipt bg-indigo-50 font-mono text-indigo-800 font-semibold">
+                    <p class="text-xs text-gray-500 mt-1">= 75% × Laba Bersih (min RPC ÷ Total Angsuran ≥ 1,5×)</p>
+                </div>
+                <div>
+                    <label class="lbl font-bold" id="idir_label">IDIR (%)</label>
+                    <input type="number" id="idir" readonly value="<?= esc($existing['idir'] ?? 0) ?>" class="ipt font-mono text-base font-bold">
+                    <p class="text-xs text-gray-500 mt-1">= (Angsuran Berjalan + Baru) ÷ Disposable Income × 100% (maks 60%)</p>
+                </div>
+            </div>
+
+            <!-- Warning Box -->
+            <div id="warning_box" class="hidden p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 space-y-1">
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-2">
+            <a href="<?= base_url('analis/antrian/view/' . $pengajuan['id']) ?>" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Batal</a>
+            <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-5 py-2 rounded-lg">
+                <i class="fa-solid fa-save mr-1"></i> Simpan Lembar Analisa 1
+            </button>
+        </div>
+    </form>
+</div>
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<style>
+.lbl { display: block; font-size: 0.7rem; font-weight: 600; color: #4b5563; margin-bottom: 0.2rem; text-transform: uppercase; letter-spacing: .04em; }
+.req { color: #ef4444; }
+.ipt { width: 100%; padding: 0.45rem 0.6rem; border: 1px solid #e5e7eb; border-radius: 0.5rem; font-size: 0.85rem; }
+.ipt:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,.15); }
+</style>
+<script>
+(function () {
+    var fields = [
+        'pendapatan_usaha','pendapatan_lainnya',
+        'hpp_pembelian','biaya_ops_produk',
+        'sewa_kontrak','gaji_pegawai','telepon_listrik','transportasi','pengeluaran_lainnya',
+        'biaya_promosi','komisi_penjualan',
+        'biaya_rumah_tangga','angsuran_berjalan','angsuran_baru'
+    ];
+
+    function val(name) {
+        var el = document.querySelector('[name="' + name + '"]');
+        return el ? (parseFloat(el.value) || 0) : 0;
+    }
+    function setField(id, v) {
+        var el = document.getElementById(id);
+        if (el) el.value = Math.round(v);
+    }
+
+    function recalc() {
+        var totalPendapatan      = val('pendapatan_usaha') + val('pendapatan_lainnya');
+        var hpp                  = val('hpp_pembelian') + val('biaya_ops_produk');
+        var labaKotor            = totalPendapatan - hpp;
+        var totalBiayaOps        = val('sewa_kontrak') + val('gaji_pegawai') + val('telepon_listrik') + val('transportasi') + val('pengeluaran_lainnya');
+        var totalBebanPemasaran  = val('biaya_promosi') + val('komisi_penjualan');
+        var labaBersih           = labaKotor - totalBiayaOps - totalBebanPemasaran;
+        var disposable           = labaBersih - val('biaya_rumah_tangga');
+        var rpc                  = Math.round(labaBersih * 0.75);
+        var totalAngsuran        = val('angsuran_berjalan') + val('angsuran_baru');
+        var idir                 = disposable > 0 ? ((totalAngsuran / disposable) * 100) : 0;
+
+        setField('total_pendapatan',     totalPendapatan);
+        setField('hpp',                  hpp);
+        setField('laba_kotor',           labaKotor);
+        setField('total_biaya_ops',      totalBiayaOps);
+        setField('total_beban_pemasaran',totalBebanPemasaran);
+        setField('laba_bersih',          labaBersih);
+        setField('disposable_income',    disposable);
+        setField('rpc',                  rpc);
+
+        var idirEl = document.getElementById('idir');
+        if (idirEl) idirEl.value = idir.toFixed(2);
+
+        // Warnings
+        var warnings = [];
+        if (idir > 60) warnings.push('⚠️ IDIR ' + idir.toFixed(2) + '% melebihi batas 60%.');
+        var rpcRatio = totalAngsuran > 0 ? (rpc / totalAngsuran) : 0;
+        if (rpcRatio > 0 && rpcRatio < 1.5) warnings.push('⚠️ Rasio RPC/Total Angsuran = ' + rpcRatio.toFixed(2) + 'x (minimum 1,5x).');
+
+        var box = document.getElementById('warning_box');
+        if (box) {
+            if (warnings.length > 0) {
+                box.innerHTML = warnings.map(function(w){ return '<p>' + w + '</p>'; }).join('');
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        // Color IDIR field
+        var idirLbl = document.getElementById('idir_label');
+        if (idirLbl) {
+            idirLbl.style.color = idir > 60 ? '#dc2626' : '#374151';
+        }
+        if (idirEl) {
+            idirEl.style.background = idir > 60 ? '#fef2f2' : '#f0fdf4';
+            idirEl.style.color      = idir > 60 ? '#dc2626' : '#15803d';
+        }
+    }
+
+    document.querySelectorAll('.calc-field').forEach(function(el) {
+        el.addEventListener('input', recalc);
+    });
+
+    recalc();
+})();
+</script>
+<?= $this->endSection() ?>

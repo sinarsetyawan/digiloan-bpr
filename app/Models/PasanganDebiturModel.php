@@ -6,7 +6,7 @@ use CodeIgniter\Model;
 
 class PasanganDebiturModel extends Model
 {
-    protected $table         = 's_pasangan_debitur';
+    protected $table         = 'pasangan_debitur';
     protected $primaryKey    = 'id';
     protected $returnType    = 'array';
     protected $useTimestamps = true;

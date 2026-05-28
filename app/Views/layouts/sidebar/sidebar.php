@@ -80,18 +80,21 @@
         </a>
         <?php endif; ?>
 
-        <?php /* ════════════════ MODUL PIMPINAN (placeholder) ════════════════ */ ?>
+        <?php /* ════════════════ MODUL PIMPINAN ════════════════ */ ?>
         <?php if (in_array($__role, ['pimpinan', 'admin'], true)): ?>
         <p class="sidebar-label text-gray-400 text-[10px] font-bold uppercase tracking-widest px-3 pt-4 pb-2">
             Pimpinan
         </p>
-        <div class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-300 cursor-not-allowed">
-            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg bg-gray-100 flex-shrink-0">
+        <a href="<?= base_url('pimpinan/antrian') ?>"
+           data-href="<?= base_url('pimpinan/antrian') ?>"
+           class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                  hover:bg-blue-50 hover:text-blue-600 transition-all group">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                         bg-gray-100 group-hover:bg-blue-100 flex-shrink-0 transition-all">
                 <i class="fa-solid fa-circle-check text-sm"></i>
             </span>
-            <span class="sidebar-text text-sm font-medium flex-1">Antrian Approval</span>
-            <span class="text-[9px] bg-gray-100 text-gray-400 px-1.5 py-0.5 rounded-full font-bold">SOON</span>
-        </div>
+            <span class="sidebar-text text-sm font-medium">Antrian Approval</span>
+        </a>
         <?php endif; ?>
 
         <?php /* ════════════════ MODUL ADMIN ════════════════ */ ?>

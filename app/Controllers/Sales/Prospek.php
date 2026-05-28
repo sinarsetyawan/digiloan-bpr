@@ -98,7 +98,7 @@ class Prospek extends BaseController
             'hubungan'     => $this->request->getPost('ec_hubungan'),
         ]);
 
-        audit_log('s_pengajuan', $pengajuanId, 'create', null, $data);
+        audit_log('pengajuan', $pengajuanId, 'create', null, $data);
 
         return redirect()->to('/sales/prospek/view/' . $pengajuanId)
             ->with('success', 'Pengajuan dibuat (status DRAFT). Lengkapi dokumen lalu submit ke Analis.');
@@ -174,7 +174,7 @@ class Prospek extends BaseController
             $this->ecModel->insert(array_merge(['pengajuan_id' => $id], $ecData));
         }
 
-        audit_log('s_pengajuan', $id, 'update', $current, $data);
+        audit_log('pengajuan', $id, 'update', $current, $data);
 
         return redirect()->to('/sales/prospek/view/' . $id)->with('success', 'Pengajuan diperbarui.');
     }
@@ -203,7 +203,7 @@ class Prospek extends BaseController
             return redirect()->to('/sales/prospek')->with('error', 'Hanya pengajuan DRAFT/PROSPEK yang bisa dihapus.');
         }
         $this->pengajuanModel->delete($id);
-        audit_log('s_pengajuan', $id, 'delete', $current, null);
+        audit_log('pengajuan', $id, 'delete', $current, null);
         return redirect()->to('/sales/prospek')->with('success', 'Pengajuan dihapus.');
     }
 
@@ -246,7 +246,7 @@ class Prospek extends BaseController
             'uploaded_by'   => session('user_id'),
         ]);
 
-        audit_log('s_dokumen_upload', $this->dokumenModel->getInsertID(), 'create', null, ['pengajuan_id' => $id, 'file_name' => $file->getClientName()]);
+        audit_log('dokumen_upload', $this->dokumenModel->getInsertID(), 'create', null, ['pengajuan_id' => $id, 'file_name' => $file->getClientName()]);
 
         return redirect()->to('/sales/prospek/view/' . $id)->with('success', 'Dokumen berhasil diupload.');
     }
@@ -278,7 +278,7 @@ class Prospek extends BaseController
         }
 
         $this->dokumenModel->delete($id);
-        audit_log('s_dokumen_upload', $id, 'delete', $dok, null);
+        audit_log('dokumen_upload', $id, 'delete', $dok, null);
 
         return redirect()->to('/sales/prospek/view/' . $pengajuanId)->with('success', 'Dokumen dihapus.');
     }
@@ -330,7 +330,7 @@ class Prospek extends BaseController
                 ->with('error', 'Transisi status gagal. Status saat ini: ' . $currentStatus);
         }
 
-        audit_log('s_pengajuan', $id, 'status', $pengajuan, ['status' => $target]);
+        audit_log('pengajuan', $id, 'status', $pengajuan, ['status' => $target]);
 
         return redirect()->to('/sales/prospek/view/' . $id)
             ->with('success', 'Pengajuan berhasil dikirim ke Analis Kredit.');

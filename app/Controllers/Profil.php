@@ -53,7 +53,7 @@ class Profil extends BaseController
             'email'        => $newData['email'],
         ]);
 
-        audit_log('s_users', $userId, 'update', $current, array_merge($current, $newData));
+        audit_log('users', $userId, 'update', $current, array_merge($current, $newData));
 
         return redirect()->to('/profil')->with('success', 'Profil berhasil diperbarui.');
     }
@@ -81,7 +81,7 @@ class Profil extends BaseController
             'password' => password_hash($this->request->getPost('new_password'), PASSWORD_BCRYPT),
         ]);
 
-        audit_log('s_users', $userId, 'update', null, ['password' => 'changed']);
+        audit_log('users', $userId, 'update', null, ['password' => 'changed']);
 
         return redirect()->to('/profil')->with('success', 'Password berhasil diperbarui.');
     }
@@ -103,7 +103,7 @@ class Profil extends BaseController
             'pin' => password_hash($this->request->getPost('new_pin'), PASSWORD_BCRYPT),
         ]);
 
-        audit_log('s_users', $userId, 'update', null, ['pin' => 'changed']);
+        audit_log('users', $userId, 'update', null, ['pin' => 'changed']);
 
         return redirect()->to('/profil')->with('success', 'PIN berhasil diperbarui.');
     }

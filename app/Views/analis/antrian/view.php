@@ -35,6 +35,47 @@
         </div>
     </div>
 
+    <?php if (in_array($pengajuan['status'], ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND'], true)): ?>
+    <!-- Action Bar: Shortcut ke Lembar Analisa -->
+    <div class="bg-gradient-to-r from-primary-50 to-blue-50 border border-primary-100 rounded-xl p-4">
+        <p class="text-xs font-bold text-primary-700 uppercase tracking-wider mb-3">Lembar Analisa</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <a href="<?= base_url('analis/keuangan/' . $pengajuan['id']) ?>"
+               class="flex items-center gap-2 px-3 py-2.5 bg-white border border-primary-200 rounded-lg hover:bg-primary-50 hover:border-primary-400 transition group">
+                <i class="fa-solid fa-calculator text-primary-500 group-hover:text-primary-700"></i>
+                <div>
+                    <p class="text-xs font-semibold text-gray-700">Lembar 1</p>
+                    <p class="text-[10px] text-gray-500">Analisa Keuangan</p>
+                </div>
+            </a>
+            <a href="<?= base_url('analis/kunjungan/' . $pengajuan['id']) ?>"
+               class="flex items-center gap-2 px-3 py-2.5 bg-white border border-primary-200 rounded-lg hover:bg-primary-50 hover:border-primary-400 transition group">
+                <i class="fa-solid fa-map-location-dot text-primary-500 group-hover:text-primary-700"></i>
+                <div>
+                    <p class="text-xs font-semibold text-gray-700">Lembar 2</p>
+                    <p class="text-[10px] text-gray-500">Kunjungan & Profil</p>
+                </div>
+            </a>
+            <a href="<?= base_url('analis/agunan/' . $pengajuan['id']) ?>"
+               class="flex items-center gap-2 px-3 py-2.5 bg-white border border-primary-200 rounded-lg hover:bg-primary-50 hover:border-primary-400 transition group">
+                <i class="fa-solid fa-building text-primary-500 group-hover:text-primary-700"></i>
+                <div>
+                    <p class="text-xs font-semibold text-gray-700">Agunan</p>
+                    <p class="text-[10px] text-gray-500">Taksasi & LTV</p>
+                </div>
+            </a>
+            <a href="<?= base_url('analis/mak/' . $pengajuan['id']) ?>"
+               class="flex items-center gap-2 px-3 py-2.5 <?= $pengajuan['status'] === 'READY_TO_RECOMMEND' ? 'bg-emerald-50 border-emerald-300 hover:bg-emerald-100' : 'bg-white border-primary-200 hover:bg-primary-50 hover:border-primary-400' ?> border rounded-lg transition group">
+                <i class="fa-solid fa-file-contract text-<?= $pengajuan['status'] === 'READY_TO_RECOMMEND' ? 'emerald' : 'primary' ?>-500 group-hover:text-<?= $pengajuan['status'] === 'READY_TO_RECOMMEND' ? 'emerald' : 'primary' ?>-700"></i>
+                <div>
+                    <p class="text-xs font-semibold text-gray-700">MAK</p>
+                    <p class="text-[10px] text-gray-500"><?= $pengajuan['status'] === 'READY_TO_RECOMMEND' ? '✅ Siap kirim' : 'Rekomendasi' ?></p>
+                </div>
+            </a>
+        </div>
+    </div>
+    <?php endif; ?>
+
     <!-- Data Pengajuan -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h3 class="text-base font-semibold text-gray-800 mb-4">Data Pengajuan</h3>

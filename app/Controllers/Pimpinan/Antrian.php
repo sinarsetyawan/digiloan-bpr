@@ -1,0 +1,281 @@
+<?php
+
+namespace App\Controllers\Pimpinan;
+
+use App\Controllers\BaseController;
+use App\Models\PengajuanModel;
+use App\Models\UserModel;
+use App\Models\MakModel;
+use App\Models\KeputusanPimpinanModel;
+
+class Antrian extends BaseController
+{
+    protected PengajuanModel $pengajuanModel;
+    protected KeputusanPimpinanModel $keputusanModel;
+    protected MakModel $makModel;
+
+    public function __construct()
+    {
+        $this->pengajuanModel = new PengajuanModel();
+        $this->keputusanModel = new KeputusanPimpinanModel();
+        $this->makModel       = new MakModel();
+    }
+
+    public function index(): string
+    {
+        $tab       = $this->request->getGet('tab') ?? 'pending';
+        $keyword   = $this->request->getGet('q');
+        $pimpinanId = (int) session('user_id');
+        $role      = session('role');
+
+        $statusMap = [
+            'pending'  => 'RECOMMENDED',
+            'approved' => 'APPROVED',
+            'rejected' => 'REJECTED',
+            'returned' => 'RETURN_TO_ANALYST',
+        ];
+
+        $status = $statusMap[$tab] ?? 'RECOMMENDED';
+
+        $builder = $this->pengajuanModel
+            ->select('pengajuan.*, debitur.nama_lengkap as debitur_nama, debitur.nik, master_cabang.kode_cabang, master_produk_kredit.nama as produk_nama, mak.plafond_direkomendasikan, mak.submitted_at as mak_submitted, ua.nama_lengkap as analis_nama')
+            ->join('debitur', 'debitur.id = pengajuan.debitur_id', 'left')
+            ->join('master_cabang', 'master_cabang.id = pengajuan.cabang_id', 'left')
+            ->join('master_produk_kredit', 'master_produk_kredit.id = pengajuan.produk_kredit_id', 'left')
+            ->join('mak', 'mak.pengajuan_id = pengajuan.id', 'left')
+            ->join('users ua', 'ua.id = pengajuan.assigned_analis_id', 'left')
+            ->where('pengajuan.status', $status);
+
+        // Filter history tabs: hanya milik pimpinan ini (kecuali admin)
+        if (in_array($tab, ['approved', 'rejected', 'returned'], true) && $role !== 'admin') {
+            $builder->where('pengajuan.assigned_pimpinan_id', $pimpinanId);
+        }
+
+        if (! empty($keyword)) {
+            $builder->groupStart()
+                    ->like('pengajuan.no_aplikasi', $keyword)
+                    ->orLike('debitur.nama_lengkap', $keyword)
+                    ->orLike('debitur.nik', $keyword)
+                    ->groupEnd();
+        }
+
+        $rows = $builder->orderBy('mak.submitted_at', 'ASC')->paginate(15);
+
+        // Hitung badge per tab
+        $counts = [];
+        foreach ($statusMap as $key => $st) {
+            $q = $this->pengajuanModel->where('status', $st);
+            if (in_array($key, ['approved', 'rejected', 'returned'], true) && $role !== 'admin') {
+                $q->where('assigned_pimpinan_id', $pimpinanId);
+            }
+            $counts[$key] = $q->countAllResults();
+        }
+
+        return view('pimpinan/antrian/index', [
+            'page_title'    => 'Antrian Approval',
+            'page_subtitle' => 'Pengajuan yang menunggu keputusan Pimpinan',
+            'rows'          => $rows,
+            'pager'         => $this->pengajuanModel->pager,
+            'tab'           => $tab,
+            'keyword'       => $keyword,
+            'counts'        => $counts,
+        ]);
+    }
+
+    public function view(int $id): string
+    {
+        $pengajuan = $this->pengajuanModel->findFullDetail($id);
+        if ($pengajuan === null) {
+            return redirect()->to('/pimpinan/antrian')->with('error', 'Pengajuan tidak ditemukan.');
+        }
+
+        // Scope: hanya RECOMMENDED + history yang dia handle (admin lihat semua)
+        $role = session('role');
+        $allowedStatus = ['RECOMMENDED', 'APPROVED', 'REJECTED', 'RETURN_TO_ANALYST'];
+        if (! in_array($pengajuan['status'], $allowedStatus, true)) {
+            return redirect()->to('/pimpinan/antrian')->with('error', 'Pengajuan belum sampai tahap Pimpinan.');
+        }
+
+        $summary = $this->makModel->buildSummary($id);
+        $history = (new \App\Models\StatusHistoryModel())->getHistory($id);
+        $keputusanHistory = $this->keputusanModel->historyByPengajuan($id);
+
+        // Cek PIN status untuk warning UI
+        $user      = (new UserModel())->find(session('user_id'));
+        $pinExists = ! empty($user['pin']);
+
+        return view('pimpinan/antrian/view', [
+            'page_title'         => 'Detail Pengajuan — Approval',
+            'page_subtitle'      => 'No. Aplikasi: ' . ($pengajuan['no_aplikasi'] ?? '—'),
+            'pengajuan'          => $pengajuan,
+            'summary'            => $summary,
+            'history'            => $history,
+            'keputusan_history'  => $keputusanHistory,
+            'pin_exists'         => $pinExists,
+        ]);
+    }
+
+    public function approve(int $id)
+    {
+        $pengajuan = $this->pengajuanModel->find($id);
+        if ($pengajuan === null) {
+            return redirect()->to('/pimpinan/antrian')->with('error', 'Pengajuan tidak ditemukan.');
+        }
+        if ($pengajuan['status'] !== 'RECOMMENDED') {
+            return redirect()->to('/pimpinan/antrian/view/' . $id)
+                ->with('error', 'Pengajuan tidak dalam status RECOMMENDED.');
+        }
+
+        $rules = [
+            'pin'               => 'required|exact_length[6]|numeric',
+            'nominal_disetujui' => 'required|integer|greater_than[0]',
+        ];
+        if (! $this->validate($rules)) {
+            return redirect()->to('/pimpinan/antrian/view/' . $id)->with('errors', $this->validator->getErrors());
+        }
+
+        $pin = (string) $this->request->getPost('pin');
+        if (! $this->verifyPin($pin)) {
+            return redirect()->to('/pimpinan/antrian/view/' . $id)
+                ->with('error', 'PIN salah. Keputusan dibatalkan.');
+        }
+
+        $nominalDisetujui = (int) $this->request->getPost('nominal_disetujui');
+
+        // Validasi: nominal ≤ plafond_direkomendasikan (A-05)
+        $mak = $this->makModel->findByPengajuan($id);
+        $plafondRek = $mak ? (int) $mak['plafond_direkomendasikan'] : 0;
+        if ($plafondRek > 0 && $nominalDisetujui > $plafondRek) {
+            return redirect()->to('/pimpinan/antrian/view/' . $id)
+                ->with('error', 'Nominal disetujui (Rp ' . number_format($nominalDisetujui, 0, ',', '.') . ') melebihi plafond rekomendasi Analis (Rp ' . number_format($plafondRek, 0, ',', '.') . ').');
+        }
+
+        // Assign pimpinan + simpan keputusan + transisi status
+        $this->pengajuanModel->update($id, ['assigned_pimpinan_id' => (int) session('user_id')]);
+
+        $this->keputusanModel->insert([
+            'mak_id'            => $mak['id'] ?? null,
+            'pengajuan_id'      => $id,
+            'pimpinan_id'       => (int) session('user_id'),
+            'keputusan'         => 'APPROVED',
+            'nominal_disetujui' => $nominalDisetujui,
+            'catatan_tambahan'  => $this->request->getPost('catatan_tambahan'),
+            'pin_verified'      => 1,
+            'ip_address'        => $this->request->getIPAddress(),
+            'user_agent'        => substr((string) $this->request->getUserAgent(), 0, 255),
+            'tgl_keputusan'     => date('Y-m-d H:i:s'),
+        ]);
+
+        $ok = transition_status($id, 'APPROVED', 'Disetujui oleh Pimpinan: ' . session('nama_lengkap') . ' — Nominal: Rp ' . number_format($nominalDisetujui, 0, ',', '.'));
+
+        if (! $ok) {
+            return redirect()->to('/pimpinan/antrian/view/' . $id)->with('error', 'Gagal mengubah status pengajuan.');
+        }
+
+        audit_log('pengajuan', $id, 'status', $pengajuan, ['status' => 'APPROVED', 'nominal_disetujui' => $nominalDisetujui]);
+
+        return redirect()->to('/pimpinan/antrian')->with('success', 'Pengajuan ' . ($pengajuan['no_aplikasi'] ?? '') . ' berhasil disetujui.');
+    }
+
+    public function reject(int $id)
+    {
+        $pengajuan = $this->pengajuanModel->find($id);
+        if ($pengajuan === null) {
+            return redirect()->to('/pimpinan/antrian')->with('error', 'Pengajuan tidak ditemukan.');
+        }
+        if ($pengajuan['status'] !== 'RECOMMENDED') {
+            return redirect()->to('/pimpinan/antrian/view/' . $id)
+                ->with('error', 'Pengajuan tidak dalam status RECOMMENDED.');
+        }
+
+        $rules = [
+            'pin'    => 'required|exact_length[6]|numeric',
+            'alasan' => 'required|min_length[10]',
+        ];
+        if (! $this->validate($rules)) {
+            return redirect()->to('/pimpinan/antrian/view/' . $id)->with('errors', $this->validator->getErrors());
+        }
+
+        $pin = (string) $this->request->getPost('pin');
+        if (! $this->verifyPin($pin)) {
+            return redirect()->to('/pimpinan/antrian/view/' . $id)
+                ->with('error', 'PIN salah. Keputusan dibatalkan.');
+        }
+
+        $alasan = trim((string) $this->request->getPost('alasan'));
+        $this->pengajuanModel->update($id, ['assigned_pimpinan_id' => (int) session('user_id')]);
+
+        $mak = $this->makModel->findByPengajuan($id);
+        $this->keputusanModel->insert([
+            'mak_id'         => $mak['id'] ?? null,
+            'pengajuan_id'   => $id,
+            'pimpinan_id'    => (int) session('user_id'),
+            'keputusan'      => 'REJECTED',
+            'alasan'         => $alasan,
+            'pin_verified'   => 1,
+            'ip_address'     => $this->request->getIPAddress(),
+            'user_agent'     => substr((string) $this->request->getUserAgent(), 0, 255),
+            'tgl_keputusan'  => date('Y-m-d H:i:s'),
+        ]);
+
+        $ok = transition_status($id, 'REJECTED', 'Ditolak oleh Pimpinan: ' . session('nama_lengkap') . ' — Alasan: ' . $alasan);
+
+        if (! $ok) {
+            return redirect()->to('/pimpinan/antrian/view/' . $id)->with('error', 'Gagal mengubah status pengajuan.');
+        }
+
+        audit_log('pengajuan', $id, 'status', $pengajuan, ['status' => 'REJECTED', 'alasan' => $alasan]);
+
+        return redirect()->to('/pimpinan/antrian')->with('success', 'Pengajuan ' . ($pengajuan['no_aplikasi'] ?? '') . ' ditolak.');
+    }
+
+    public function returnToAnalis(int $id)
+    {
+        $pengajuan = $this->pengajuanModel->find($id);
+        if ($pengajuan === null) {
+            return redirect()->to('/pimpinan/antrian')->with('error', 'Pengajuan tidak ditemukan.');
+        }
+        if ($pengajuan['status'] !== 'RECOMMENDED') {
+            return redirect()->to('/pimpinan/antrian/view/' . $id)
+                ->with('error', 'Pengajuan tidak dalam status RECOMMENDED.');
+        }
+
+        $rules = ['catatan' => 'required|min_length[10]'];
+        if (! $this->validate($rules)) {
+            return redirect()->to('/pimpinan/antrian/view/' . $id)->with('errors', $this->validator->getErrors());
+        }
+
+        $catatan = trim((string) $this->request->getPost('catatan'));
+        $this->pengajuanModel->update($id, ['assigned_pimpinan_id' => (int) session('user_id')]);
+
+        $mak = $this->makModel->findByPengajuan($id);
+        $this->keputusanModel->insert([
+            'mak_id'         => $mak['id'] ?? null,
+            'pengajuan_id'   => $id,
+            'pimpinan_id'    => (int) session('user_id'),
+            'keputusan'      => 'RETURN',
+            'alasan'         => $catatan,
+            'pin_verified'   => 0,
+            'ip_address'     => $this->request->getIPAddress(),
+            'user_agent'     => substr((string) $this->request->getUserAgent(), 0, 255),
+            'tgl_keputusan'  => date('Y-m-d H:i:s'),
+        ]);
+
+        $ok = transition_status($id, 'RETURN_TO_ANALYST', 'Return ke Analis dari Pimpinan: ' . $catatan);
+
+        if (! $ok) {
+            return redirect()->to('/pimpinan/antrian/view/' . $id)->with('error', 'Gagal mengubah status pengajuan.');
+        }
+
+        audit_log('pengajuan', $id, 'status', $pengajuan, ['status' => 'RETURN_TO_ANALYST', 'catatan' => $catatan]);
+
+        return redirect()->to('/pimpinan/antrian')->with('success', 'Pengajuan dikembalikan ke Analis untuk revisi.');
+    }
+
+    private function verifyPin(string $inputPin): bool
+    {
+        $user = (new UserModel())->find(session('user_id'));
+        if (empty($user['pin'])) return false;
+        return password_verify($inputPin, $user['pin']);
+    }
+}
