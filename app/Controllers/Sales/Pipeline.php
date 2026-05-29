@@ -4,6 +4,7 @@ namespace App\Controllers\Sales;
 
 use App\Controllers\BaseController;
 use App\Models\DebiturModel;
+use App\Models\DebiturHistoryModel;
 use App\Models\PasanganDebiturModel;
 use App\Models\JenisUsahaModel;
 
@@ -56,12 +57,13 @@ class Pipeline extends BaseController
 
         $this->savePasangan($debiturId);
 
+        (new DebiturHistoryModel())->saveSnapshot($debiturId, $data, 'created', (int) session('user_id'));
         audit_log('debitur', $debiturId, 'create', null, $data);
 
         return redirect()->to('/sales/pipeline')->with('success', 'Debitur berhasil ditambahkan.');
     }
 
-    public function edit(string $hash): string
+    public function edit(string $hash)
     {
         $id      = hid_decode($hash);
         $debitur = $this->debiturModel->find($id);
@@ -93,17 +95,18 @@ class Pipeline extends BaseController
         }
 
         $data = $this->extractDebiturFromRequest();
-        $this->debiturModel->update($id, $data);
+        $this->debiturModel->skipValidation(true)->update($id, $data);
 
         $this->pasanganModel->where('debitur_id', $id)->delete();
         $this->savePasangan($id);
 
+        (new DebiturHistoryModel())->saveSnapshot($id, $data, 'updated', (int) session('user_id'));
         audit_log('debitur', $id, 'update', $current, $data);
 
         return redirect()->to('/sales/pipeline')->with('success', 'Debitur berhasil diperbarui.');
     }
 
-    public function view(string $hash): string
+    public function view(string $hash)
     {
         $id      = hid_decode($hash);
         $debitur = $this->debiturModel->findWithPasangan($id);

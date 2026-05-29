@@ -132,14 +132,20 @@ class Antrian extends BaseController
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan.');
         }
 
-        $history = (new \App\Models\StatusHistoryModel())->getHistory($id);
-        $summary = $this->makModel->buildSummary($id);
+        $history   = (new \App\Models\StatusHistoryModel())->getHistory($id);
+        $summary   = $this->makModel->buildSummary($id);
+        $histModel = new \App\Models\DebiturHistoryModel();
+  
+        $debiturSnapshot = $histModel->getLatestForPengajuan($id)
+            ?? $histModel->getSnapshotAt((int) $pengajuan['debitur_id'], $pengajuan['created_at'])
+            ?? null;
 
         return view('analis/antrian/view', [
-            'page_title' => 'Detail Pengajuan — Analis',
-            'pengajuan'  => $pengajuan,
-            'history'    => $history,
-            'summary'    => $summary,
+            'page_title'       => 'Detail Pengajuan — Analis',
+            'pengajuan'        => $pengajuan,
+            'history'          => $history,
+            'summary'          => $summary,
+            'debitur_snapshot' => $debiturSnapshot,
         ]);
     }
 }

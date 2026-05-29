@@ -92,12 +92,57 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
         </div>
     </div>
 
+    <!-- Data Debitur (sesuai pengajuan) -->
+    <?php $snap = $debitur_snapshot ?? null; ?>
+    <?php if ($snap): ?>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div class="flex items-start justify-between mb-3 gap-3">
+            <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Data Debitur</h3>
+            <span class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-2 py-1 rounded-lg flex-shrink-0">
+                <i class="fa-solid fa-clock-rotate-left mr-1"></i>Snapshot saat pengajuan dibuat/edit
+            </span>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+            <div><span class="text-xs text-gray-500 block">Nama Lengkap</span><span class="font-medium"><?= esc($snap['nama_lengkap'] ?? '—') ?></span></div>
+            <div><span class="text-xs text-gray-500 block">NIK</span><span class="font-mono"><?= esc($snap['nik'] ?? $pengajuan['nik'] ?? '—') ?></span></div>
+            <div><span class="text-xs text-gray-500 block">No. HP</span><?= esc($snap['no_hp'] ?? '—') ?></div>
+            <div><span class="text-xs text-gray-500 block">No. Telepon</span><?= esc($snap['no_telp'] ?? '—') ?></div>
+            <div><span class="text-xs text-gray-500 block">Jenis Kelamin</span><?= ($snap['jenis_kelamin'] ?? '') === 'L' ? 'Laki-laki' : (($snap['jenis_kelamin'] ?? '') === 'P' ? 'Perempuan' : '—') ?></div>
+            <div><span class="text-xs text-gray-500 block">Tempat / Tgl Lahir</span><?= esc(($snap['tempat_lahir'] ?? '—') . ', ' . ($snap['tanggal_lahir'] ?? '')) ?></div>
+            <div><span class="text-xs text-gray-500 block">Status Perkawinan</span><?= esc($snap['status_perkawinan'] ?? '—') ?></div>
+            <div><span class="text-xs text-gray-500 block">Pendidikan</span><?= esc($snap['pendidikan'] ?? '—') ?></div>
+            <div><span class="text-xs text-gray-500 block">Nama Ibu Kandung</span><?= esc($snap['nama_ibu'] ?? '—') ?></div>
+            <div><span class="text-xs text-gray-500 block">Status Tempat Tinggal</span><?= esc($snap['status_tempat_tinggal'] ?? '—') ?></div>
+            <div class="md:col-span-3"><span class="text-xs text-gray-500 block">Alamat</span><?= esc($snap['alamat'] ?? '—') ?></div>
+        </div>
+
+        <?php if (! empty($snap['pasangan'])): ?>
+        <div class="mt-5 pt-4 border-t border-gray-100">
+            <p class="text-xs font-semibold text-gray-600 uppercase tracking-wider mb-3">Data Pasangan</p>
+            <div class="space-y-3">
+                <?php foreach ($snap['pasangan'] as $p): ?>
+                <div class="border border-gray-100 rounded-lg p-3 grid grid-cols-2 md:grid-cols-3 gap-2 text-sm">
+                    <div><span class="text-xs text-gray-500 block">Nama</span><?= esc($p['nama'] ?? '—') ?></div>
+                    <div><span class="text-xs text-gray-500 block">NIK</span><span class="font-mono"><?= esc($p['nik_pasangan'] ?? '—') ?></span></div>
+                    <div><span class="text-xs text-gray-500 block">No. HP</span><?= esc($p['no_hp'] ?? '—') ?></div>
+                    <div><span class="text-xs text-gray-500 block">Tempat/Tgl Lahir</span><?= esc(($p['tempat_lahir'] ?? '—') . ', ' . ($p['tanggal_lahir'] ?? '')) ?></div>
+                    <div class="md:col-span-2"><span class="text-xs text-gray-500 block">Alamat</span><?= esc($p['alamat'] ?? '—') ?></div>
+                </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
+
     <!-- Data Pengajuan -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
         <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Data Pengajuan</h3>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
             <div><span class="text-xs text-gray-500 block">No. Aplikasi</span><b class="font-mono"><?= esc($pengajuan['no_aplikasi'] ?? '—') ?></b></div>
+            <?php if (! $snap): ?>
             <div><span class="text-xs text-gray-500 block">Debitur</span><?= esc($pengajuan['debitur_nama'] ?? '—') ?></div>
+            <?php endif; ?>
             <div><span class="text-xs text-gray-500 block">Cabang</span><?= esc($pengajuan['kode_cabang'] ?? '—') ?></div>
             <div><span class="text-xs text-gray-500 block">Produk</span><?= esc($pengajuan['produk_kode'] ?? '—') ?></div>
             <div><span class="text-xs text-gray-500 block">Plafond Diajukan</span><b class="font-mono"><?= rp((int) ($pengajuan['plafond_diajukan'] ?? 0)) ?></b></div>

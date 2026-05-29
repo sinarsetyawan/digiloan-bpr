@@ -100,6 +100,11 @@ class Antrian extends BaseController
         $user      = (new UserModel())->find(session('user_id'));
         $pinExists = ! empty($user['pin']);
 
+        $histModel = new \App\Models\DebiturHistoryModel();
+        $debiturSnapshot = $histModel->getLatestForPengajuan($id)
+            ?? $histModel->getSnapshotAt((int) $pengajuan['debitur_id'], $pengajuan['created_at'])
+            ?? null;
+
         return view('pimpinan/antrian/view', [
             'page_title'        => 'Detail Pengajuan — Approval',
             'page_subtitle'     => 'No. Aplikasi: ' . ($pengajuan['no_aplikasi'] ?? '—'),
@@ -108,6 +113,7 @@ class Antrian extends BaseController
             'history'           => $history,
             'keputusan_history' => $keputusanHistory,
             'pin_exists'        => $pinExists,
+            'debitur_snapshot'  => $debiturSnapshot,
         ]);
     }
 

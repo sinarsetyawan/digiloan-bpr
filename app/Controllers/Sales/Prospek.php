@@ -3,6 +3,7 @@
 namespace App\Controllers\Sales;
 
 use App\Controllers\BaseController;
+use App\Models\DebiturHistoryModel;
 use App\Models\PengajuanModel;
 use App\Models\DebiturModel;
 use App\Models\ProdukKreditModel;
@@ -100,6 +101,17 @@ class Prospek extends BaseController
             'hubungan'     => $this->request->getPost('ec_hubungan'),
         ]);
 
+        // Snapshot debitur dari form (versi lokal per pengajuan)
+        $debiturMaster = (new DebiturModel())->find($data['debitur_id']);
+        $debiturSnap   = array_merge(
+            ['nik' => $debiturMaster['nik'] ?? null],
+            $this->extractDebiturSnapshot()
+        );
+        (new DebiturHistoryModel())->saveSnapshot(
+            $data['debitur_id'], $debiturSnap, 'pengajuan_snapshot',
+            (int) session('user_id'), $pengajuanId
+        );
+
         audit_log('pengajuan', $pengajuanId, 'create', null, $data);
 
         return redirect()->to('/sales/prospek/view/' . hid_encode($pengajuanId))
@@ -117,15 +129,20 @@ class Prospek extends BaseController
             return redirect()->to('/sales/prospek/view/' . hid_encode($id))->with('error', 'Pengajuan tidak bisa diedit di status saat ini.');
         }
 
-        $debitur = (new DebiturModel())->find($pengajuan['debitur_id']);
+        $debitur   = (new DebiturModel())->find($pengajuan['debitur_id']);
+        $histModel = new DebiturHistoryModel();
+        $debiturSnapshot = $histModel->getLatestForPengajuan($id)
+            ?? $histModel->getSnapshotAt((int) $pengajuan['debitur_id'], $pengajuan['created_at'])
+            ?? $debitur;
 
         return view('sales/prospek/form', [
-            'page_title' => 'Edit Pengajuan',
-            'pengajuan'  => $pengajuan,
-            'debitur'    => $debitur,
-            'emergency'  => $this->ecModel->where('pengajuan_id', $id)->first(),
-            'produks'    => (new ProdukKreditModel())->where('is_active', 1)->findAll(),
-            'cabangs'    => (new CabangModel())->where('is_active', 1)->findAll(),
+            'page_title'       => 'Edit Pengajuan',
+            'pengajuan'        => $pengajuan,
+            'debitur'          => $debitur,
+            'debitur_snapshot' => $debiturSnapshot,
+            'emergency'        => $this->ecModel->where('pengajuan_id', $id)->first(),
+            'produks'          => (new ProdukKreditModel())->where('is_active', 1)->findAll(),
+            'cabangs'          => (new CabangModel())->where('is_active', 1)->findAll(),
         ]);
     }
 
@@ -165,6 +182,17 @@ class Prospek extends BaseController
 
         $this->pengajuanModel->update($id, $data);
 
+        // Snapshot debitur baru untuk pengajuan ini
+        $debiturMaster = (new DebiturModel())->find($current['debitur_id']);
+        $debiturSnap   = array_merge(
+            ['nik' => $debiturMaster['nik'] ?? null],
+            $this->extractDebiturSnapshot()
+        );
+        (new DebiturHistoryModel())->saveSnapshot(
+            (int) $current['debitur_id'], $debiturSnap, 'pengajuan_updated',
+            (int) session('user_id'), $id
+        );
+
         $ec = $this->ecModel->where('pengajuan_id', $id)->first();
         $ecData = [
             'nama'     => $this->request->getPost('ec_nama'),
@@ -191,12 +219,17 @@ class Prospek extends BaseController
             return redirect()->to('/sales/prospek')->with('error', 'Pengajuan tidak ditemukan.');
         }
 
-        $history = (new StatusHistoryModel())->getHistory($id);
-
+        $history   = (new StatusHistoryModel())->getHistory($id);
+        $histModel = new DebiturHistoryModel();
+        $debiturSnapshot = $histModel->getLatestForPengajuan($id)
+            ?? $histModel->getSnapshotAt((int) $pengajuan['debitur_id'], $pengajuan['created_at'])
+            ?? ['nama_lengkap' => $pengajuan['debitur_nama'], 'nik' => $pengajuan['nik'], 'no_hp' => $pengajuan['debitur_hp']];
+    
         return view('sales/prospek/view', [
-            'page_title' => 'Detail Pengajuan',
-            'pengajuan'  => $pengajuan,
-            'history'    => $history,
+            'page_title'       => 'Detail Pengajuan',
+            'pengajuan'        => $pengajuan,
+            'history'          => $history,
+            'debitur_snapshot' => $debiturSnapshot,
         ]);
     }
 
@@ -290,6 +323,37 @@ class Prospek extends BaseController
         audit_log('dokumen_upload', $id, 'delete', $dok, null);
 
         return redirect()->to('/sales/prospek/view/' . hid_encode($pengajuanId))->with('success', 'Dokumen dihapus.');
+    }
+
+    private function extractDebiturSnapshot(): array
+    {
+        $pasangan = [];
+        foreach ($this->request->getPost('pasangan') ?? [] as $p) {
+            if (empty($p['nama'])) continue;
+            $pasangan[] = [
+                'nama'          => $p['nama'],
+                'nik_pasangan'  => $p['nik_pasangan'] ?? null,
+                'no_hp'         => $p['no_hp'] ?? null,
+                'tempat_lahir'  => $p['tempat_lahir'] ?? null,
+                'tanggal_lahir' => ! empty($p['tanggal_lahir']) ? $p['tanggal_lahir'] : null,
+                'alamat'        => $p['alamat'] ?? null,
+            ];
+        }
+
+        return [
+            'nama_lengkap'          => $this->request->getPost('nama_lengkap'),
+            'alamat'                => $this->request->getPost('alamat'),
+            'no_telp'               => $this->request->getPost('no_telp'),
+            'no_hp'                 => $this->request->getPost('no_hp'),
+            'jenis_kelamin'         => $this->request->getPost('jenis_kelamin'),
+            'tempat_lahir'          => $this->request->getPost('tempat_lahir'),
+            'tanggal_lahir'         => $this->request->getPost('tanggal_lahir'),
+            'status_perkawinan'     => $this->request->getPost('status_perkawinan'),
+            'pendidikan'            => $this->request->getPost('pendidikan'),
+            'nama_ibu'              => $this->request->getPost('nama_ibu'),
+            'status_tempat_tinggal' => $this->request->getPost('status_tempat_tinggal'),
+            'pasangan'              => $pasangan,
+        ];
     }
 
     public function submitToAnalis(string $hash)
