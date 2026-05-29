@@ -300,7 +300,7 @@ class Prospek extends BaseController
             return redirect()->to('/sales/prospek')->with('error', 'Pengajuan tidak ditemukan.');
         }
 
-        $wajib  = ['ktp', 'kk', 'dokumen_usaha', 'dokumen_agunan'];
+        $wajib  = ['ktp', 'kk'];
         $upload = $this->dokumenModel->where('pengajuan_id', $id)->findAll();
         $jenis  = array_column($upload, 'jenis_dokumen');
         $missing = array_diff($wajib, $jenis);

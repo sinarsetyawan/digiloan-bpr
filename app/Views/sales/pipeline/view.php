@@ -32,7 +32,8 @@
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 class="text-base font-semibold text-gray-800 mb-4">Data Usaha</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-            <div><span class="text-xs text-gray-500 block">Jenis Usaha</span><?= esc($jenisUsaha['nama'] ?? $debitur['jenis_usaha_text'] ?? '—') ?></div>
+            <div><span class="text-xs text-gray-500 block">Jenis Usaha</span><?= esc($jenisUsaha['nama'] ?? $debitur['jenis_usaha_text'] ?? '—') ?></div>            
+            <div><span class="text-xs text-gray-500 block">Deskripsi Usaha</span><?= esc($debitur['jenis_usaha_text'] ?? '—') ?></div>
             <div><span class="text-xs text-gray-500 block">Alamat Usaha</span><?= esc($debitur['alamat_usaha'] ?? '—') ?></div>
         </div>
     </div>

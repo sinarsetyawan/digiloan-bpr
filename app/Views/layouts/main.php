@@ -267,6 +267,30 @@ $(document).ready(function () {
 });
 </script>
 
+<script>
+// ── Ribuan formatter ─────────────────────────────────────────
+// Gunakan: <input data-ribuan data-target="#hidden_id" ...>
+// Nilai bersih (angka) disimpan ke hidden input yg ditunjuk data-target
+(function () {
+    function ribuan_sync(input) {
+        const raw = input.value.replace(/\D/g, '');
+        input.value = raw === '' ? '' : raw.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        const target = input.dataset.target;
+        if (target) {
+            const hidden = document.querySelector(target);
+            if (hidden) hidden.value = raw;
+        }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-ribuan]').forEach(function (input) {
+            ribuan_sync(input);
+            input.addEventListener('input', function () { ribuan_sync(this); });
+        });
+    });
+    window.ribuan_sync = ribuan_sync;
+})();
+</script>
+
 <?= $this->renderSection('scripts') ?>
 </body>
 </html>

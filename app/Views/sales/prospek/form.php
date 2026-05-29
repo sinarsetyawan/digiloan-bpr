@@ -22,12 +22,19 @@
             <h2 class="text-base font-semibold text-gray-800">Data Pengajuan Kredit</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Cabang <span class="text-red-500">*</span></label>
-                    <select name="cabang_id" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
-                        <?php foreach ($cabangs as $c): ?>
-                        <option value="<?= $c['id'] ?>" <?= ((int) old('cabang_id', $pengajuan['cabang_id'] ?? session('cabang_id') ?? 0) === (int) $c['id']) ? 'selected' : '' ?>><?= esc($c['kode_cabang']) ?> — <?= esc($c['nama_cabang']) ?></option>
-                        <?php endforeach; ?>
-                    </select>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Cabang</label>
+                    <?php
+                        $sessionCabangId = (int) session('cabang_id');
+                        $cabangLabel = '—';
+                        foreach ($cabangs as $c) {
+                            if ((int) $c['id'] === $sessionCabangId) {
+                                $cabangLabel = esc($c['kode_cabang']) . ' — ' . esc($c['nama_cabang']);
+                                break;
+                            }
+                        }
+                    ?>
+                    <input type="hidden" name="cabang_id" value="<?= $sessionCabangId ?>">
+                    <div class="w-full px-3 py-2 border border-gray-100 rounded-lg text-sm bg-gray-50 text-gray-700"><?= $cabangLabel ?></div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Produk Kredit <span class="text-red-500">*</span></label>
@@ -42,7 +49,16 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Plafond Diajukan (Rp) <span class="text-red-500">*</span></label>
-                    <input type="number" name="plafond_diajukan" value="<?= esc(old('plafond_diajukan', $pengajuan['plafond_diajukan'] ?? '')) ?>" min="1" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none">Rp</span>
+                        <input type="text" id="plafond_display" inputmode="numeric"
+                               data-ribuan data-target="#plafond_diajukan"
+                               value="<?= esc(old('plafond_diajukan', $pengajuan['plafond_diajukan'] ?? '')) ?>"
+                               placeholder="0"
+                               class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                        <input type="hidden" name="plafond_diajukan" id="plafond_diajukan"
+                               value="<?= esc(old('plafond_diajukan', $pengajuan['plafond_diajukan'] ?? '')) ?>">
+                    </div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Tenor (bulan) <span class="text-red-500">*</span></label>
