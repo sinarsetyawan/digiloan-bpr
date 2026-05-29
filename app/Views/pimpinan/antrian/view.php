@@ -43,6 +43,55 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
         </div>
     </div>
 
+    <!-- Shortcut Kelengkapan Analisa -->
+    <?php
+        $l1ok  = $keuangan  !== null;
+        $l2ok  = $kunjungan !== null;
+        $agOk  = ! empty($agunanList);
+        $makOk = ! empty($mak['rekomendasi_analis']);
+    ?>
+    <div class="bg-gradient-to-r from-primary-50 to-blue-50 border border-primary-100 rounded-xl p-4">
+        <p class="text-xs font-bold text-primary-700 uppercase tracking-wider mb-3">Kelengkapan Analisa</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <a href="<?= base_url('analis/keuangan/' . hid_encode((int)$pengajuan['id'])) ?>" class="flex items-center gap-2 px-3 py-2.5 border rounded-lg transition
+                  <?= $l1ok ? 'bg-green-50 border-green-300 hover:bg-green-100' : 'bg-white border-gray-200 hover:bg-gray-50' ?>">
+                <i class="fa-solid fa-calculator <?= $l1ok ? 'text-green-500' : 'text-gray-400' ?>"></i>
+                <div class="flex-1">
+                    <p class="text-xs font-semibold text-gray-700">Lembar 1</p>
+                    <p class="text-[10px] <?= $l1ok ? 'text-green-600 font-semibold' : 'text-gray-400' ?>"><?= $l1ok ? '✓ Sudah diisi' : 'Belum diisi' ?></p>
+                </div>
+                <?php if ($l1ok): ?><i class="fa-solid fa-circle-check text-green-500 text-sm flex-shrink-0"></i><?php endif; ?>
+            </a>
+            <a href="<?= base_url('analis/kunjungan/' . hid_encode((int)$pengajuan['id'])) ?>" class="flex items-center gap-2 px-3 py-2.5 border rounded-lg transition
+                  <?= $l2ok ? 'bg-green-50 border-green-300 hover:bg-green-100' : 'bg-white border-gray-200 hover:bg-gray-50' ?>">
+                <i class="fa-solid fa-map-location-dot <?= $l2ok ? 'text-green-500' : 'text-gray-400' ?>"></i>
+                <div class="flex-1">
+                    <p class="text-xs font-semibold text-gray-700">Lembar 2</p>
+                    <p class="text-[10px] <?= $l2ok ? 'text-green-600 font-semibold' : 'text-gray-400' ?>"><?= $l2ok ? '✓ Sudah diisi' : 'Belum diisi' ?></p>
+                </div>
+                <?php if ($l2ok): ?><i class="fa-solid fa-circle-check text-green-500 text-sm flex-shrink-0"></i><?php endif; ?>
+            </a>
+            <a href="<?= base_url('analis/agunan/' . hid_encode((int)$pengajuan['id'])) ?>" class="flex items-center gap-2 px-3 py-2.5 border rounded-lg transition
+                  <?= $agOk ? 'bg-green-50 border-green-300 hover:bg-green-100' : 'bg-white border-gray-200 hover:bg-gray-50' ?>">
+                <i class="fa-solid fa-building <?= $agOk ? 'text-green-500' : 'text-gray-400' ?>"></i>
+                <div class="flex-1">
+                    <p class="text-xs font-semibold text-gray-700">Agunan</p>
+                    <p class="text-[10px] <?= $agOk ? 'text-green-600 font-semibold' : 'text-gray-400' ?>"><?= $agOk ? '✓ Sudah diisi' : 'Belum diisi' ?></p>
+                </div>
+                <?php if ($agOk): ?><i class="fa-solid fa-circle-check text-green-500 text-sm flex-shrink-0"></i><?php endif; ?>
+            </a>
+            <a href="<?= base_url('analis/mak/' . hid_encode((int)$pengajuan['id'])) ?>" class="flex items-center gap-2 px-3 py-2.5 border rounded-lg transition
+                  <?= $makOk ? 'bg-emerald-50 border-emerald-300 hover:bg-emerald-100' : 'bg-white border-gray-200 hover:bg-gray-50' ?>">
+                <i class="fa-solid fa-file-contract <?= $makOk ? 'text-emerald-500' : 'text-gray-400' ?>"></i>
+                <div class="flex-1">
+                    <p class="text-xs font-semibold text-gray-700">MAK</p>
+                    <p class="text-[10px] <?= $makOk ? 'text-emerald-600 font-semibold' : 'text-gray-400' ?>"><?= $makOk ? '✓ Sudah diisi' : 'Belum diisi' ?></p>
+                </div>
+                <?php if ($makOk): ?><i class="fa-solid fa-circle-check text-emerald-500 text-sm flex-shrink-0"></i><?php endif; ?>
+            </a>
+        </div>
+    </div>
+
     <!-- Data Pengajuan -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
         <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Data Pengajuan</h3>
@@ -60,7 +109,7 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
 
     <!-- Ringkasan Keuangan + Rasio -->
     <?php if ($keuangan): ?>
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+    <div id="keuangan" class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
         <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Analisa Keuangan</h3>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
             <div><span class="text-xs text-gray-500 block">Total Pendapatan</span><?= rp((int) $keuangan['total_pendapatan']) ?></div>
@@ -81,7 +130,7 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
 
     <!-- Ringkasan Kunjungan -->
     <?php if ($kunjungan): ?>
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+    <div id="kunjungan" class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
         <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Analisa Kunjungan & Rekomendasi</h3>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm mb-3">
             <div><span class="text-xs text-gray-500 block">Nama Usaha</span><?= esc($kunjungan['nama_usaha'] ?? '—') ?></div>
@@ -100,7 +149,7 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
 
     <!-- Agunan -->
     <?php if (! empty($agunanList)): ?>
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+    <div id="agunan" class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
         <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Agunan</h3>
         <div class="space-y-1">
             <?php $totalTaksasi = 0; foreach ($agunanList as $a): $totalTaksasi += (int) $a['nilai_taksasi']; ?>
@@ -119,7 +168,7 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
 
     <!-- Rekomendasi Analis (read-only) -->
     <?php if ($mak): ?>
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+    <div id="mak" class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
         <h3 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Rekomendasi Analis</h3>
         <div class="text-sm space-y-3">
             <div>
@@ -175,7 +224,7 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
         <h3 class="text-base font-semibold text-gray-800 mb-1">Setujui Pengajuan</h3>
         <p class="text-xs text-gray-500 mb-4">Tanda tangan digital dengan PIN Anda. Plafond rekomendasi Analis: <b class="font-mono"><?= rp($plafondRek) ?></b></p>
-        <form action="<?= base_url('pimpinan/antrian/approve/' . $pengajuan['id']) ?>" method="post">
+        <form action="<?= base_url('pimpinan/antrian/approve/' . hid_encode((int)$pengajuan['id'])) ?>" method="post">
             <?= csrf_field() ?>
             <div class="space-y-3">
                 <div>
@@ -209,7 +258,7 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
         <h3 class="text-base font-semibold text-gray-800 mb-1">Tolak Pengajuan</h3>
         <p class="text-xs text-gray-500 mb-4">Penolakan bersifat final. Wajib cantumkan alasan.</p>
-        <form action="<?= base_url('pimpinan/antrian/reject/' . $pengajuan['id']) ?>" method="post">
+        <form action="<?= base_url('pimpinan/antrian/reject/' . hid_encode((int)$pengajuan['id'])) ?>" method="post">
             <?= csrf_field() ?>
             <div class="space-y-3">
                 <div>
@@ -238,7 +287,7 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
         <h3 class="text-base font-semibold text-gray-800 mb-1">Kembalikan ke Analis</h3>
         <p class="text-xs text-gray-500 mb-4">Pengajuan akan kembali ke Analis untuk direvisi. Tidak perlu PIN.</p>
-        <form action="<?= base_url('pimpinan/antrian/return/' . $pengajuan['id']) ?>" method="post">
+        <form action="<?= base_url('pimpinan/antrian/return/' . hid_encode((int)$pengajuan['id'])) ?>" method="post">
             <?= csrf_field() ?>
             <div>
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Catatan untuk Analis <span class="text-red-500">*</span></label>

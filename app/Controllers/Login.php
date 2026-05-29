@@ -16,7 +16,7 @@ class Login extends BaseController
     /**
      * Tampilkan halaman login
      */
-    public function index(): string
+    public function index()
     {
         // Jika sudah login, redirect ke dashboard
         if (session('isLoggedIn')) {

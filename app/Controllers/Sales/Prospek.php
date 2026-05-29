@@ -26,9 +26,10 @@ class Prospek extends BaseController
 
     public function index(): string
     {
-        $keyword = $this->request->getGet('q');
-        $status  = $this->request->getGet('status');
-        $rows    = $this->pengajuanModel->paginateWithDebitur($status, $keyword, 15);
+        $keyword  = $this->request->getGet('q');
+        $status   = $this->request->getGet('status');
+        $cabangId = session('role') !== 'admin' ? (int) session('cabang_id') : null;
+        $rows     = $this->pengajuanModel->paginateWithDebitur($status, $keyword, 15, $cabangId);
 
         return view('sales/prospek/index', [
             'page_title'    => 'Prospek Pengajuan',
@@ -40,9 +41,10 @@ class Prospek extends BaseController
         ]);
     }
 
-    public function create(int $debiturId): string
+    public function create(string $hash)
     {
-        $debitur = (new DebiturModel())->find($debiturId);
+        $debiturId = hid_decode($hash);
+        $debitur   = (new DebiturModel())->find($debiturId);
         if ($debitur === null) {
             return redirect()->to('/sales/pipeline')->with('error', 'Debitur tidak ditemukan.');
         }
@@ -100,18 +102,19 @@ class Prospek extends BaseController
 
         audit_log('pengajuan', $pengajuanId, 'create', null, $data);
 
-        return redirect()->to('/sales/prospek/view/' . $pengajuanId)
+        return redirect()->to('/sales/prospek/view/' . hid_encode($pengajuanId))
             ->with('success', 'Pengajuan dibuat (status DRAFT). Lengkapi dokumen lalu submit ke Analis.');
     }
 
-    public function edit(int $id): string
+    public function edit(string $hash)
     {
+        $id        = hid_decode($hash);
         $pengajuan = $this->pengajuanModel->find($id);
         if ($pengajuan === null) {
             return redirect()->to('/sales/prospek')->with('error', 'Pengajuan tidak ditemukan.');
         }
         if (! in_array($pengajuan['status'], ['DRAFT', 'PROSPEK', 'NEED_REVISION'], true)) {
-            return redirect()->to('/sales/prospek/view/' . $id)->with('error', 'Pengajuan tidak bisa diedit di status saat ini.');
+            return redirect()->to('/sales/prospek/view/' . hid_encode($id))->with('error', 'Pengajuan tidak bisa diedit di status saat ini.');
         }
 
         $debitur = (new DebiturModel())->find($pengajuan['debitur_id']);
@@ -126,14 +129,15 @@ class Prospek extends BaseController
         ]);
     }
 
-    public function update(int $id)
+    public function update(string $hash)
     {
+        $id      = hid_decode($hash);
         $current = $this->pengajuanModel->find($id);
         if ($current === null) {
             return redirect()->to('/sales/prospek')->with('error', 'Pengajuan tidak ditemukan.');
         }
         if (! in_array($current['status'], ['DRAFT', 'PROSPEK', 'NEED_REVISION'], true)) {
-            return redirect()->to('/sales/prospek/view/' . $id)->with('error', 'Pengajuan tidak bisa diedit di status saat ini.');
+            return redirect()->to('/sales/prospek/view/' . hid_encode($id))->with('error', 'Pengajuan tidak bisa diedit di status saat ini.');
         }
 
         $rules = [
@@ -176,11 +180,12 @@ class Prospek extends BaseController
 
         audit_log('pengajuan', $id, 'update', $current, $data);
 
-        return redirect()->to('/sales/prospek/view/' . $id)->with('success', 'Pengajuan diperbarui.');
+        return redirect()->to('/sales/prospek/view/' . hid_encode($id))->with('success', 'Pengajuan diperbarui.');
     }
 
-    public function view(int $id): string
+    public function view(string $hash)
     {
+        $id        = hid_decode($hash);
         $pengajuan = $this->pengajuanModel->findFullDetail($id);
         if ($pengajuan === null) {
             return redirect()->to('/sales/prospek')->with('error', 'Pengajuan tidak ditemukan.');
@@ -195,8 +200,9 @@ class Prospek extends BaseController
         ]);
     }
 
-    public function delete(int $id)
+    public function delete(string $hash)
     {
+        $id      = hid_decode($hash);
         $current = $this->pengajuanModel->find($id);
         if ($current === null) return redirect()->to('/sales/prospek')->with('error', 'Pengajuan tidak ditemukan.');
         if (! in_array($current['status'], ['DRAFT', 'PROSPEK'], true)) {
@@ -207,8 +213,9 @@ class Prospek extends BaseController
         return redirect()->to('/sales/prospek')->with('success', 'Pengajuan dihapus.');
     }
 
-    public function uploadDokumen(int $id)
+    public function uploadDokumen(string $hash)
     {
+        $id        = hid_decode($hash);
         $pengajuan = $this->pengajuanModel->find($id);
         if ($pengajuan === null) {
             return redirect()->to('/sales/prospek')->with('error', 'Pengajuan tidak ditemukan.');
@@ -248,11 +255,12 @@ class Prospek extends BaseController
 
         audit_log('dokumen_upload', $this->dokumenModel->getInsertID(), 'create', null, ['pengajuan_id' => $id, 'file_name' => $file->getClientName()]);
 
-        return redirect()->to('/sales/prospek/view/' . $id)->with('success', 'Dokumen berhasil diupload.');
+        return redirect()->to('/sales/prospek/view/' . hid_encode($id))->with('success', 'Dokumen berhasil diupload.');
     }
 
-    public function dokumen(int $id)
+    public function dokumen(string $hash)
     {
+        $id  = hid_decode($hash);
         $dok = $this->dokumenModel->find($id);
         if ($dok === null) {
             return redirect()->back()->with('error', 'Dokumen tidak ditemukan.');
@@ -264,13 +272,14 @@ class Prospek extends BaseController
         return $this->response->download($filePath, null)->setFileName($dok['file_name']);
     }
 
-    public function dokumenDelete(int $id)
+    public function dokumenDelete(string $hash)
     {
+        $id  = hid_decode($hash);
         $dok = $this->dokumenModel->find($id);
         if ($dok === null) {
             return redirect()->back()->with('error', 'Dokumen tidak ditemukan.');
         }
-        $pengajuanId = $dok['pengajuan_id'];
+        $pengajuanId = (int) $dok['pengajuan_id'];
 
         $filePath = WRITEPATH . $dok['file_path'];
         if (is_file($filePath)) {
@@ -280,28 +289,27 @@ class Prospek extends BaseController
         $this->dokumenModel->delete($id);
         audit_log('dokumen_upload', $id, 'delete', $dok, null);
 
-        return redirect()->to('/sales/prospek/view/' . $pengajuanId)->with('success', 'Dokumen dihapus.');
+        return redirect()->to('/sales/prospek/view/' . hid_encode($pengajuanId))->with('success', 'Dokumen dihapus.');
     }
 
-    public function submitToAnalis(int $id)
+    public function submitToAnalis(string $hash)
     {
+        $id        = hid_decode($hash);
         $pengajuan = $this->pengajuanModel->find($id);
         if ($pengajuan === null) {
             return redirect()->to('/sales/prospek')->with('error', 'Pengajuan tidak ditemukan.');
         }
 
-        // Cek dokumen wajib (KTP, KK, Dokumen Usaha, Dokumen Agunan)
         $wajib  = ['ktp', 'kk', 'dokumen_usaha', 'dokumen_agunan'];
         $upload = $this->dokumenModel->where('pengajuan_id', $id)->findAll();
         $jenis  = array_column($upload, 'jenis_dokumen');
         $missing = array_diff($wajib, $jenis);
 
         if (! empty($missing)) {
-            return redirect()->to('/sales/prospek/view/' . $id)
+            return redirect()->to('/sales/prospek/view/' . hid_encode($id))
                 ->with('error', 'Dokumen belum lengkap: ' . implode(', ', $missing));
         }
 
-        // Generate no_aplikasi jika belum ada
         if (empty($pengajuan['no_aplikasi'])) {
             $noAplikasi = $this->pengajuanModel->generateNoAplikasi((int) $pengajuan['cabang_id']);
             $this->pengajuanModel->update($id, [
@@ -313,11 +321,9 @@ class Prospek extends BaseController
         $currentStatus = $pengajuan['status'];
 
         if ($currentStatus === 'NEED_REVISION') {
-            // Revisi dari Sales setelah dikembalikan Analis → kembali ke UNDER_REVIEW (analis yang sama)
             $ok     = transition_status($id, 'UNDER_REVIEW', 'Revisi Sales selesai, dikirim ulang ke Analis.');
             $target = 'UNDER_REVIEW';
         } else {
-            // Pengajuan baru (DRAFT / PROSPEK) → masuk antrian analis baru
             if ($currentStatus === 'DRAFT') {
                 transition_status($id, 'PROSPEK', 'Sales menyiapkan pengajuan.');
             }
@@ -326,13 +332,13 @@ class Prospek extends BaseController
         }
 
         if (! $ok) {
-            return redirect()->to('/sales/prospek/view/' . $id)
+            return redirect()->to('/sales/prospek/view/' . hid_encode($id))
                 ->with('error', 'Transisi status gagal. Status saat ini: ' . $currentStatus);
         }
 
         audit_log('pengajuan', $id, 'status', $pengajuan, ['status' => $target]);
 
-        return redirect()->to('/sales/prospek/view/' . $id)
+        return redirect()->to('/sales/prospek/view/' . hid_encode($id))
             ->with('success', 'Pengajuan berhasil dikirim ke Analis Kredit.');
     }
 }

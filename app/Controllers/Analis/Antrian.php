@@ -3,16 +3,18 @@
 namespace App\Controllers\Analis;
 
 use App\Controllers\BaseController;
+use App\Models\MakModel;
 use App\Models\PengajuanModel;
-use App\Models\UserModel;
 
 class Antrian extends BaseController
 {
     protected PengajuanModel $pengajuanModel;
+    protected MakModel $makModel;
 
     public function __construct()
     {
         $this->pengajuanModel = new PengajuanModel();
+        $this->makModel       = new MakModel();
     }
 
     public function index(): string
@@ -30,7 +32,6 @@ class Antrian extends BaseController
 
         $status = $statusMap[$tab] ?? 'NEW_SUBMISSION';
 
-        // Untuk tab proses/return/selesai: filter hanya milik analis ini
         $builder = $this->pengajuanModel
             ->select('pengajuan.*, debitur.nama_lengkap as debitur_nama, debitur.nik, debitur.no_hp as debitur_hp, master_cabang.kode_cabang, master_produk_kredit.nama as produk_nama, users.nama_lengkap as sales_nama')
             ->join('debitur', 'debitur.id = pengajuan.debitur_id', 'left')
@@ -53,7 +54,6 @@ class Antrian extends BaseController
 
         $rows = $builder->orderBy('pengajuan.submitted_at', 'ASC')->paginate(15);
 
-        // Hitung badge masing-masing tab
         $counts = [];
         foreach ($statusMap as $key => $st) {
             $q = $this->pengajuanModel->where('status', $st);
@@ -74,8 +74,9 @@ class Antrian extends BaseController
         ]);
     }
 
-    public function ambil(int $id)
+    public function ambil(string $hash)
     {
+        $id        = hid_decode($hash);
         $pengajuan = $this->pengajuanModel->find($id);
         if ($pengajuan === null) {
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan.');
@@ -96,11 +97,12 @@ class Antrian extends BaseController
 
         audit_log('pengajuan', $id, 'status', $pengajuan, ['status' => 'UNDER_REVIEW', 'assigned_analis_id' => $analisId]);
 
-        return redirect()->to('/analis/antrian/view/' . $id)->with('success', 'Pengajuan berhasil diambil. Silakan lanjutkan analisa.');
+        return redirect()->to('/analis/antrian/view/' . hid_encode($id))->with('success', 'Pengajuan berhasil diambil. Silakan lanjutkan analisa.');
     }
 
-    public function returnToSales(int $id)
+    public function returnToSales(string $hash)
     {
+        $id        = hid_decode($hash);
         $pengajuan = $this->pengajuanModel->find($id);
         if ($pengajuan === null) {
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan.');
@@ -108,13 +110,13 @@ class Antrian extends BaseController
 
         $catatan = trim((string) $this->request->getPost('catatan'));
         if (empty($catatan)) {
-            return redirect()->to('/analis/antrian/view/' . $id)->with('error', 'Catatan wajib diisi saat return ke Sales.');
+            return redirect()->to('/analis/antrian/view/' . hid_encode($id))->with('error', 'Catatan wajib diisi saat return ke Sales.');
         }
 
         $ok = transition_status($id, 'NEED_REVISION', 'Return ke Sales — ' . $catatan);
 
         if (! $ok) {
-            return redirect()->to('/analis/antrian/view/' . $id)->with('error', 'Gagal return pengajuan.');
+            return redirect()->to('/analis/antrian/view/' . hid_encode($id))->with('error', 'Gagal return pengajuan.');
         }
 
         audit_log('pengajuan', $id, 'status', $pengajuan, ['status' => 'NEED_REVISION', 'catatan' => $catatan]);
@@ -122,19 +124,22 @@ class Antrian extends BaseController
         return redirect()->to('/analis/antrian')->with('success', 'Pengajuan dikembalikan ke Sales untuk revisi.');
     }
 
-    public function view(int $id): string
+    public function view(string $hash)
     {
+        $id        = hid_decode($hash);
         $pengajuan = $this->pengajuanModel->findFullDetail($id);
         if ($pengajuan === null) {
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan.');
         }
 
         $history = (new \App\Models\StatusHistoryModel())->getHistory($id);
+        $summary = $this->makModel->buildSummary($id);
 
         return view('analis/antrian/view', [
             'page_title' => 'Detail Pengajuan — Analis',
             'pengajuan'  => $pengajuan,
             'history'    => $history,
+            'summary'    => $summary,
         ]);
     }
 }

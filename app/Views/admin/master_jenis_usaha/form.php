@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <div class="p-4 sm:p-6 max-w-2xl mx-auto">
 
-    <form action="<?= $row ? base_url('admin/master/jenis-usaha/update/' . $row['id']) : base_url('admin/master/jenis-usaha/store') ?>" method="post" class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
+    <form action="<?= $row ? base_url('admin/master/jenis-usaha/update/' . hid_encode((int)$row['id'])) : base_url('admin/master/jenis-usaha/store') ?>" method="post" class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
         <?= csrf_field() ?>
         <h2 class="text-base font-semibold text-gray-800"><?= $row ? 'Edit Jenis Usaha' : 'Tambah Jenis Usaha' ?></h2>
 

@@ -12,10 +12,10 @@
         <div class="flex items-center gap-2">
             <span class="text-[11px] font-bold px-3 py-1 rounded-full <?= status_badge_class($pengajuan['status']) ?>"><?= esc($pengajuan['status']) ?></span>
             <?php if (in_array($pengajuan['status'], ['DRAFT', 'PROSPEK', 'NEED_REVISION'], true)): ?>
-                <a href="<?= base_url('sales/prospek/edit/' . $pengajuan['id']) ?>" class="bg-blue-100 hover:bg-blue-200 text-blue-700 text-sm font-medium px-3 py-1.5 rounded-lg"><i class="fa-solid fa-pen mr-1"></i> Edit</a>
+                <a href="<?= base_url('sales/prospek/edit/' . hid_encode((int)$pengajuan['id'])) ?>" class="bg-blue-100 hover:bg-blue-200 text-blue-700 text-sm font-medium px-3 py-1.5 rounded-lg"><i class="fa-solid fa-pen mr-1"></i> Edit</a>
             <?php endif; ?>
             <?php if (in_array($pengajuan['status'], ['DRAFT', 'PROSPEK', 'NEED_REVISION'], true)): ?>
-                <form action="<?= base_url('sales/prospek/submit/' . $pengajuan['id']) ?>" method="post" onsubmit="return confirm('Kirim pengajuan ke Analis Kredit? Pastikan semua dokumen wajib sudah diupload.')">
+                <form action="<?= base_url('sales/prospek/submit/' . hid_encode((int)$pengajuan['id'])) ?>" method="post" onsubmit="return confirm('Kirim pengajuan ke Analis Kredit? Pastikan semua dokumen wajib sudah diupload.')">
                     <?= csrf_field() ?>
                     <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg"><i class="fa-solid fa-paper-plane mr-1"></i> Kirim ke Analis</button>
                 </form>
@@ -27,7 +27,7 @@
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h3 class="text-base font-semibold text-gray-800 mb-4">Detail Pengajuan</h3>
         <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
-            <div><span class="text-xs text-gray-500 block">Debitur</span><a href="<?= base_url('sales/pipeline/view/' . $pengajuan['debitur_id']) ?>" class="font-medium text-primary-600 hover:underline"><?= esc($pengajuan['debitur_nama']) ?></a></div>
+            <div><span class="text-xs text-gray-500 block">Debitur</span><a href="<?= base_url('sales/pipeline/view/' . hid_encode((int)$pengajuan['debitur_id'])) ?>" class="font-medium text-primary-600 hover:underline"><?= esc($pengajuan['debitur_nama']) ?></a></div>
             <div><span class="text-xs text-gray-500 block">NIK</span><span class="font-mono"><?= esc($pengajuan['nik']) ?></span></div>
             <div><span class="text-xs text-gray-500 block">No. HP</span><?= esc($pengajuan['debitur_hp']) ?></div>
             <div><span class="text-xs text-gray-500 block">Cabang</span><?= esc($pengajuan['kode_cabang']) ?> — <?= esc($pengajuan['nama_cabang']) ?></div>
@@ -77,7 +77,7 @@
         </div>
 
         <?php if (in_array($pengajuan['status'], ['DRAFT', 'PROSPEK', 'NEED_REVISION'], true)): ?>
-        <form action="<?= base_url('sales/prospek/upload/' . $pengajuan['id']) ?>" method="post" enctype="multipart/form-data" class="flex flex-col sm:flex-row gap-2 mb-4 p-3 bg-gray-50 rounded-lg">
+        <form action="<?= base_url('sales/prospek/upload/' . hid_encode((int)$pengajuan['id'])) ?>" method="post" enctype="multipart/form-data" class="flex flex-col sm:flex-row gap-2 mb-4 p-3 bg-gray-50 rounded-lg">
             <?= csrf_field() ?>
             <select name="jenis_dokumen" required class="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white">
                 <option value="ktp">KTP</option>
@@ -110,9 +110,9 @@
                     <td class="px-3 py-2 text-right text-gray-500 text-xs"><?= number_format($d['file_size'] / 1024, 1) ?> KB</td>
                     <td class="px-3 py-2 text-gray-500 text-xs"><?= esc($d['created_at']) ?></td>
                     <td class="px-3 py-2 text-right space-x-1">
-                        <a href="<?= base_url('sales/prospek/dokumen/' . $d['id']) ?>" class="inline-block px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200"><i class="fa-solid fa-download"></i></a>
+                        <a href="<?= base_url('sales/prospek/dokumen/' . hid_encode((int)$d['id'])) ?>" class="inline-block px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200"><i class="fa-solid fa-download"></i></a>
                         <?php if (in_array($pengajuan['status'], ['DRAFT', 'PROSPEK', 'NEED_REVISION'], true)): ?>
-                        <a href="<?= base_url('sales/prospek/dokumen-delete/' . $d['id']) ?>" onclick="return confirm('Hapus dokumen ini?')" class="inline-block px-2 py-1 text-xs bg-red-50 text-red-600 rounded hover:bg-red-100"><i class="fa-solid fa-trash"></i></a>
+                        <a href="<?= base_url('sales/prospek/dokumen-delete/' . hid_encode((int)$d['id'])) ?>" onclick="return confirm('Hapus dokumen ini?')" class="inline-block px-2 py-1 text-xs bg-red-50 text-red-600 rounded hover:bg-red-100"><i class="fa-solid fa-trash"></i></a>
                         <?php endif; ?>
                     </td>
                 </tr>

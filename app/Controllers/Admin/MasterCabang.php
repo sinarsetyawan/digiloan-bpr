@@ -53,8 +53,9 @@ class MasterCabang extends BaseController
         return redirect()->to('/admin/master/cabang')->with('success', 'Cabang berhasil dibuat.');
     }
 
-    public function edit(int $id): string
+    public function edit(string $hash): string
     {
+        $id  = hid_decode($hash);
         $row = $this->model->find($id);
         if ($row === null) return redirect()->to('/admin/master/cabang')->with('error', 'Data tidak ditemukan.');
         return view('admin/master_cabang/form', [
@@ -62,8 +63,9 @@ class MasterCabang extends BaseController
         ]);
     }
 
-    public function update(int $id)
+    public function update(string $hash)
     {
+        $id      = hid_decode($hash);
         $current = $this->model->find($id);
         if ($current === null) return redirect()->to('/admin/master/cabang')->with('error', 'Data tidak ditemukan.');
 
@@ -86,8 +88,9 @@ class MasterCabang extends BaseController
         return redirect()->to('/admin/master/cabang')->with('success', 'Cabang berhasil diperbarui.');
     }
 
-    public function delete(int $id)
+    public function delete(string $hash)
     {
+        $id      = hid_decode($hash);
         $current = $this->model->find($id);
         if ($current === null) return redirect()->to('/admin/master/cabang')->with('error', 'Data tidak ditemukan.');
         $this->model->delete($id);

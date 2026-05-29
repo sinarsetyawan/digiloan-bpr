@@ -29,9 +29,10 @@ class Agunan extends BaseController
         $this->pengajuanModel  = new PengajuanModel();
     }
 
-    public function index(int $pengajuanId): string
+    public function index(string $hash)
     {
-        $pengajuan = $this->getPengajuanOrFail($pengajuanId);
+        $pengajuanId = hid_decode($hash);
+        $pengajuan   = $this->getPengajuanOrFail($pengajuanId);
         if (! $pengajuan) {
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan atau tidak bisa diakses.');
         }
@@ -46,9 +47,10 @@ class Agunan extends BaseController
         ]);
     }
 
-    public function create(int $pengajuanId): string
+    public function create(string $hash)
     {
-        $pengajuan = $this->getPengajuanOrFail($pengajuanId);
+        $pengajuanId = hid_decode($hash);
+        $pengajuan   = $this->getPengajuanOrFail($pengajuanId);
         if (! $pengajuan) {
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan atau tidak bisa diakses.');
         }
@@ -59,9 +61,10 @@ class Agunan extends BaseController
         ]);
     }
 
-    public function store(int $pengajuanId)
+    public function store(string $hash)
     {
-        $pengajuan = $this->getPengajuanOrFail($pengajuanId);
+        $pengajuanId = hid_decode($hash);
+        $pengajuan   = $this->getPengajuanOrFail($pengajuanId);
         if (! $pengajuan) {
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan atau tidak bisa diakses.');
         }
@@ -82,15 +85,16 @@ class Agunan extends BaseController
 
         $jenis = $this->request->getPost('jenis_agunan');
         if (in_array($jenis, ['Tanah Kosong', 'Tanah & Bangunan'], true)) {
-            return redirect()->to('/analis/agunan/detail/' . $agunanId);
+            return redirect()->to('/analis/agunan/detail/' . hid_encode($agunanId));
         }
 
-        return redirect()->to('/analis/agunan/' . $pengajuanId)
+        return redirect()->to('/analis/agunan/' . hid_encode($pengajuanId))
             ->with('success', 'Agunan ditambahkan. Detail agunan jenis ini akan dikembangkan pada fase berikutnya.');
     }
 
-    public function detail(int $agunanId): string
+    public function detail(string $hash)
     {
+        $agunanId  = hid_decode($hash);
         $agunan    = $this->agunanModel->find($agunanId);
         if ($agunan === null) {
             return redirect()->to('/analis/antrian')->with('error', 'Agunan tidak ditemukan.');
@@ -107,20 +111,21 @@ class Agunan extends BaseController
         $pembandings = $detail ? $this->pembandingModel->getByDetail($detail['id']) : [];
 
         return view('analis/agunan/detail_tanah', [
-            'page_title'  => 'Detail Agunan — ' . esc($agunan['jenis_agunan']),
+            'page_title'    => 'Detail Agunan — ' . esc($agunan['jenis_agunan']),
             'page_subtitle' => 'No. Aplikasi: ' . ($pengajuan['no_aplikasi'] ?? '—'),
-            'agunan'      => $agunan,
-            'pengajuan'   => $pengajuan,
-            'detail'      => $detail,
-            'sertifikats' => $sertifikats,
-            'pbg'         => $pbg,
-            'pembandings' => $pembandings,
+            'agunan'        => $agunan,
+            'pengajuan'     => $pengajuan,
+            'detail'        => $detail,
+            'sertifikats'   => $sertifikats,
+            'pbg'           => $pbg,
+            'pembandings'   => $pembandings,
         ]);
     }
 
-    public function detailStore(int $agunanId)
+    public function detailStore(string $hash)
     {
-        $agunan = $this->agunanModel->find($agunanId);
+        $agunanId = hid_decode($hash);
+        $agunan   = $this->agunanModel->find($agunanId);
         if ($agunan === null) {
             return redirect()->to('/analis/antrian')->with('error', 'Agunan tidak ditemukan.');
         }
@@ -130,12 +135,10 @@ class Agunan extends BaseController
             return redirect()->to('/analis/antrian')->with('error', 'Akses ditolak.');
         }
 
-        $input   = $this->request->getPost();
-        $plafond = (int) ($pengajuan['plafond_diajukan'] ?? 0);
+        $input     = $this->request->getPost();
+        $plafond   = (int) ($pengajuan['plafond_diajukan'] ?? 0);
         $kalkulasi = $this->detailModel->kalkulasiTaksasi($input, $plafond);
 
-        // Ambil langsung field yang dibutuhkan — hindari lolos array/csrf dari POST
-        // Date field: PostgreSQL tidak terima empty string, harus null
         $d = function (string $k) use ($input): ?string {
             $v = $input[$k] ?? null;
             return ($v === '' || $v === null) ? null : (string) $v;
@@ -191,10 +194,8 @@ class Agunan extends BaseController
             audit_log('detail_agunan_tanah', $detailId, 'create', null, $detailData);
         }
 
-        // Update nilai_taksasi di header agunan
         $this->agunanModel->update($agunanId, ['nilai_taksasi' => $kalkulasi['total_nilai_taksasi']]);
 
-        // Sertifikat (delete-insert max 2)
         $this->sertifikatModel->where('detail_agunan_id', $detailId)->delete();
         $sertifikatList = $this->request->getPost('sertifikat') ?? [];
         foreach (array_slice($sertifikatList, 0, 2) as $idx => $s) {
@@ -211,7 +212,6 @@ class Agunan extends BaseController
             ]);
         }
 
-        // PBG (upsert) — sanitize date & numeric
         $pbgRaw = $this->request->getPost('pbg') ?? [];
         if (! empty($pbgRaw['no_pbg']) || ! empty($pbgRaw['nama_di_pbg'])) {
             $pbgSafe = [
@@ -232,7 +232,6 @@ class Agunan extends BaseController
             }
         }
 
-        // Pembanding (delete-insert max 2)
         $this->pembandingModel->where('detail_agunan_id', $detailId)->delete();
         $pembandingList = $this->request->getPost('pembanding') ?? [];
         foreach (array_slice($pembandingList, 0, 2) as $idx => $p) {
@@ -251,20 +250,20 @@ class Agunan extends BaseController
             ]);
         }
 
-        return redirect()->to('/analis/agunan/' . $agunan['pengajuan_id'])
+        return redirect()->to('/analis/agunan/' . hid_encode((int) $agunan['pengajuan_id']))
             ->with('success', 'Detail agunan berhasil disimpan.');
     }
 
-    public function delete(int $agunanId)
+    public function delete(string $hash)
     {
-        $agunan = $this->agunanModel->find($agunanId);
+        $agunanId = hid_decode($hash);
+        $agunan   = $this->agunanModel->find($agunanId);
         if ($agunan === null) {
             return redirect()->to('/analis/antrian')->with('error', 'Agunan tidak ditemukan.');
         }
 
-        $pengajuanId = $agunan['pengajuan_id'];
+        $pengajuanId = (int) $agunan['pengajuan_id'];
 
-        // Cascade manual (karena tanpa addForeignKey)
         $detail = $this->detailModel->findByAgunan($agunanId);
         if ($detail) {
             $this->sertifikatModel->where('detail_agunan_id', $detail['id'])->delete();
@@ -276,7 +275,7 @@ class Agunan extends BaseController
         $this->agunanModel->delete($agunanId);
         audit_log('agunan', $agunanId, 'delete', $agunan, null);
 
-        return redirect()->to('/analis/agunan/' . $pengajuanId)->with('success', 'Agunan dihapus.');
+        return redirect()->to('/analis/agunan/' . hid_encode($pengajuanId))->with('success', 'Agunan dihapus.');
     }
 
     private function getPengajuanOrFail(int $id): ?array
@@ -284,12 +283,18 @@ class Agunan extends BaseController
         $pengajuan = $this->pengajuanModel->findFullDetail($id);
         if ($pengajuan === null) return null;
 
+        $role = session('role');
+
+        if ($role === 'pimpinan') {
+            $viewable = ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND', 'RECOMMENDED', 'APPROVED', 'REJECTED'];
+            return in_array($pengajuan['status'], $viewable, true) ? $pengajuan : null;
+        }
+
         if (! in_array($pengajuan['status'], ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND'], true)) {
             return null;
         }
 
         $analisId = (int) session('user_id');
-        $role     = session('role');
         if ($role !== 'admin' && (int) ($pengajuan['assigned_analis_id'] ?? 0) !== $analisId) {
             return null;
         }

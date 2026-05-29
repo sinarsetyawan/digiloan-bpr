@@ -3,11 +3,11 @@
 <?= $this->section('content') ?>
 <div class="p-4 sm:p-6 max-w-5xl mx-auto space-y-5">
 
-    <a href="<?= base_url('analis/agunan/' . $agunan['pengajuan_id']) ?>" class="text-sm text-gray-500 hover:text-primary-600">
+    <a href="<?= base_url('analis/agunan/' . hid_encode((int)$agunan['pengajuan_id'])) ?>" class="text-sm text-gray-500 hover:text-primary-600">
         <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Daftar Agunan
     </a>
 
-    <form action="<?= base_url('analis/agunan/detail/store/' . $agunan['id']) ?>" method="post" id="formAgunan">
+    <form action="<?= base_url('analis/agunan/detail/store/' . hid_encode((int)$agunan['id'])) ?>" method="post" id="formAgunan">
         <?= csrf_field() ?>
 
         <!-- Identitas Jaminan -->
@@ -278,7 +278,7 @@
         </div>
 
         <div class="flex justify-end gap-2">
-            <a href="<?= base_url('analis/agunan/' . $agunan['pengajuan_id']) ?>" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Batal</a>
+            <a href="<?= base_url('analis/agunan/' . hid_encode((int)$agunan['pengajuan_id'])) ?>" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Batal</a>
             <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-5 py-2 rounded-lg">
                 <i class="fa-solid fa-save mr-1"></i> Simpan Detail Agunan
             </button>

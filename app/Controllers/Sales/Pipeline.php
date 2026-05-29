@@ -61,8 +61,9 @@ class Pipeline extends BaseController
         return redirect()->to('/sales/pipeline')->with('success', 'Debitur berhasil ditambahkan.');
     }
 
-    public function edit(int $id): string
+    public function edit(string $hash): string
     {
+        $id      = hid_decode($hash);
         $debitur = $this->debiturModel->find($id);
         if ($debitur === null) {
             return redirect()->to('/sales/pipeline')->with('error', 'Debitur tidak ditemukan.');
@@ -76,8 +77,9 @@ class Pipeline extends BaseController
         ]);
     }
 
-    public function update(int $id)
+    public function update(string $hash)
     {
+        $id      = hid_decode($hash);
         $current = $this->debiturModel->find($id);
         if ($current === null) {
             return redirect()->to('/sales/pipeline')->with('error', 'Debitur tidak ditemukan.');
@@ -101,8 +103,9 @@ class Pipeline extends BaseController
         return redirect()->to('/sales/pipeline')->with('success', 'Debitur berhasil diperbarui.');
     }
 
-    public function view(int $id): string
+    public function view(string $hash): string
     {
+        $id      = hid_decode($hash);
         $debitur = $this->debiturModel->findWithPasangan($id);
         if ($debitur === null) {
             return redirect()->to('/sales/pipeline')->with('error', 'Debitur tidak ditemukan.');
@@ -126,8 +129,9 @@ class Pipeline extends BaseController
         ]);
     }
 
-    public function delete(int $id)
+    public function delete(string $hash)
     {
+        $id      = hid_decode($hash);
         $current = $this->debiturModel->find($id);
         if ($current === null) {
             return redirect()->to('/sales/pipeline')->with('error', 'Debitur tidak ditemukan.');
@@ -164,7 +168,7 @@ class Pipeline extends BaseController
         $pasanganList = $this->request->getPost('pasangan') ?? [];
         $count        = 0;
         foreach ($pasanganList as $p) {
-            if ($count >= 2) break; // max 2 per A-14
+            if ($count >= 2) break;
             if (empty($p['nama'])) continue;
             $this->pasanganModel->insert([
                 'debitur_id'    => $debiturId,

@@ -6,8 +6,8 @@
     <div class="flex items-center justify-between">
         <a href="<?= base_url('sales/pipeline') ?>" class="text-sm text-gray-500 hover:text-primary-600"><i class="fa-solid fa-arrow-left mr-1"></i> Kembali</a>
         <div class="flex gap-2">
-            <a href="<?= base_url('sales/prospek/create/' . $debitur['id']) ?>" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-lg"><i class="fa-solid fa-file-circle-plus mr-1"></i> Buat Pengajuan</a>
-            <a href="<?= base_url('sales/pipeline/edit/' . $debitur['id']) ?>" class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-4 py-2 rounded-lg"><i class="fa-solid fa-pen mr-1"></i> Edit</a>
+            <a href="<?= base_url('sales/prospek/create/' . hid_encode((int)$debitur['id'])) ?>" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-lg"><i class="fa-solid fa-file-circle-plus mr-1"></i> Buat Pengajuan</a>
+            <a href="<?= base_url('sales/pipeline/edit/' . hid_encode((int)$debitur['id'])) ?>" class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-4 py-2 rounded-lg"><i class="fa-solid fa-pen mr-1"></i> Edit</a>
         </div>
     </div>
 
@@ -77,7 +77,7 @@
                     <td class="px-3 py-2 text-right"><?= (int) $p['tenor_bulan'] ?> bln</td>
                     <td class="px-3 py-2"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full <?= status_badge_class($p['status']) ?>"><?= esc($p['status']) ?></span></td>
                     <td class="px-3 py-2 text-right">
-                        <a href="<?= base_url('sales/prospek/view/' . $p['id']) ?>" class="text-xs text-primary-600 hover:underline">Lihat</a>
+                        <a href="<?= base_url('sales/prospek/view/' . hid_encode((int)$p['id'])) ?>" class="text-xs text-primary-600 hover:underline">Lihat</a>
                     </td>
                 </tr>
                 <?php endforeach; ?>

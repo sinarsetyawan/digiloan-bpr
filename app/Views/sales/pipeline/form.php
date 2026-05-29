@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <div class="p-4 sm:p-6 max-w-5xl mx-auto">
 
-    <form action="<?= $debitur ? base_url('sales/pipeline/update/' . $debitur['id']) : base_url('sales/pipeline/store') ?>" method="post" class="space-y-5">
+    <form action="<?= $debitur ? base_url('sales/pipeline/update/' . hid_encode((int)$debitur['id'])) : base_url('sales/pipeline/store') ?>" method="post" class="space-y-5">
         <?= csrf_field() ?>
 
         <!-- ── Data Identitas ── -->
@@ -29,11 +29,11 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">No. Telepon</label>
-                    <input type="text" name="no_telp" value="<?= esc(old('no_telp', $debitur['no_telp'] ?? '')) ?>" pattern="[0-9]{14}" maxlength="14" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                    <input type="text" name="no_telp" value="<?= esc(old('no_telp', $debitur['no_telp'] ?? '')) ?>" pattern="[0-9]{8,14}" minlength="8" maxlength="14" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">No. HP <span class="text-red-500">*</span></label>
-                    <input type="text" name="no_hp" value="<?= esc(old('no_hp', $debitur['no_hp'] ?? '')) ?>" pattern="[0-9]{14}" maxlength="14" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                    <input type="text" name="no_hp" value="<?= esc(old('no_hp', $debitur['no_hp'] ?? '')) ?>" pattern="[0-9]{8,14}" minlength="8" maxlength="14" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Jenis Kelamin <span class="text-red-500">*</span></label>

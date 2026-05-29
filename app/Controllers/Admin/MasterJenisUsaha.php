@@ -45,15 +45,17 @@ class MasterJenisUsaha extends BaseController
         return redirect()->to('/admin/master/jenis-usaha')->with('success', 'Jenis usaha berhasil dibuat.');
     }
 
-    public function edit(int $id): string
+    public function edit(string $hash): string
     {
+        $id  = hid_decode($hash);
         $row = $this->model->find($id);
         if ($row === null) return redirect()->to('/admin/master/jenis-usaha')->with('error', 'Data tidak ditemukan.');
         return view('admin/master_jenis_usaha/form', ['page_title' => 'Edit Jenis Usaha', 'row' => $row]);
     }
 
-    public function update(int $id)
+    public function update(string $hash)
     {
+        $id      = hid_decode($hash);
         $current = $this->model->find($id);
         if ($current === null) return redirect()->to('/admin/master/jenis-usaha')->with('error', 'Data tidak ditemukan.');
         if (! $this->validate(['nama' => 'required|max_length[150]'])) {
@@ -69,8 +71,9 @@ class MasterJenisUsaha extends BaseController
         return redirect()->to('/admin/master/jenis-usaha')->with('success', 'Jenis usaha diperbarui.');
     }
 
-    public function delete(int $id)
+    public function delete(string $hash)
     {
+        $id      = hid_decode($hash);
         $current = $this->model->find($id);
         if ($current === null) return redirect()->to('/admin/master/jenis-usaha')->with('error', 'Data tidak ditemukan.');
         $this->model->delete($id);

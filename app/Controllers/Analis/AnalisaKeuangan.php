@@ -17,9 +17,10 @@ class AnalisaKeuangan extends BaseController
         $this->pengajuanModel = new PengajuanModel();
     }
 
-    public function index(int $pengajuanId): string
+    public function index(string $hash)
     {
-        $pengajuan = $this->getPengajuanOrFail($pengajuanId);
+        $pengajuanId = hid_decode($hash);
+        $pengajuan   = $this->getPengajuanOrFail($pengajuanId);
         if (! $pengajuan) {
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan atau tidak bisa diakses.');
         }
@@ -34,14 +35,15 @@ class AnalisaKeuangan extends BaseController
         ]);
     }
 
-    public function store(int $pengajuanId)
+    public function store(string $hash)
     {
-        $pengajuan = $this->getPengajuanOrFail($pengajuanId);
+        $pengajuanId = hid_decode($hash);
+        $pengajuan   = $this->getPengajuanOrFail($pengajuanId);
         if (! $pengajuan) {
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan atau tidak bisa diakses.');
         }
 
-        $input  = $this->request->getPost();
+        $input     = $this->request->getPost();
         $kalkulasi = $this->model->kalkulasi($input);
 
         $data = array_merge($kalkulasi, [
@@ -58,7 +60,7 @@ class AnalisaKeuangan extends BaseController
             audit_log('analisa_keuangan', $this->model->getInsertID(), 'create', null, $data);
         }
 
-        return redirect()->to('/analis/antrian/view/' . $pengajuanId)
+        return redirect()->to('/analis/antrian/view/' . hid_encode($pengajuanId))
             ->with('success', 'Lembar Analisa 1 (Keuangan) berhasil disimpan.');
     }
 
@@ -67,12 +69,18 @@ class AnalisaKeuangan extends BaseController
         $pengajuan = $this->pengajuanModel->findFullDetail($id);
         if ($pengajuan === null) return null;
 
+        $role = session('role');
+
+        if ($role === 'pimpinan') {
+            $viewable = ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND', 'RECOMMENDED', 'APPROVED', 'REJECTED'];
+            return in_array($pengajuan['status'], $viewable, true) ? $pengajuan : null;
+        }
+
         if (! in_array($pengajuan['status'], ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND'], true)) {
             return null;
         }
 
         $analisId = (int) session('user_id');
-        $role     = session('role');
         if ($role !== 'admin' && (int) ($pengajuan['assigned_analis_id'] ?? 0) !== $analisId) {
             return null;
         }

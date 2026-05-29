@@ -66,12 +66,16 @@ class PengajuanModel extends Model
         return $row;
     }
 
-    public function paginateWithDebitur(?string $statusFilter = null, ?string $keyword = null, int $perPage = 15)
+    public function paginateWithDebitur(?string $statusFilter = null, ?string $keyword = null, int $perPage = 15, ?int $cabangId = null)
     {
         $builder = $this->select('pengajuan.*, debitur.nama_lengkap as debitur_nama, debitur.nik, master_cabang.kode_cabang, master_produk_kredit.nama as produk_nama')
                         ->join('debitur', 'debitur.id = pengajuan.debitur_id', 'left')
                         ->join('master_cabang', 'master_cabang.id = pengajuan.cabang_id', 'left')
                         ->join('master_produk_kredit', 'master_produk_kredit.id = pengajuan.produk_kredit_id', 'left');
+
+        if ($cabangId !== null) {
+            $builder->where('pengajuan.cabang_id', $cabangId);
+        }
 
         if (! empty($statusFilter)) {
             $builder->where('pengajuan.status', $statusFilter);

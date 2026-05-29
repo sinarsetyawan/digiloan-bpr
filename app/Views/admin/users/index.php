@@ -64,10 +64,10 @@
                             <?php endif; ?>
                         </td>
                         <td class="px-3 py-2 text-right space-x-1">
-                            <a href="<?= base_url('admin/users/edit/' . $u['id']) ?>" class="inline-block px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded hover:bg-blue-100" title="Edit">
+                            <a href="<?= base_url('admin/users/edit/' . hid_encode((int)$u['id'])) ?>" class="inline-block px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded hover:bg-blue-100" title="Edit">
                                 <i class="fa-solid fa-pen"></i>
                             </a>
-                            <a href="<?= base_url('admin/users/delete/' . $u['id']) ?>" onclick="return confirm('Hapus user ini?')" class="inline-block px-2 py-1 text-xs bg-red-50 text-red-600 rounded hover:bg-red-100" title="Hapus">
+                            <a href="<?= base_url('admin/users/delete/' . hid_encode((int)$u['id'])) ?>" onclick="return confirm('Hapus user ini?')" class="inline-block px-2 py-1 text-xs bg-red-50 text-red-600 rounded hover:bg-red-100" title="Hapus">
                                 <i class="fa-solid fa-trash"></i>
                             </a>
                         </td>

@@ -7,7 +7,7 @@ use CodeIgniter\Router\RouteCollection;
  */
 
 // ── Public Routes ────────────────────────────────────────────────────────────
-$routes->get('/',                   'Home::index');
+$routes->get('/',                   'Login::index');
 $routes->get('login',               'Login::index');
 $routes->post('login/authenticate', 'Login::authenticate');
 $routes->get('logout',              'Login::logout');
@@ -33,41 +33,41 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
         $routes->get('users',                'Users::index');
         $routes->get('users/create',         'Users::create');
         $routes->post('users/store',         'Users::store');
-        $routes->get('users/edit/(:num)',    'Users::edit/$1');
-        $routes->post('users/update/(:num)', 'Users::update/$1');
-        $routes->get('users/delete/(:num)',  'Users::delete/$1');
+        $routes->get('users/edit/(:segment)',    'Users::edit/$1');
+        $routes->post('users/update/(:segment)', 'Users::update/$1');
+        $routes->get('users/delete/(:segment)',  'Users::delete/$1');
 
         // Master Cabang
         $routes->get('master/cabang',                'MasterCabang::index');
         $routes->get('master/cabang/create',         'MasterCabang::create');
         $routes->post('master/cabang/store',         'MasterCabang::store');
-        $routes->get('master/cabang/edit/(:num)',    'MasterCabang::edit/$1');
-        $routes->post('master/cabang/update/(:num)', 'MasterCabang::update/$1');
-        $routes->get('master/cabang/delete/(:num)',  'MasterCabang::delete/$1');
+        $routes->get('master/cabang/edit/(:segment)',    'MasterCabang::edit/$1');
+        $routes->post('master/cabang/update/(:segment)', 'MasterCabang::update/$1');
+        $routes->get('master/cabang/delete/(:segment)',  'MasterCabang::delete/$1');
 
         // Master Jenis Usaha
         $routes->get('master/jenis-usaha',                'MasterJenisUsaha::index');
         $routes->get('master/jenis-usaha/create',         'MasterJenisUsaha::create');
         $routes->post('master/jenis-usaha/store',         'MasterJenisUsaha::store');
-        $routes->get('master/jenis-usaha/edit/(:num)',    'MasterJenisUsaha::edit/$1');
-        $routes->post('master/jenis-usaha/update/(:num)', 'MasterJenisUsaha::update/$1');
-        $routes->get('master/jenis-usaha/delete/(:num)',  'MasterJenisUsaha::delete/$1');
+        $routes->get('master/jenis-usaha/edit/(:segment)',    'MasterJenisUsaha::edit/$1');
+        $routes->post('master/jenis-usaha/update/(:segment)', 'MasterJenisUsaha::update/$1');
+        $routes->get('master/jenis-usaha/delete/(:segment)',  'MasterJenisUsaha::delete/$1');
 
         // Master Jenis Agunan
         $routes->get('master/jenis-agunan',                'MasterJenisAgunan::index');
         $routes->get('master/jenis-agunan/create',         'MasterJenisAgunan::create');
         $routes->post('master/jenis-agunan/store',         'MasterJenisAgunan::store');
-        $routes->get('master/jenis-agunan/edit/(:num)',    'MasterJenisAgunan::edit/$1');
-        $routes->post('master/jenis-agunan/update/(:num)', 'MasterJenisAgunan::update/$1');
-        $routes->get('master/jenis-agunan/delete/(:num)',  'MasterJenisAgunan::delete/$1');
+        $routes->get('master/jenis-agunan/edit/(:segment)',    'MasterJenisAgunan::edit/$1');
+        $routes->post('master/jenis-agunan/update/(:segment)', 'MasterJenisAgunan::update/$1');
+        $routes->get('master/jenis-agunan/delete/(:segment)',  'MasterJenisAgunan::delete/$1');
 
         // Master Produk Kredit
         $routes->get('master/produk-kredit',                'MasterProdukKredit::index');
         $routes->get('master/produk-kredit/create',         'MasterProdukKredit::create');
         $routes->post('master/produk-kredit/store',         'MasterProdukKredit::store');
-        $routes->get('master/produk-kredit/edit/(:num)',    'MasterProdukKredit::edit/$1');
-        $routes->post('master/produk-kredit/update/(:num)', 'MasterProdukKredit::update/$1');
-        $routes->get('master/produk-kredit/delete/(:num)',  'MasterProdukKredit::delete/$1');
+        $routes->get('master/produk-kredit/edit/(:segment)',    'MasterProdukKredit::edit/$1');
+        $routes->post('master/produk-kredit/update/(:segment)', 'MasterProdukKredit::update/$1');
+        $routes->get('master/produk-kredit/delete/(:segment)',  'MasterProdukKredit::delete/$1');
 
         // Parameter Sistem
         $routes->get('parameter',         'Parameter::index');
@@ -86,23 +86,35 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
         $routes->get('pipeline',                'Pipeline::index');
         $routes->get('pipeline/create',         'Pipeline::create');
         $routes->post('pipeline/store',         'Pipeline::store');
-        $routes->get('pipeline/edit/(:num)',    'Pipeline::edit/$1');
-        $routes->post('pipeline/update/(:num)', 'Pipeline::update/$1');
-        $routes->get('pipeline/delete/(:num)',  'Pipeline::delete/$1');
-        $routes->get('pipeline/view/(:num)',    'Pipeline::view/$1');
+        $routes->get('pipeline/edit/(:segment)',    'Pipeline::edit/$1');
+        $routes->post('pipeline/update/(:segment)', 'Pipeline::update/$1');
+        $routes->get('pipeline/delete/(:segment)',  'Pipeline::delete/$1');
+        $routes->get('pipeline/view/(:segment)',    'Pipeline::view/$1');
 
         // Prospek (Pengajuan Kredit)
         $routes->get('prospek',                       'Prospek::index');
-        $routes->get('prospek/create/(:num)',         'Prospek::create/$1'); // debitur_id
+        $routes->get('prospek/create/(:segment)',         'Prospek::create/$1'); // debitur_id
         $routes->post('prospek/store',                'Prospek::store');
-        $routes->get('prospek/edit/(:num)',           'Prospek::edit/$1');
-        $routes->post('prospek/update/(:num)',        'Prospek::update/$1');
-        $routes->get('prospek/view/(:num)',           'Prospek::view/$1');
-        $routes->get('prospek/delete/(:num)',         'Prospek::delete/$1');
-        $routes->post('prospek/upload/(:num)',        'Prospek::uploadDokumen/$1');
-        $routes->get('prospek/dokumen/(:num)',        'Prospek::dokumen/$1');
-        $routes->get('prospek/dokumen-delete/(:num)', 'Prospek::dokumenDelete/$1');
-        $routes->post('prospek/submit/(:num)',        'Prospek::submitToAnalis/$1');
+        $routes->get('prospek/edit/(:segment)',           'Prospek::edit/$1');
+        $routes->post('prospek/update/(:segment)',        'Prospek::update/$1');
+        $routes->get('prospek/view/(:segment)',           'Prospek::view/$1');
+        $routes->get('prospek/delete/(:segment)',         'Prospek::delete/$1');
+        $routes->post('prospek/upload/(:segment)',        'Prospek::uploadDokumen/$1');
+        $routes->get('prospek/dokumen/(:segment)',        'Prospek::dokumen/$1');
+        $routes->get('prospek/dokumen-delete/(:segment)', 'Prospek::dokumenDelete/$1');
+        $routes->post('prospek/submit/(:segment)',        'Prospek::submitToAnalis/$1');
+    });
+
+    // ══════════════════════════════════════════════════════════
+    // LEMBAR ANALISA — view only (analis, admin, pimpinan)
+    // Didefinisikan SEBELUM grup analis agar first-match menang
+    // ══════════════════════════════════════════════════════════
+    $routes->group('analis', ['filter' => 'role:analis,admin,pimpinan', 'namespace' => 'App\Controllers\Analis'], function (RouteCollection $routes) {
+        $routes->get('keuangan/(:segment)',         'AnalisaKeuangan::index/$1');
+        $routes->get('kunjungan/(:segment)',        'AnalisaKunjungan::index/$1');
+        $routes->get('agunan/(:segment)',           'Agunan::index/$1');
+        $routes->get('agunan/detail/(:segment)',    'Agunan::detail/$1');
+        $routes->get('mak/(:segment)',              'Mak::index/$1');
     });
 
     // ══════════════════════════════════════════════════════════
@@ -111,31 +123,26 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
     $routes->group('analis', ['filter' => 'role:analis,admin', 'namespace' => 'App\Controllers\Analis'], function (RouteCollection $routes) {
 
         // Antrian pengajuan
-        $routes->get('antrian',                       'Antrian::index');
-        $routes->post('antrian/ambil/(:num)',          'Antrian::ambil/$1');
-        $routes->post('antrian/return-sales/(:num)',   'Antrian::returnToSales/$1');
-        $routes->get('antrian/view/(:num)',            'Antrian::view/$1');
+        $routes->get('antrian',                            'Antrian::index');
+        $routes->post('antrian/ambil/(:segment)',          'Antrian::ambil/$1');
+        $routes->post('antrian/return-sales/(:segment)',   'Antrian::returnToSales/$1');
+        $routes->get('antrian/view/(:segment)',            'Antrian::view/$1');
 
         // Lembar Analisa 1 — Keuangan
-        $routes->get('keuangan/(:num)',        'AnalisaKeuangan::index/$1');
-        $routes->post('keuangan/store/(:num)', 'AnalisaKeuangan::store/$1');
+        $routes->post('keuangan/store/(:segment)', 'AnalisaKeuangan::store/$1');
 
         // Lembar Analisa 2 — Kunjungan
-        $routes->get('kunjungan/(:num)',        'AnalisaKunjungan::index/$1');
-        $routes->post('kunjungan/store/(:num)', 'AnalisaKunjungan::store/$1');
+        $routes->post('kunjungan/store/(:segment)', 'AnalisaKunjungan::store/$1');
 
         // Agunan
-        $routes->get('agunan/(:num)',                'Agunan::index/$1');
-        $routes->get('agunan/create/(:num)',         'Agunan::create/$1');
-        $routes->post('agunan/store/(:num)',         'Agunan::store/$1');
-        $routes->get('agunan/detail/(:num)',         'Agunan::detail/$1');
-        $routes->post('agunan/detail/store/(:num)',  'Agunan::detailStore/$1');
-        $routes->get('agunan/delete/(:num)',         'Agunan::delete/$1');
+        $routes->get('agunan/create/(:segment)',         'Agunan::create/$1');
+        $routes->post('agunan/store/(:segment)',         'Agunan::store/$1');
+        $routes->post('agunan/detail/store/(:segment)',  'Agunan::detailStore/$1');
+        $routes->get('agunan/delete/(:segment)',         'Agunan::delete/$1');
 
         // MAK
-        $routes->get('mak/(:num)',              'Mak::index/$1');
-        $routes->post('mak/store/(:num)',       'Mak::store/$1');
-        $routes->post('mak/kirim/(:num)',       'Mak::kirim/$1');
+        $routes->post('mak/store/(:segment)',       'Mak::store/$1');
+        $routes->post('mak/kirim/(:segment)',       'Mak::kirim/$1');
     });
 
     // ══════════════════════════════════════════════════════════
@@ -143,9 +150,9 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
     // ══════════════════════════════════════════════════════════
     $routes->group('pimpinan', ['filter' => 'role:pimpinan,admin', 'namespace' => 'App\Controllers\Pimpinan'], function (RouteCollection $routes) {
         $routes->get('antrian',                       'Antrian::index');
-        $routes->get('antrian/view/(:num)',           'Antrian::view/$1');
-        $routes->post('antrian/approve/(:num)',       'Antrian::approve/$1');
-        $routes->post('antrian/reject/(:num)',        'Antrian::reject/$1');
-        $routes->post('antrian/return/(:num)',        'Antrian::returnToAnalis/$1');
+        $routes->get('antrian/view/(:segment)',           'Antrian::view/$1');
+        $routes->post('antrian/approve/(:segment)',       'Antrian::approve/$1');
+        $routes->post('antrian/reject/(:segment)',        'Antrian::reject/$1');
+        $routes->post('antrian/return/(:segment)',        'Antrian::returnToAnalis/$1');
     });
 });

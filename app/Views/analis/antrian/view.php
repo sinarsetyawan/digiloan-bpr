@@ -17,7 +17,7 @@
             </span>
 
             <?php if ($pengajuan['status'] === 'NEW_SUBMISSION'): ?>
-            <form action="<?= base_url('analis/antrian/ambil/' . $pengajuan['id']) ?>" method="post"
+            <form action="<?= base_url('analis/antrian/ambil/' . hid_encode((int)$pengajuan['id'])) ?>" method="post"
                   onsubmit="return confirm('Ambil pengajuan ini?')">
                 <?= csrf_field() ?>
                 <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-4 py-1.5 rounded-lg">
@@ -36,41 +36,63 @@
     </div>
 
     <?php if (in_array($pengajuan['status'], ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND'], true)): ?>
+    <?php
+        $l1ok     = $summary['lembar1_ok'] ?? false;
+        $l2ok     = $summary['lembar2_ok'] ?? false;
+        $agunanOk = $summary['agunan_ok']  ?? false;
+        $makOk    = ! empty($summary['mak']['rekomendasi_analis']);
+    ?>
     <!-- Action Bar: Shortcut ke Lembar Analisa -->
     <div class="bg-gradient-to-r from-primary-50 to-blue-50 border border-primary-100 rounded-xl p-4">
         <p class="text-xs font-bold text-primary-700 uppercase tracking-wider mb-3">Lembar Analisa</p>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
-            <a href="<?= base_url('analis/keuangan/' . $pengajuan['id']) ?>"
-               class="flex items-center gap-2 px-3 py-2.5 bg-white border border-primary-200 rounded-lg hover:bg-primary-50 hover:border-primary-400 transition group">
-                <i class="fa-solid fa-calculator text-primary-500 group-hover:text-primary-700"></i>
-                <div>
+            <a href="<?= base_url('analis/keuangan/' . hid_encode((int)$pengajuan['id'])) ?>"
+               class="flex items-center gap-2 px-3 py-2.5 border rounded-lg transition group relative
+                      <?= $l1ok ? 'bg-green-50 border-green-300 hover:bg-green-100' : 'bg-white border-primary-200 hover:bg-primary-50 hover:border-primary-400' ?>">
+                <i class="fa-solid fa-calculator <?= $l1ok ? 'text-green-500' : 'text-primary-500 group-hover:text-primary-700' ?>"></i>
+                <div class="flex-1">
                     <p class="text-xs font-semibold text-gray-700">Lembar 1</p>
-                    <p class="text-[10px] text-gray-500">Analisa Keuangan</p>
+                    <p class="text-[10px] <?= $l1ok ? 'text-green-600 font-semibold' : 'text-gray-500' ?>"><?= $l1ok ? '✓ Sudah diisi' : 'Analisa Keuangan' ?></p>
                 </div>
+                <?php if ($l1ok): ?>
+                <i class="fa-solid fa-circle-check text-green-500 text-sm flex-shrink-0"></i>
+                <?php endif; ?>
             </a>
-            <a href="<?= base_url('analis/kunjungan/' . $pengajuan['id']) ?>"
-               class="flex items-center gap-2 px-3 py-2.5 bg-white border border-primary-200 rounded-lg hover:bg-primary-50 hover:border-primary-400 transition group">
-                <i class="fa-solid fa-map-location-dot text-primary-500 group-hover:text-primary-700"></i>
-                <div>
+            <a href="<?= base_url('analis/kunjungan/' . hid_encode((int)$pengajuan['id'])) ?>"
+               class="flex items-center gap-2 px-3 py-2.5 border rounded-lg transition group relative
+                      <?= $l2ok ? 'bg-green-50 border-green-300 hover:bg-green-100' : 'bg-white border-primary-200 hover:bg-primary-50 hover:border-primary-400' ?>">
+                <i class="fa-solid fa-map-location-dot <?= $l2ok ? 'text-green-500' : 'text-primary-500 group-hover:text-primary-700' ?>"></i>
+                <div class="flex-1">
                     <p class="text-xs font-semibold text-gray-700">Lembar 2</p>
-                    <p class="text-[10px] text-gray-500">Kunjungan & Profil</p>
+                    <p class="text-[10px] <?= $l2ok ? 'text-green-600 font-semibold' : 'text-gray-500' ?>"><?= $l2ok ? '✓ Sudah diisi' : 'Kunjungan & Profil' ?></p>
                 </div>
+                <?php if ($l2ok): ?>
+                <i class="fa-solid fa-circle-check text-green-500 text-sm flex-shrink-0"></i>
+                <?php endif; ?>
             </a>
-            <a href="<?= base_url('analis/agunan/' . $pengajuan['id']) ?>"
-               class="flex items-center gap-2 px-3 py-2.5 bg-white border border-primary-200 rounded-lg hover:bg-primary-50 hover:border-primary-400 transition group">
-                <i class="fa-solid fa-building text-primary-500 group-hover:text-primary-700"></i>
-                <div>
+            <a href="<?= base_url('analis/agunan/' . hid_encode((int)$pengajuan['id'])) ?>"
+               class="flex items-center gap-2 px-3 py-2.5 border rounded-lg transition group relative
+                      <?= $agunanOk ? 'bg-green-50 border-green-300 hover:bg-green-100' : 'bg-white border-primary-200 hover:bg-primary-50 hover:border-primary-400' ?>">
+                <i class="fa-solid fa-building <?= $agunanOk ? 'text-green-500' : 'text-primary-500 group-hover:text-primary-700' ?>"></i>
+                <div class="flex-1">
                     <p class="text-xs font-semibold text-gray-700">Agunan</p>
-                    <p class="text-[10px] text-gray-500">Taksasi & LTV</p>
+                    <p class="text-[10px] <?= $agunanOk ? 'text-green-600 font-semibold' : 'text-gray-500' ?>"><?= $agunanOk ? '✓ Sudah diisi' : 'Taksasi & LTV' ?></p>
                 </div>
+                <?php if ($agunanOk): ?>
+                <i class="fa-solid fa-circle-check text-green-500 text-sm flex-shrink-0"></i>
+                <?php endif; ?>
             </a>
-            <a href="<?= base_url('analis/mak/' . $pengajuan['id']) ?>"
-               class="flex items-center gap-2 px-3 py-2.5 <?= $pengajuan['status'] === 'READY_TO_RECOMMEND' ? 'bg-emerald-50 border-emerald-300 hover:bg-emerald-100' : 'bg-white border-primary-200 hover:bg-primary-50 hover:border-primary-400' ?> border rounded-lg transition group">
-                <i class="fa-solid fa-file-contract text-<?= $pengajuan['status'] === 'READY_TO_RECOMMEND' ? 'emerald' : 'primary' ?>-500 group-hover:text-<?= $pengajuan['status'] === 'READY_TO_RECOMMEND' ? 'emerald' : 'primary' ?>-700"></i>
-                <div>
+            <a href="<?= base_url('analis/mak/' . hid_encode((int)$pengajuan['id'])) ?>"
+               class="flex items-center gap-2 px-3 py-2.5 border rounded-lg transition group relative
+                      <?= $makOk ? 'bg-emerald-50 border-emerald-300 hover:bg-emerald-100' : 'bg-white border-primary-200 hover:bg-primary-50 hover:border-primary-400' ?>">
+                <i class="fa-solid fa-file-contract <?= $makOk ? 'text-emerald-500' : 'text-primary-500 group-hover:text-primary-700' ?>"></i>
+                <div class="flex-1">
                     <p class="text-xs font-semibold text-gray-700">MAK</p>
-                    <p class="text-[10px] text-gray-500"><?= $pengajuan['status'] === 'READY_TO_RECOMMEND' ? '✅ Siap kirim' : 'Rekomendasi' ?></p>
+                    <p class="text-[10px] <?= $makOk ? 'text-emerald-600 font-semibold' : 'text-gray-500' ?>"><?= $makOk ? '✓ Sudah diisi' : 'Rekomendasi' ?></p>
                 </div>
+                <?php if ($makOk): ?>
+                <i class="fa-solid fa-circle-check text-emerald-500 text-sm flex-shrink-0"></i>
+                <?php endif; ?>
             </a>
         </div>
     </div>
@@ -124,7 +146,7 @@
                     <p class="font-medium text-gray-700 text-xs uppercase"><?= esc(str_replace('_', ' ', $d['jenis_dokumen'])) ?></p>
                     <p class="text-gray-500 truncate text-xs"><?= esc($d['file_name']) ?></p>
                 </div>
-                <a href="<?= base_url('sales/prospek/dokumen/' . $d['id']) ?>" class="text-primary-500 hover:text-primary-700 flex-shrink-0" title="Download">
+                <a href="<?= base_url('sales/prospek/dokumen/' . hid_encode((int)$d['id'])) ?>" class="text-primary-500 hover:text-primary-700 flex-shrink-0" title="Download">
                     <i class="fa-solid fa-download text-xs"></i>
                 </a>
             </div>
@@ -168,7 +190,7 @@
         <h3 class="text-base font-semibold text-gray-800 mb-1">Return Pengajuan ke Sales</h3>
         <p class="text-xs text-gray-500 mb-4">Jelaskan apa yang perlu diperbaiki oleh Sales.</p>
 
-        <form action="<?= base_url('analis/antrian/return-sales/' . $pengajuan['id']) ?>" method="post">
+        <form action="<?= base_url('analis/antrian/return-sales/' . hid_encode((int)$pengajuan['id'])) ?>" method="post">
             <?= csrf_field() ?>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Catatan untuk Sales <span class="text-red-500">*</span></label>
             <textarea name="catatan" rows="4" required placeholder="Contoh: Dokumen usaha belum lengkap, mohon upload SIUP atau SKU."

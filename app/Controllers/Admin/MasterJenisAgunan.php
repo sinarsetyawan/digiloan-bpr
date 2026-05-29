@@ -45,15 +45,17 @@ class MasterJenisAgunan extends BaseController
         return redirect()->to('/admin/master/jenis-agunan')->with('success', 'Jenis agunan dibuat.');
     }
 
-    public function edit(int $id): string
+    public function edit(string $hash): string
     {
+        $id  = hid_decode($hash);
         $row = $this->model->find($id);
         if ($row === null) return redirect()->to('/admin/master/jenis-agunan')->with('error', 'Data tidak ditemukan.');
         return view('admin/master_jenis_agunan/form', ['page_title' => 'Edit Jenis Agunan', 'row' => $row]);
     }
 
-    public function update(int $id)
+    public function update(string $hash)
     {
+        $id      = hid_decode($hash);
         $current = $this->model->find($id);
         if ($current === null) return redirect()->to('/admin/master/jenis-agunan')->with('error', 'Data tidak ditemukan.');
         if (! $this->validate(['nama' => 'required|max_length[150]'])) {
@@ -69,8 +71,9 @@ class MasterJenisAgunan extends BaseController
         return redirect()->to('/admin/master/jenis-agunan')->with('success', 'Jenis agunan diperbarui.');
     }
 
-    public function delete(int $id)
+    public function delete(string $hash)
     {
+        $id      = hid_decode($hash);
         $current = $this->model->find($id);
         if ($current === null) return redirect()->to('/admin/master/jenis-agunan')->with('error', 'Data tidak ditemukan.');
         $this->model->delete($id);

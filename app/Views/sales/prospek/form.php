@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <div class="p-4 sm:p-6 max-w-5xl mx-auto">
 
-    <form action="<?= $pengajuan ? base_url('sales/prospek/update/' . $pengajuan['id']) : base_url('sales/prospek/store') ?>" method="post" class="space-y-5">
+    <form action="<?= $pengajuan ? base_url('sales/prospek/update/' . hid_encode((int)$pengajuan['id'])) : base_url('sales/prospek/store') ?>" method="post" class="space-y-5">
         <?= csrf_field() ?>
         <input type="hidden" name="debitur_id" value="<?= esc($debitur['id']) ?>">
 

@@ -90,7 +90,7 @@
                                 </span>
                             </td>
                             <td class="px-3 py-2 text-right">
-                                <a href="<?= base_url('pimpinan/antrian/view/' . $r['id']) ?>"
+                                <a href="<?= base_url('pimpinan/antrian/view/' . hid_encode((int)$r['id'])) ?>"
                                    class="inline-block px-3 py-1.5 text-xs bg-primary-600 text-white rounded hover:bg-primary-700">
                                     <i class="fa-solid fa-eye mr-1"></i> Review
                                 </a>

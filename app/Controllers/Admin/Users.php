@@ -84,8 +84,9 @@ class Users extends BaseController
         return redirect()->to('/admin/users')->with('success', 'User berhasil dibuat.');
     }
 
-    public function edit(int $id): string
+    public function edit(string $hash): string
     {
+        $id   = hid_decode($hash);
         $user = $this->userModel->find($id);
         if ($user === null) {
             return redirect()->to('/admin/users')->with('error', 'User tidak ditemukan.');
@@ -99,8 +100,9 @@ class Users extends BaseController
         ]);
     }
 
-    public function update(int $id)
+    public function update(string $hash)
     {
+        $id      = hid_decode($hash);
         $current = $this->userModel->find($id);
         if ($current === null) {
             return redirect()->to('/admin/users')->with('error', 'User tidak ditemukan.');
@@ -130,14 +132,15 @@ class Users extends BaseController
             $data['password'] = password_hash($this->request->getPost('password'), PASSWORD_BCRYPT);
         }
 
-        $this->userModel->update($id, $data);
+        $this->userModel->skipValidation(true)->update($id, $data);
         audit_log('users', $id, 'update', $current, $data);
 
         return redirect()->to('/admin/users')->with('success', 'User berhasil diperbarui.');
     }
 
-    public function delete(int $id)
+    public function delete(string $hash)
     {
+        $id = hid_decode($hash);
         if ($id === (int) session('user_id')) {
             return redirect()->to('/admin/users')->with('error', 'Tidak bisa menghapus akun Anda sendiri.');
         }

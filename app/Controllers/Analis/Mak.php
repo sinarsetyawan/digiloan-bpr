@@ -5,9 +5,7 @@ namespace App\Controllers\Analis;
 use App\Controllers\BaseController;
 use App\Models\MakModel;
 use App\Models\PengajuanModel;
-use App\Models\AnalisaKeuanganModel;
 use App\Models\AnalisaKunjunganModel;
-use App\Models\AgunanModel;
 
 class Mak extends BaseController
 {
@@ -20,9 +18,10 @@ class Mak extends BaseController
         $this->pengajuanModel = new PengajuanModel();
     }
 
-    public function index(int $pengajuanId): string
+    public function index(string $hash)
     {
-        $pengajuan = $this->getPengajuanOrFail($pengajuanId);
+        $pengajuanId = hid_decode($hash);
+        $pengajuan   = $this->getPengajuanOrFail($pengajuanId);
         if (! $pengajuan) {
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan atau tidak bisa diakses.');
         }
@@ -37,9 +36,10 @@ class Mak extends BaseController
         ]);
     }
 
-    public function store(int $pengajuanId)
+    public function store(string $hash)
     {
-        $pengajuan = $this->getPengajuanOrFail($pengajuanId);
+        $pengajuanId = hid_decode($hash);
+        $pengajuan   = $this->getPengajuanOrFail($pengajuanId);
         if (! $pengajuan) {
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan atau tidak bisa diakses.');
         }
@@ -51,7 +51,7 @@ class Mak extends BaseController
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $kunjungan = (new AnalisaKunjunganModel())->findByPengajuan($pengajuanId);
+        $kunjungan  = (new AnalisaKunjunganModel())->findByPengajuan($pengajuanId);
         $plafondRek = $kunjungan ? (int) $kunjungan['plafond_rekomendasi'] : 0;
 
         $data = [
@@ -72,7 +72,6 @@ class Mak extends BaseController
             audit_log('mak', $this->makModel->getInsertID(), 'create', null, $data);
         }
 
-        // Cek kelengkapan lalu transisi ke READY_TO_RECOMMEND
         $summary    = $this->makModel->buildSummary($pengajuanId);
         $allLengkap = $summary['lembar1_ok'] && $summary['lembar2_ok'] && $summary['agunan_ok'];
 
@@ -80,25 +79,26 @@ class Mak extends BaseController
             transition_status($pengajuanId, 'READY_TO_RECOMMEND', 'Semua lembar analisa lengkap, MAK siap.');
         }
 
-        return redirect()->to('/analis/mak/' . $pengajuanId)
+        return redirect()->to('/analis/mak/' . hid_encode($pengajuanId))
             ->with('success', 'Rekomendasi MAK berhasil disimpan.' . ($allLengkap ? ' Status: READY TO RECOMMEND.' : ' Lengkapi lembar analisa yang masih kurang.'));
     }
 
-    public function kirim(int $pengajuanId)
+    public function kirim(string $hash)
     {
-        $pengajuan = $this->pengajuanModel->find($pengajuanId);
+        $pengajuanId = hid_decode($hash);
+        $pengajuan   = $this->pengajuanModel->find($pengajuanId);
         if ($pengajuan === null) {
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan.');
         }
 
         if ($pengajuan['status'] !== 'READY_TO_RECOMMEND') {
-            return redirect()->to('/analis/mak/' . $pengajuanId)
+            return redirect()->to('/analis/mak/' . hid_encode($pengajuanId))
                 ->with('error', 'Pengajuan belum siap dikirim. Status saat ini: ' . $pengajuan['status']);
         }
 
         $mak = $this->makModel->findByPengajuan($pengajuanId);
         if ($mak === null || empty($mak['rekomendasi_analis'])) {
-            return redirect()->to('/analis/mak/' . $pengajuanId)
+            return redirect()->to('/analis/mak/' . hid_encode($pengajuanId))
                 ->with('error', 'Rekomendasi Analis wajib diisi sebelum mengirim ke Pimpinan.');
         }
 
@@ -110,7 +110,7 @@ class Mak extends BaseController
         $ok = transition_status($pengajuanId, 'RECOMMENDED', 'MAK dikirim ke Pimpinan oleh: ' . session('nama_lengkap'));
 
         if (! $ok) {
-            return redirect()->to('/analis/mak/' . $pengajuanId)
+            return redirect()->to('/analis/mak/' . hid_encode($pengajuanId))
                 ->with('error', 'Gagal mengirim MAK ke Pimpinan.');
         }
 
@@ -125,13 +125,19 @@ class Mak extends BaseController
         $pengajuan = $this->pengajuanModel->findFullDetail($id);
         if ($pengajuan === null) return null;
 
+        $role = session('role');
+
+        if ($role === 'pimpinan') {
+            $viewable = ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND', 'RECOMMENDED', 'APPROVED', 'REJECTED'];
+            return in_array($pengajuan['status'], $viewable, true) ? $pengajuan : null;
+        }
+
         $allowed = ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND'];
         if (! in_array($pengajuan['status'], $allowed, true)) {
             return null;
         }
 
         $analisId = (int) session('user_id');
-        $role     = session('role');
         if ($role !== 'admin' && (int) ($pengajuan['assigned_analis_id'] ?? 0) !== $analisId) {
             return null;
         }

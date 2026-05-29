@@ -17,11 +17,11 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
 <div class="p-4 sm:p-6 max-w-5xl mx-auto space-y-5">
 
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <a href="<?= base_url('analis/antrian/view/' . $pengajuan['id']) ?>" class="text-sm text-gray-500 hover:text-primary-600">
+        <a href="<?= base_url('analis/antrian/view/' . hid_encode((int)$pengajuan['id'])) ?>" class="text-sm text-gray-500 hover:text-primary-600">
             <i class="fa-solid fa-arrow-left mr-1"></i> Kembali
         </a>
         <?php if ($pengajuan['status'] === 'READY_TO_RECOMMEND'): ?>
-        <form action="<?= base_url('analis/mak/kirim/' . $pengajuan['id']) ?>" method="post"
+        <form action="<?= base_url('analis/mak/kirim/' . hid_encode((int)$pengajuan['id'])) ?>" method="post"
               onsubmit="return confirm('Kirim MAK ini ke Pimpinan? Pengajuan akan berstatus RECOMMENDED.')">
             <?= csrf_field() ?>
             <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-5 py-2 rounded-lg">
@@ -37,9 +37,9 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
         <div class="grid grid-cols-3 gap-3">
             <?php
             $checks = [
-                ['label' => 'Lembar Analisa 1', 'ok' => $l1ok,    'url' => base_url('analis/keuangan/' . $pengajuan['id'])],
-                ['label' => 'Lembar Analisa 2', 'ok' => $l2ok,    'url' => base_url('analis/kunjungan/' . $pengajuan['id'])],
-                ['label' => 'Agunan',           'ok' => $agunanOk, 'url' => base_url('analis/agunan/' . $pengajuan['id'])],
+                ['label' => 'Lembar Analisa 1', 'ok' => $l1ok,    'url' => base_url('analis/keuangan/' . hid_encode((int)$pengajuan['id']))],
+                ['label' => 'Lembar Analisa 2', 'ok' => $l2ok,    'url' => base_url('analis/kunjungan/' . hid_encode((int)$pengajuan['id']))],
+                ['label' => 'Agunan',           'ok' => $agunanOk, 'url' => base_url('analis/agunan/' . hid_encode((int)$pengajuan['id']))],
             ];
             foreach ($checks as $c): ?>
             <a href="<?= $c['url'] ?>" class="flex items-center gap-2 p-3 rounded-lg border <?= $c['ok'] ? 'border-green-200 bg-green-50' : 'border-amber-200 bg-amber-50' ?> hover:opacity-80 transition">
@@ -151,7 +151,7 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
     <?php endif; ?>
 
     <!-- Form Rekomendasi MAK -->
-    <form action="<?= base_url('analis/mak/store/' . $pengajuan['id']) ?>" method="post" class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
+    <form action="<?= base_url('analis/mak/store/' . hid_encode((int)$pengajuan['id'])) ?>" method="post" class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
         <?= csrf_field() ?>
         <h3 class="text-base font-semibold text-gray-800">Rekomendasi Analis</h3>
 

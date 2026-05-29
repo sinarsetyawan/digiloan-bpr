@@ -55,15 +55,17 @@ class MasterProdukKredit extends BaseController
         return redirect()->to('/admin/master/produk-kredit')->with('success', 'Produk kredit dibuat.');
     }
 
-    public function edit(int $id): string
+    public function edit(string $hash): string
     {
+        $id  = hid_decode($hash);
         $row = $this->model->find($id);
         if ($row === null) return redirect()->to('/admin/master/produk-kredit')->with('error', 'Data tidak ditemukan.');
         return view('admin/master_produk_kredit/form', ['page_title' => 'Edit Produk Kredit', 'row' => $row]);
     }
 
-    public function update(int $id)
+    public function update(string $hash)
     {
+        $id      = hid_decode($hash);
         $current = $this->model->find($id);
         if ($current === null) return redirect()->to('/admin/master/produk-kredit')->with('error', 'Data tidak ditemukan.');
         if (! $this->validate([
@@ -88,8 +90,9 @@ class MasterProdukKredit extends BaseController
         return redirect()->to('/admin/master/produk-kredit')->with('success', 'Produk kredit diperbarui.');
     }
 
-    public function delete(int $id)
+    public function delete(string $hash)
     {
+        $id      = hid_decode($hash);
         $current = $this->model->find($id);
         if ($current === null) return redirect()->to('/admin/master/produk-kredit')->with('error', 'Data tidak ditemukan.');
         $this->model->delete($id);

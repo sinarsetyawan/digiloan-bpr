@@ -44,10 +44,10 @@
                         <td class="px-3 py-2 text-gray-600"><?= esc($r['jenis_usaha_nama'] ?? $r['jenis_usaha_text'] ?? '—') ?></td>
                         <td class="px-3 py-2 text-center text-gray-600"><?= esc($r['jenis_kelamin']) ?></td>
                         <td class="px-3 py-2 text-right space-x-1">
-                            <a href="<?= base_url('sales/pipeline/view/' . $r['id']) ?>" class="inline-block px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200" title="Detail"><i class="fa-solid fa-eye"></i></a>
-                            <a href="<?= base_url('sales/prospek/create/' . $r['id']) ?>" class="inline-block px-2 py-1 text-xs bg-emerald-50 text-emerald-700 rounded hover:bg-emerald-100" title="Buat Pengajuan"><i class="fa-solid fa-file-circle-plus"></i></a>
-                            <a href="<?= base_url('sales/pipeline/edit/' . $r['id']) ?>" class="inline-block px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded hover:bg-blue-100" title="Edit"><i class="fa-solid fa-pen"></i></a>
-                            <a href="<?= base_url('sales/pipeline/delete/' . $r['id']) ?>" onclick="return confirm('Hapus debitur ini?')" class="inline-block px-2 py-1 text-xs bg-red-50 text-red-600 rounded hover:bg-red-100" title="Hapus"><i class="fa-solid fa-trash"></i></a>
+                            <a href="<?= base_url('sales/pipeline/view/' . hid_encode((int)$r['id'])) ?>" class="inline-block px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200" title="Detail"><i class="fa-solid fa-eye"></i></a>
+                            <a href="<?= base_url('sales/prospek/create/' . hid_encode((int)$r['id'])) ?>" class="inline-block px-2 py-1 text-xs bg-emerald-50 text-emerald-700 rounded hover:bg-emerald-100" title="Buat Pengajuan"><i class="fa-solid fa-file-circle-plus"></i></a>
+                            <a href="<?= base_url('sales/pipeline/edit/' . hid_encode((int)$r['id'])) ?>" class="inline-block px-2 py-1 text-xs bg-blue-50 text-blue-600 rounded hover:bg-blue-100" title="Edit"><i class="fa-solid fa-pen"></i></a>
+                            <a href="<?= base_url('sales/pipeline/delete/' . hid_encode((int)$r['id'])) ?>" onclick="return confirm('Hapus debitur ini?')" class="inline-block px-2 py-1 text-xs bg-red-50 text-red-600 rounded hover:bg-red-100" title="Hapus"><i class="fa-solid fa-trash"></i></a>
                         </td>
                     </tr>
                     <?php endforeach; ?>

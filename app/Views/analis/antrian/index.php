@@ -92,12 +92,12 @@
                                 </span>
                             </td>
                             <td class="px-3 py-2 text-right space-x-1">
-                                <a href="<?= base_url('analis/antrian/view/' . $r['id']) ?>"
+                                <a href="<?= base_url('analis/antrian/view/' . hid_encode((int)$r['id'])) ?>"
                                    class="inline-block px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200" title="Detail">
                                     <i class="fa-solid fa-eye"></i>
                                 </a>
                                 <?php if ($tab === 'baru' || $tab === 'return'): ?>
-                                <form action="<?= base_url('analis/antrian/ambil/' . $r['id']) ?>" method="post" class="inline"
+                                <form action="<?= base_url('analis/antrian/ambil/' . hid_encode((int)$r['id'])) ?>" method="post" class="inline"
                                       onsubmit="return confirm('Ambil pengajuan ini untuk dianalisa?')">
                                     <?= csrf_field() ?>
                                     <button type="submit"
