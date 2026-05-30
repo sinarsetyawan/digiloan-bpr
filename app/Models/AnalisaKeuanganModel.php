@@ -19,7 +19,7 @@ class AnalisaKeuanganModel extends Model
         'biaya_rumah_tangga', 'angsuran_berjalan', 'angsuran_baru',
         'total_pendapatan', 'hpp', 'laba_kotor',
         'total_biaya_ops', 'total_beban_pemasaran', 'laba_bersih',
-        'disposable_income', 'rpc', 'idir',
+        'disposable_income', 'rpc', 'ratio_rpc', 'idir',
     ];
 
     public function findByPengajuan(int $pengajuanId): ?array
@@ -46,6 +46,9 @@ class AnalisaKeuanganModel extends Model
         $idir = $disposable_income > 0
             ? round(($total_angsuran / $disposable_income) * 100, 2)
             : 0;
+        $ratio_rpc = $total_angsuran > 0
+            ? round($rpc / $total_angsuran, 2)
+            : 0;
 
         return array_merge($input, [
             'total_pendapatan'      => $total_pendapatan,
@@ -56,6 +59,7 @@ class AnalisaKeuanganModel extends Model
             'laba_bersih'           => $laba_bersih,
             'disposable_income'     => $disposable_income,
             'rpc'                   => $rpc,
+            'ratio_rpc'             => $ratio_rpc,
             'idir'                  => $idir,
         ]);
     }

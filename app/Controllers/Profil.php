@@ -47,7 +47,7 @@ class Profil extends BaseController
             'email'        => $this->request->getPost('email'),
         ];
 
-        $this->userModel->update($userId, $newData);
+        $this->userModel->skipValidation(true)->update($userId, $newData);
         session()->set([
             'nama_lengkap' => $newData['nama_lengkap'],
             'email'        => $newData['email'],

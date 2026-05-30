@@ -43,7 +43,7 @@
                     <input type="hidden" name="biaya_ops_produk" id="_biaya_ops_produk" value="<?= esc(old('biaya_ops_produk', $existing['biaya_ops_produk'] ?? 0)) ?>" class="calc-field">
                 </div>
                 <div>
-                    <label class="lbl font-semibold text-gray-700">HPP (Rp)</label>
+                    <label class="lbl font-semibold text-gray-700">Harga Pokok Penjualan (Rp)</label>
                     <input type="text" id="hpp" readonly value="<?= number_format((int)($existing['hpp'] ?? 0), 0, ',', '.') ?>" class="ipt bg-gray-50 font-mono">
                 </div>
                 <div>
@@ -135,7 +135,14 @@
                 <div>
                     <label class="lbl font-semibold text-indigo-700">RPC — Repayment Capacity (Rp)</label>
                     <input type="text" id="rpc" readonly value="<?= number_format((int)($existing['rpc'] ?? 0), 0, ',', '.') ?>" class="ipt bg-indigo-50 font-mono text-indigo-800 font-semibold">
-                    <p class="text-xs text-gray-500 mt-1">= 75% × Laba Bersih (min RPC ÷ Total Angsuran ≥ 1,5×)</p>
+                    <p class="text-xs text-gray-500 mt-1">= 75% × Laba Bersih</p>
+                </div>
+                <div>
+                    <label class="lbl font-bold" id="ratio_rpc_label">Rasio RPC / Total Angsuran (×)</label>
+                    <input type="text" id="ratio_rpc" readonly
+                           value="<?= esc(number_format((float)($existing['ratio_rpc'] ?? 0), 2, '.', '')) ?>"
+                           class="ipt font-mono text-base font-bold">
+                    <p class="text-xs text-gray-500 mt-1">= RPC ÷ (Angsuran Berjalan + Angsuran Baru) · min 1,5×</p>
                 </div>
                 <div>
                     <label class="lbl font-bold" id="idir_label">IDIR (%)</label>
@@ -209,13 +216,24 @@
         setField('disposable_income',    disposable);
         setField('rpc',                  rpc);
 
-        var idirEl = document.getElementById('idir');
+        var ratioRpc = totalAngsuran > 0 ? (rpc / totalAngsuran) : 0;
+
+        var idirEl    = document.getElementById('idir');
+        var ratioEl   = document.getElementById('ratio_rpc');
+        var ratioLbl  = document.getElementById('ratio_rpc_label');
+
         if (idirEl) idirEl.value = idir.toFixed(2);
+        if (ratioEl) {
+            ratioEl.value = ratioRpc.toFixed(2);
+            var ok = ratioRpc === 0 || ratioRpc >= 1.5;
+            ratioEl.style.background = ok ? '#f0fdf4' : '#fef2f2';
+            ratioEl.style.color      = ok ? '#15803d' : '#dc2626';
+        }
+        if (ratioLbl) ratioLbl.style.color = (ratioRpc > 0 && ratioRpc < 1.5) ? '#dc2626' : '#374151';
 
         var warnings = [];
         if (idir > 60) warnings.push('⚠️ IDIR ' + idir.toFixed(2) + '% melebihi batas 60%.');
-        var rpcRatio = totalAngsuran > 0 ? (rpc / totalAngsuran) : 0;
-        if (rpcRatio > 0 && rpcRatio < 1.5) warnings.push('⚠️ Rasio RPC/Total Angsuran = ' + rpcRatio.toFixed(2) + 'x (minimum 1,5x).');
+        if (ratioRpc > 0 && ratioRpc < 1.5) warnings.push('⚠️ Rasio RPC/Total Angsuran = ' + ratioRpc.toFixed(2) + '× (minimum 1,5×).');
 
         var box = document.getElementById('warning_box');
         if (box) {

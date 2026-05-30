@@ -138,7 +138,7 @@
                 </div>
                 <div class="md:col-span-2">
                     <label class="lbl font-bold text-primary-700">Estimasi Angsuran per Bulan (Rp)</label>
-                    <input type="number" id="angsuranRek" readonly value="<?= esc($existing['angsuran_per_bulan'] ?? 0) ?>" class="ipt bg-primary-50 text-primary-800 font-mono font-bold">
+                    <input type="text" id="angsuranRek" readonly value="<?= number_format((int)($existing['angsuran_per_bulan'] ?? 0), 0, ',', '.') ?>"  class="ipt bg-primary-50 text-primary-800 font-mono font-bold">
                 </div>
             </div>
         </div>
@@ -222,14 +222,22 @@
         calcAngsuran();
     });
 
+    function setField(id, v) {
+        var el = document.getElementById(id);
+        if (el) {
+            var rounded = Math.round(v);
+            el.value = rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+    }
+
     function calcAngsuran() {
         var P = parseFloat(document.getElementById('plafondRek').value) || 0;
         var bungaTahun = parseFloat(document.getElementById('bungaRek').value) || 0;
         var n = parseInt(document.getElementById('tenorRek').value) || 0;
-        if (P <= 0 || bungaTahun <= 0 || n <= 0) { document.getElementById('angsuranRek').value = 0; return; }
+        if (P <= 0 || bungaTahun <= 0 || n <= 0) { setField('angsuranRek', 0); return; }
         var i = (bungaTahun / 100) / 12;
         var angsuran = P * (i * Math.pow(1+i,n)) / (Math.pow(1+i,n) - 1);
-        document.getElementById('angsuranRek').value = Math.round(angsuran);
+        setField('angsuranRek', angsuran);
     }
 
     ['plafondRek','bungaRek','tenorRek'].forEach(function(id) {
