@@ -157,9 +157,14 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
 
         <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Plafond Direkomendasikan (Rp)</label>
-            <input type="number" name="plafond_direkomendasikan"
-                   value="<?= esc($mak['plafond_direkomendasikan'] ?? $kunjungan['plafond_rekomendasi'] ?? 0) ?>"
-                   min="0" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:border-primary-500">
+            <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none">Rp</span>
+                <input type="text" inputmode="numeric" data-ribuan data-target="#plafond_direkomendasikan"
+                       value="<?= esc($mak['plafond_direkomendasikan'] ?? $kunjungan['plafond_rekomendasi'] ?? '') ?>"
+                       placeholder="0" class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:border-primary-500">
+                <input type="hidden" name="plafond_direkomendasikan" id="plafond_direkomendasikan"
+                       value="<?= esc($mak['plafond_direkomendasikan'] ?? $kunjungan['plafond_rekomendasi'] ?? '') ?>">
+            </div>
             <p class="text-xs text-gray-400 mt-1">Default dari plafond rekomendasi Lembar 2. Bisa disesuaikan.</p>
         </div>
 

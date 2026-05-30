@@ -19,32 +19,36 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="lbl">Pendapatan Usaha (Rp) <span class="req">*</span></label>
-                    <input type="number" name="pendapatan_usaha" value="<?= esc(old('pendapatan_usaha', $existing['pendapatan_usaha'] ?? 0)) ?>" min="0" class="ipt calc-field" data-target="total_pendapatan">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#_pendapatan_usaha" value="<?= esc(old('pendapatan_usaha', $existing['pendapatan_usaha'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="pendapatan_usaha" id="_pendapatan_usaha" value="<?= esc(old('pendapatan_usaha', $existing['pendapatan_usaha'] ?? 0)) ?>" class="calc-field">
                 </div>
                 <div>
                     <label class="lbl">Pendapatan Lainnya (Rp)</label>
-                    <input type="number" name="pendapatan_lainnya" value="<?= esc(old('pendapatan_lainnya', $existing['pendapatan_lainnya'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#_pendapatan_lainnya" value="<?= esc(old('pendapatan_lainnya', $existing['pendapatan_lainnya'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="pendapatan_lainnya" id="_pendapatan_lainnya" value="<?= esc(old('pendapatan_lainnya', $existing['pendapatan_lainnya'] ?? 0)) ?>" class="calc-field">
                 </div>
                 <div class="md:col-span-2">
                     <label class="lbl font-semibold text-blue-700">Total Pendapatan (Rp)</label>
-                    <input type="number" id="total_pendapatan" readonly value="<?= esc($existing['total_pendapatan'] ?? 0) ?>" class="ipt bg-blue-50 font-mono text-blue-800 font-semibold">
+                    <input type="text" id="total_pendapatan" readonly value="<?= number_format((int)($existing['total_pendapatan'] ?? 0), 0, ',', '.') ?>" class="ipt bg-blue-50 font-mono text-blue-800 font-semibold">
                 </div>
 
                 <div>
                     <label class="lbl">Harga Pokok Pembelian (Rp)</label>
-                    <input type="number" name="hpp_pembelian" value="<?= esc(old('hpp_pembelian', $existing['hpp_pembelian'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#_hpp_pembelian" value="<?= esc(old('hpp_pembelian', $existing['hpp_pembelian'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="hpp_pembelian" id="_hpp_pembelian" value="<?= esc(old('hpp_pembelian', $existing['hpp_pembelian'] ?? 0)) ?>" class="calc-field">
                 </div>
                 <div>
                     <label class="lbl">Biaya Operasional Produk (Rp)</label>
-                    <input type="number" name="biaya_ops_produk" value="<?= esc(old('biaya_ops_produk', $existing['biaya_ops_produk'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#_biaya_ops_produk" value="<?= esc(old('biaya_ops_produk', $existing['biaya_ops_produk'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="biaya_ops_produk" id="_biaya_ops_produk" value="<?= esc(old('biaya_ops_produk', $existing['biaya_ops_produk'] ?? 0)) ?>" class="calc-field">
                 </div>
                 <div>
                     <label class="lbl font-semibold text-gray-700">HPP (Rp)</label>
-                    <input type="number" id="hpp" readonly value="<?= esc($existing['hpp'] ?? 0) ?>" class="ipt bg-gray-50 font-mono">
+                    <input type="text" id="hpp" readonly value="<?= number_format((int)($existing['hpp'] ?? 0), 0, ',', '.') ?>" class="ipt bg-gray-50 font-mono">
                 </div>
                 <div>
                     <label class="lbl font-semibold text-emerald-700">Laba Kotor (Rp)</label>
-                    <input type="number" id="laba_kotor" readonly value="<?= esc($existing['laba_kotor'] ?? 0) ?>" class="ipt bg-emerald-50 font-mono text-emerald-800 font-semibold">
+                    <input type="text" id="laba_kotor" readonly value="<?= number_format((int)($existing['laba_kotor'] ?? 0), 0, ',', '.') ?>" class="ipt bg-emerald-50 font-mono text-emerald-800 font-semibold">
                 </div>
             </div>
         </div>
@@ -55,43 +59,50 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="lbl">Sewa / Kontrak (Rp)</label>
-                    <input type="number" name="sewa_kontrak" value="<?= esc(old('sewa_kontrak', $existing['sewa_kontrak'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#_sewa_kontrak" value="<?= esc(old('sewa_kontrak', $existing['sewa_kontrak'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="sewa_kontrak" id="_sewa_kontrak" value="<?= esc(old('sewa_kontrak', $existing['sewa_kontrak'] ?? 0)) ?>" class="calc-field">
                 </div>
                 <div>
                     <label class="lbl">Gaji Pegawai (Rp)</label>
-                    <input type="number" name="gaji_pegawai" value="<?= esc(old('gaji_pegawai', $existing['gaji_pegawai'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#_gaji_pegawai" value="<?= esc(old('gaji_pegawai', $existing['gaji_pegawai'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="gaji_pegawai" id="_gaji_pegawai" value="<?= esc(old('gaji_pegawai', $existing['gaji_pegawai'] ?? 0)) ?>" class="calc-field">
                 </div>
                 <div>
                     <label class="lbl">Telepon, Listrik, Air (Rp)</label>
-                    <input type="number" name="telepon_listrik" value="<?= esc(old('telepon_listrik', $existing['telepon_listrik'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#_telepon_listrik" value="<?= esc(old('telepon_listrik', $existing['telepon_listrik'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="telepon_listrik" id="_telepon_listrik" value="<?= esc(old('telepon_listrik', $existing['telepon_listrik'] ?? 0)) ?>" class="calc-field">
                 </div>
                 <div>
                     <label class="lbl">Transportasi (Rp)</label>
-                    <input type="number" name="transportasi" value="<?= esc(old('transportasi', $existing['transportasi'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#_transportasi" value="<?= esc(old('transportasi', $existing['transportasi'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="transportasi" id="_transportasi" value="<?= esc(old('transportasi', $existing['transportasi'] ?? 0)) ?>" class="calc-field">
                 </div>
                 <div>
                     <label class="lbl">Pengeluaran Lainnya (Rp)</label>
-                    <input type="number" name="pengeluaran_lainnya" value="<?= esc(old('pengeluaran_lainnya', $existing['pengeluaran_lainnya'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#_pengeluaran_lainnya" value="<?= esc(old('pengeluaran_lainnya', $existing['pengeluaran_lainnya'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="pengeluaran_lainnya" id="_pengeluaran_lainnya" value="<?= esc(old('pengeluaran_lainnya', $existing['pengeluaran_lainnya'] ?? 0)) ?>" class="calc-field">
                 </div>
                 <div>
                     <label class="lbl font-semibold text-gray-700">Total Biaya Ops (Rp)</label>
-                    <input type="number" id="total_biaya_ops" readonly value="<?= esc($existing['total_biaya_ops'] ?? 0) ?>" class="ipt bg-gray-50 font-mono">
+                    <input type="text" id="total_biaya_ops" readonly value="<?= number_format((int)($existing['total_biaya_ops'] ?? 0), 0, ',', '.') ?>" class="ipt bg-gray-50 font-mono">
                 </div>
                 <div>
                     <label class="lbl">Biaya Promosi & Iklan (Rp)</label>
-                    <input type="number" name="biaya_promosi" value="<?= esc(old('biaya_promosi', $existing['biaya_promosi'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#_biaya_promosi" value="<?= esc(old('biaya_promosi', $existing['biaya_promosi'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="biaya_promosi" id="_biaya_promosi" value="<?= esc(old('biaya_promosi', $existing['biaya_promosi'] ?? 0)) ?>" class="calc-field">
                 </div>
                 <div>
                     <label class="lbl">Souvenir / Komisi (Rp)</label>
-                    <input type="number" name="komisi_penjualan" value="<?= esc(old('komisi_penjualan', $existing['komisi_penjualan'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#_komisi_penjualan" value="<?= esc(old('komisi_penjualan', $existing['komisi_penjualan'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="komisi_penjualan" id="_komisi_penjualan" value="<?= esc(old('komisi_penjualan', $existing['komisi_penjualan'] ?? 0)) ?>" class="calc-field">
                 </div>
                 <div>
                     <label class="lbl font-semibold text-gray-700">Total Beban Pemasaran (Rp)</label>
-                    <input type="number" id="total_beban_pemasaran" readonly value="<?= esc($existing['total_beban_pemasaran'] ?? 0) ?>" class="ipt bg-gray-50 font-mono">
+                    <input type="text" id="total_beban_pemasaran" readonly value="<?= number_format((int)($existing['total_beban_pemasaran'] ?? 0), 0, ',', '.') ?>" class="ipt bg-gray-50 font-mono">
                 </div>
                 <div class="md:col-span-3">
                     <label class="lbl font-bold text-emerald-700">Laba Bersih (Rp)</label>
-                    <input type="number" id="laba_bersih" readonly value="<?= esc($existing['laba_bersih'] ?? 0) ?>" class="ipt bg-emerald-50 font-mono text-emerald-800 text-base font-bold">
+                    <input type="text" id="laba_bersih" readonly value="<?= number_format((int)($existing['laba_bersih'] ?? 0), 0, ',', '.') ?>" class="ipt bg-emerald-50 font-mono text-emerald-800 text-base font-bold">
                 </div>
             </div>
         </div>
@@ -102,25 +113,28 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="lbl">Biaya Rumah Tangga / Prive (Rp) <span class="req">*</span></label>
-                    <input type="number" name="biaya_rumah_tangga" value="<?= esc(old('biaya_rumah_tangga', $existing['biaya_rumah_tangga'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#_biaya_rumah_tangga" value="<?= esc(old('biaya_rumah_tangga', $existing['biaya_rumah_tangga'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="biaya_rumah_tangga" id="_biaya_rumah_tangga" value="<?= esc(old('biaya_rumah_tangga', $existing['biaya_rumah_tangga'] ?? 0)) ?>" class="calc-field">
                 </div>
                 <div>
                     <label class="lbl">Angsuran Kredit Berjalan (Rp)</label>
-                    <input type="number" name="angsuran_berjalan" value="<?= esc(old('angsuran_berjalan', $existing['angsuran_berjalan'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#_angsuran_berjalan" value="<?= esc(old('angsuran_berjalan', $existing['angsuran_berjalan'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="angsuran_berjalan" id="_angsuran_berjalan" value="<?= esc(old('angsuran_berjalan', $existing['angsuran_berjalan'] ?? 0)) ?>" class="calc-field">
                 </div>
                 <div>
                     <label class="lbl">Rekomendasi Angsuran Baru (Rp)</label>
-                    <input type="number" name="angsuran_baru" value="<?= esc(old('angsuran_baru', $existing['angsuran_baru'] ?? 0)) ?>" min="0" class="ipt calc-field">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#_angsuran_baru" value="<?= esc(old('angsuran_baru', $existing['angsuran_baru'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="angsuran_baru" id="_angsuran_baru" value="<?= esc(old('angsuran_baru', $existing['angsuran_baru'] ?? 0)) ?>" class="calc-field">
                 </div>
 
                 <div>
                     <label class="lbl font-semibold text-blue-700">Disposable Income (Rp)</label>
-                    <input type="number" id="disposable_income" readonly value="<?= esc($existing['disposable_income'] ?? 0) ?>" class="ipt bg-blue-50 font-mono text-blue-800 font-semibold">
+                    <input type="text" id="disposable_income" readonly value="<?= number_format((int)($existing['disposable_income'] ?? 0), 0, ',', '.') ?>" class="ipt bg-blue-50 font-mono text-blue-800 font-semibold">
                     <p class="text-xs text-gray-500 mt-1">= Laba Bersih − Biaya Rumah Tangga</p>
                 </div>
                 <div>
                     <label class="lbl font-semibold text-indigo-700">RPC — Repayment Capacity (Rp)</label>
-                    <input type="number" id="rpc" readonly value="<?= esc($existing['rpc'] ?? 0) ?>" class="ipt bg-indigo-50 font-mono text-indigo-800 font-semibold">
+                    <input type="text" id="rpc" readonly value="<?= number_format((int)($existing['rpc'] ?? 0), 0, ',', '.') ?>" class="ipt bg-indigo-50 font-mono text-indigo-800 font-semibold">
                     <p class="text-xs text-gray-500 mt-1">= 75% × Laba Bersih (min RPC ÷ Total Angsuran ≥ 1,5×)</p>
                 </div>
                 <div>
@@ -168,7 +182,10 @@
     }
     function setField(id, v) {
         var el = document.getElementById(id);
-        if (el) el.value = Math.round(v);
+        if (el) {
+            var rounded = Math.round(v);
+            el.value = rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
     }
 
     function recalc() {
@@ -195,7 +212,6 @@
         var idirEl = document.getElementById('idir');
         if (idirEl) idirEl.value = idir.toFixed(2);
 
-        // Warnings
         var warnings = [];
         if (idir > 60) warnings.push('⚠️ IDIR ' + idir.toFixed(2) + '% melebihi batas 60%.');
         var rpcRatio = totalAngsuran > 0 ? (rpc / totalAngsuran) : 0;
@@ -211,11 +227,8 @@
             }
         }
 
-        // Color IDIR field
         var idirLbl = document.getElementById('idir_label');
-        if (idirLbl) {
-            idirLbl.style.color = idir > 60 ? '#dc2626' : '#374151';
-        }
+        if (idirLbl) idirLbl.style.color = idir > 60 ? '#dc2626' : '#374151';
         if (idirEl) {
             idirEl.style.background = idir > 60 ? '#fef2f2' : '#f0fdf4';
             idirEl.style.color      = idir > 60 ? '#dc2626' : '#15803d';

@@ -274,8 +274,13 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Nominal Disetujui (Rp) <span class="text-red-500">*</span></label>
-                    <input type="number" name="nominal_disetujui" min="1" max="<?= $plafondRek ?>" value="<?= $plafondRek ?>" required
-                           class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:border-primary-500">
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none">Rp</span>
+                        <input type="text" inputmode="numeric" data-ribuan data-target="#nominal_disetujui"
+                               value="<?= $plafondRek ?>" placeholder="0"
+                               class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:border-primary-500">
+                        <input type="hidden" name="nominal_disetujui" id="nominal_disetujui" value="<?= $plafondRek ?>">
+                    </div>
                     <p class="text-[10px] text-gray-400 mt-1">Maksimal: <?= rp($plafondRek) ?> (sesuai rekomendasi Analis)</p>
                 </div>
                 <div>

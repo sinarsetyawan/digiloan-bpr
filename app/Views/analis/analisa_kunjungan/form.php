@@ -92,9 +92,9 @@
                 <div class="fasilitas-row grid grid-cols-2 md:grid-cols-4 gap-2 p-2 border border-gray-200 rounded-lg relative">
                     <button type="button" class="remove-row absolute top-1 right-1 text-red-400 hover:bg-red-50 w-5 h-5 rounded text-xs flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
                     <div><label class="lbl">Nama Bank</label><input type="text" name="fasilitas[<?= $i ?>][nama_bank]" value="<?= esc($f['nama_bank']) ?>" class="ipt text-xs"></div>
-                    <div><label class="lbl">Plafond (Rp)</label><input type="number" name="fasilitas[<?= $i ?>][plafond]" value="<?= esc($f['plafond']) ?>" class="ipt text-xs"></div>
+                    <div><label class="lbl">Plafond (Rp)</label><input type="text" inputmode="numeric" data-ribuan data-target="#_fas_plafond_<?= $i ?>" value="<?= esc($f['plafond']) ?>" placeholder="0" class="ipt text-xs"><input type="hidden" name="fasilitas[<?= $i ?>][plafond]" id="_fas_plafond_<?= $i ?>" value="<?= esc($f['plafond']) ?>"></div>
                     <div><label class="lbl">Jangka (bln)</label><input type="number" name="fasilitas[<?= $i ?>][jangka_waktu]" value="<?= esc($f['jangka_waktu']) ?>" class="ipt text-xs"></div>
-                    <div><label class="lbl">Angsuran/bln (Rp)</label><input type="number" name="fasilitas[<?= $i ?>][angsuran_bulan]" value="<?= esc($f['angsuran_bulan']) ?>" class="ipt text-xs angsuran-input"></div>
+                    <div><label class="lbl">Angsuran/bln (Rp)</label><input type="text" inputmode="numeric" data-ribuan data-target="#_fas_angsuran_<?= $i ?>" value="<?= esc($f['angsuran_bulan']) ?>" placeholder="0" class="ipt text-xs"><input type="hidden" name="fasilitas[<?= $i ?>][angsuran_bulan]" id="_fas_angsuran_<?= $i ?>" value="<?= esc($f['angsuran_bulan']) ?>" class="angsuran-input"></div>
                 </div>
                 <?php endforeach; ?>
             </div>
@@ -123,7 +123,10 @@
                 </div>
                 <div>
                     <label class="lbl">Plafond Rekomendasi (Rp)</label>
-                    <input type="number" name="plafond_rekomendasi" id="plafondRek" value="<?= esc(old('plafond_rekomendasi', $existing['plafond_rekomendasi'] ?? 0)) ?>" min="0" class="ipt angsuran-calc">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#plafondRek"
+                           value="<?= esc(old('plafond_rekomendasi', $existing['plafond_rekomendasi'] ?? '')) ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="plafond_rekomendasi" id="plafondRek"
+                           value="<?= esc(old('plafond_rekomendasi', $existing['plafond_rekomendasi'] ?? 0)) ?>" class="angsuran-calc">
                 </div>
                 <div>
                     <label class="lbl">Bunga per Tahun (%)</label>
@@ -165,16 +168,21 @@
         return `<div class="fasilitas-row grid grid-cols-2 md:grid-cols-4 gap-2 p-2 border border-gray-200 rounded-lg relative">
             <button type="button" class="remove-row absolute top-1 right-1 text-red-400 hover:bg-red-50 w-5 h-5 rounded text-xs flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             <div><label class="lbl">Nama Bank</label><input type="text" name="fasilitas[${idx}][nama_bank]" class="ipt text-xs"></div>
-            <div><label class="lbl">Plafond (Rp)</label><input type="number" name="fasilitas[${idx}][plafond]" class="ipt text-xs"></div>
+            <div><label class="lbl">Plafond (Rp)</label><input type="text" inputmode="numeric" data-ribuan data-target="#_fas_plafond_${idx}" placeholder="0" class="ipt text-xs"><input type="hidden" name="fasilitas[${idx}][plafond]" id="_fas_plafond_${idx}"></div>
             <div><label class="lbl">Jangka (bln)</label><input type="number" name="fasilitas[${idx}][jangka_waktu]" class="ipt text-xs"></div>
-            <div><label class="lbl">Angsuran/bln (Rp)</label><input type="number" name="fasilitas[${idx}][angsuran_bulan]" class="ipt text-xs angsuran-input"></div>
+            <div><label class="lbl">Angsuran/bln (Rp)</label><input type="text" inputmode="numeric" data-ribuan data-target="#_fas_angsuran_${idx}" placeholder="0" class="ipt text-xs"><input type="hidden" name="fasilitas[${idx}][angsuran_bulan]" id="_fas_angsuran_${idx}" class="angsuran-input"></div>
         </div>`;
     }
 
     document.getElementById('addFasilitas').addEventListener('click', function() {
         var wrap = document.createElement('div');
         wrap.innerHTML = rowHTML(counter++);
-        fasilitasList.appendChild(wrap.firstElementChild);
+        var row = wrap.firstElementChild;
+        fasilitasList.appendChild(row);
+        // Init ribuan formatter on new display inputs
+        row.querySelectorAll('[data-ribuan]').forEach(function(inp) {
+            inp.addEventListener('input', function() { ribuan_sync(this); });
+        });
         bindAngsuranInput();
         calcTotalAngsuran();
     });

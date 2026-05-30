@@ -107,7 +107,10 @@
                 </div>
                 <div>
                     <label class="lbl">Nilai Indikasi Tanah per m² (Rp)</label>
-                    <input type="number" name="nilai_indikasi_tanah" id="nilaiTanah" value="<?= esc($detail['nilai_indikasi_tanah'] ?? 0) ?>" min="0" class="ipt calc-taksasi">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#nilaiTanah"
+                           value="<?= esc($detail['nilai_indikasi_tanah'] ?? '') ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="nilai_indikasi_tanah" id="nilaiTanah"
+                           value="<?= esc($detail['nilai_indikasi_tanah'] ?? 0) ?>" class="calc-taksasi">
                 </div>
                 <div class="md:col-span-2">
                     <label class="lbl font-semibold text-amber-700">Taksasi Tanah (Rp)</label>
@@ -121,7 +124,10 @@
                 </div>
                 <div>
                     <label class="lbl">Nilai Indikasi Bangunan per m² (Rp)</label>
-                    <input type="number" name="nilai_indikasi_bangunan" id="nilaiBangunan" value="<?= esc($detail['nilai_indikasi_bangunan'] ?? 0) ?>" min="0" class="ipt calc-taksasi">
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#nilaiBangunan"
+                           value="<?= esc($detail['nilai_indikasi_bangunan'] ?? '') ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="nilai_indikasi_bangunan" id="nilaiBangunan"
+                           value="<?= esc($detail['nilai_indikasi_bangunan'] ?? 0) ?>" class="calc-taksasi">
                 </div>
                 <div class="md:col-span-2">
                     <label class="lbl font-semibold text-amber-700">Taksasi Bangunan (Rp)</label>
@@ -270,7 +276,10 @@
                     </div>
                     <div>
                         <label class="lbl">Harga Penawaran (Rp)</label>
-                        <input type="number" name="pembanding[<?= $i ?>][harga_penawaran]" value="<?= esc($p['harga_penawaran'] ?? 0) ?>" class="ipt text-xs">
+                        <input type="text" inputmode="numeric" data-ribuan data-target="#_harga_penawaran_<?= $i ?>"
+                               value="<?= esc($p['harga_penawaran'] ?? '') ?>" placeholder="0" class="ipt text-xs">
+                        <input type="hidden" name="pembanding[<?= $i ?>][harga_penawaran]" id="_harga_penawaran_<?= $i ?>"
+                               value="<?= esc($p['harga_penawaran'] ?? 0) ?>">
                     </div>
                 </div>
             </div>

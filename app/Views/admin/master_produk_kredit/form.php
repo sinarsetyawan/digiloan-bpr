@@ -26,7 +26,13 @@
             </div>
             <div class="md:col-span-2">
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Plafond Maksimum (Rp) <span class="text-red-500">*</span></label>
-                <input type="number" name="plafond_max" value="<?= esc(old('plafond_max', $row['plafond_max'] ?? '0')) ?>" min="0" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none">Rp</span>
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#plafond_max"
+                           value="<?= esc(old('plafond_max', $row['plafond_max'] ?? '')) ?>"
+                           placeholder="0" class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                    <input type="hidden" name="plafond_max" id="plafond_max" value="<?= esc(old('plafond_max', $row['plafond_max'] ?? '')) ?>">
+                </div>
             </div>
             <div>
                 <label class="flex items-center gap-2 text-sm">

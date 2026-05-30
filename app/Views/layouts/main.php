@@ -278,7 +278,10 @@ $(document).ready(function () {
         const target = input.dataset.target;
         if (target) {
             const hidden = document.querySelector(target);
-            if (hidden) hidden.value = raw;
+            if (hidden) {
+                hidden.value = raw;
+                hidden.dispatchEvent(new Event('input', { bubbles: true }));
+            }
         }
     }
     document.addEventListener('DOMContentLoaded', function () {
