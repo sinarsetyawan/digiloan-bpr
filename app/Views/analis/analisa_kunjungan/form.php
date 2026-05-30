@@ -179,9 +179,11 @@
         wrap.innerHTML = rowHTML(counter++);
         var row = wrap.firstElementChild;
         fasilitasList.appendChild(row);
-        // Init ribuan formatter on new display inputs
+        // Init ribuan formatter on new display inputs (default 0)
         row.querySelectorAll('[data-ribuan]').forEach(function(inp) {
+            ribuan_default(inp);
             inp.addEventListener('input', function() { ribuan_sync(this); });
+            inp.addEventListener('blur',  function() { ribuan_default(this); });
         });
         bindAngsuranInput();
         calcTotalAngsuran();
