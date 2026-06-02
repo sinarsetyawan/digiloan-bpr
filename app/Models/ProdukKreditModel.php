@@ -13,6 +13,7 @@ class ProdukKreditModel extends Model
     protected $allowedFields = ['kode', 'nama', 'bunga_default_tahun', 'tenor_max_bulan', 'plafond_max', 'is_active'];
 
     protected $validationRules = [
+        'id'   => 'permit_empty|is_natural_no_zero',
         'kode' => 'required|max_length[20]|is_unique[master_produk_kredit.kode,id,{id}]',
         'nama' => 'required|max_length[150]',
         'bunga_default_tahun' => 'required|decimal',

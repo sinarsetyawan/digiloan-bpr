@@ -78,6 +78,7 @@ class MasterProdukKredit extends BaseController
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
         $data = [
+            'id'                  => $id,
             'kode'                => strtoupper($this->request->getPost('kode')),
             'nama'                => $this->request->getPost('nama'),
             'bunga_default_tahun' => $this->request->getPost('bunga_default_tahun'),
