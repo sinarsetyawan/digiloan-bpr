@@ -12,6 +12,12 @@ $routes->get('login',               'Login::index');
 $routes->post('login/authenticate', 'Login::authenticate');
 $routes->get('logout',              'Login::logout');
 
+// Lupa / Reset Password
+$routes->get('forgot-password',           'Login::forgotPassword');
+$routes->post('forgot-password',          'Login::sendResetLink');
+$routes->get('reset-password/(:segment)', 'Login::resetPassword/$1');
+$routes->post('reset-password',           'Login::updatePassword');
+
 // ── Protected Routes (require auth) ─────────────────────────────────────────
 $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
 

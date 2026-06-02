@@ -137,7 +137,7 @@
                     <input type="checkbox" name="remember" id="remember" value="1">
                     Ingat saya
                 </label>
-                <a href="#" class="forgot-link">Lupa password?</a>
+                <a href="<?= base_url('forgot-password') ?>" class="forgot-link">Lupa password?</a>
             </div>
 
             <!-- Submit Button -->

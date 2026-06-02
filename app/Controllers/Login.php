@@ -3,14 +3,17 @@
 namespace App\Controllers;
 
 use App\Models\UserModel;
+use App\Models\PasswordResetModel;
 
 class Login extends BaseController
 {
     protected UserModel $userModel;
+    protected PasswordResetModel $resetModel;
 
     public function __construct()
     {
-        $this->userModel = new UserModel();
+        $this->userModel  = new UserModel();
+        $this->resetModel = new PasswordResetModel();
     }
 
     /**
@@ -77,5 +80,132 @@ class Login extends BaseController
     {
         session()->destroy();
         return redirect()->to('/login')->with('success', 'Anda telah berhasil logout.');
+    }
+
+    /**
+     * Tampilkan halaman lupa password
+     */
+    public function forgotPassword()
+    {
+        if (session('isLoggedIn')) {
+            return redirect()->to('/dashboard');
+        }
+
+        return view('auth/forgot_password');
+    }
+
+    /**
+     * Proses permintaan reset: kirim link + token ke email.
+     * Pesan respons selalu sama (anti enumeration).
+     */
+    public function sendResetLink()
+    {
+        $rules = ['email' => 'required|valid_email'];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()
+                             ->withInput()
+                             ->with('errors', $this->validator->getErrors());
+        }
+
+        $email = trim((string) $this->request->getPost('email'));
+        $user  = $this->userModel->findByEmail($email);
+
+        // Pesan netral — tidak membocorkan apakah email terdaftar atau tidak
+        $neutral = 'Jika email terdaftar, silakan cek inbox email Anda.';
+
+        if ($user !== null) {
+            $rawToken = $this->resetModel->createToken($user['email']);
+            $link     = base_url('reset-password/' . $rawToken);
+
+            $this->sendResetEmail($user, $link);
+        }
+
+        return redirect()->to('/login')->with('success', $neutral);
+    }
+
+    /**
+     * Tampilkan form ubah password berdasarkan token dari email.
+     */
+    public function resetPassword(string $token)
+    {
+        $row = $this->resetModel->findValidByToken($token);
+
+        if ($row === null) {
+            return redirect()->to('/login')
+                             ->with('error', 'Link reset tidak valid atau sudah kadaluarsa.');
+        }
+
+        return view('auth/reset_password', ['token' => $token]);
+    }
+
+    /**
+     * Proses penyimpanan password baru.
+     */
+    public function updatePassword()
+    {
+        $rules = [
+            'token'            => 'required',
+            'password'         => 'required|min_length[6]',
+            'password_confirm' => 'required|matches[password]',
+        ];
+
+        $messages = [
+            'password_confirm' => ['matches' => 'Konfirmasi password tidak cocok.'],
+        ];
+
+        if (! $this->validate($rules, $messages)) {
+            $token = (string) $this->request->getPost('token');
+            return redirect()->to('reset-password/' . $token)
+                             ->with('errors', $this->validator->getErrors());
+        }
+
+        $token = (string) $this->request->getPost('token');
+        $row   = $this->resetModel->findValidByToken($token);
+
+        if ($row === null) {
+            return redirect()->to('/login')
+                             ->with('error', 'Link reset tidak valid atau sudah kadaluarsa.');
+        }
+
+        $user = $this->userModel->findByEmail($row['email']);
+
+        if ($user === null) {
+            return redirect()->to('/login')
+                             ->with('error', 'Akun tidak ditemukan atau tidak aktif.');
+        }
+
+        $this->userModel->update($user['id'], [
+            'password' => password_hash($this->request->getPost('password'), PASSWORD_BCRYPT),
+        ]);
+
+        $this->resetModel->markUsed((int) $row['id']);
+
+        return redirect()->to('/login')
+                         ->with('success', 'Password berhasil diubah. Silakan login dengan password baru Anda.');
+    }
+
+    /**
+     * Kirim email reset password.
+     */
+    private function sendResetEmail(array $user, string $link): bool
+    {
+        $config = config('Email');
+        $email  = \Config\Services::email();
+
+        $email->setFrom($config->fromEmail, $config->fromName ?: APP_NAME);
+        $email->setTo($user['email']);
+        $email->setSubject('Reset Password — ' . APP_NAME);
+        $email->setMessage(view('emails/reset_password', [
+            'link' => $link,
+            'nama' => $user['nama_lengkap'] ?? '',
+        ]));
+
+        if (! $email->send(false)) {
+            log_message('error', 'Gagal kirim email reset password: ' . $email->printDebugger(['headers']));
+            return false;
+        }
+
+        return true;
     }
 }

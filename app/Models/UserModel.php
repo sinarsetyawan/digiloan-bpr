@@ -59,6 +59,14 @@ class UserModel extends Model
                     ->first();
     }
 
+    public function findByEmail(string $email): array|null
+    {
+        return $this->where('email', $email)
+                    ->where('is_active', 1)
+                    ->where('is_blacklisted', 0)
+                    ->first();
+    }
+
     public function updateLastLogin(int $id): void
     {
         $this->update($id, ['last_login' => date('Y-m-d H:i:s')]);
