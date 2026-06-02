@@ -11,6 +11,7 @@ use App\Models\CabangModel;
 use App\Models\EmergencyContactModel;
 use App\Models\DokumenUploadModel;
 use App\Models\StatusHistoryModel;
+use App\Models\MakModel;
 
 class Prospek extends BaseController
 {
@@ -225,11 +226,14 @@ class Prospek extends BaseController
             ?? $histModel->getSnapshotAt((int) $pengajuan['debitur_id'], $pengajuan['created_at'])
             ?? ['nama_lengkap' => $pengajuan['debitur_nama'], 'nik' => $pengajuan['nik'], 'no_hp' => $pengajuan['debitur_hp']];
     
+        $summary = (new MakModel())->buildSummary($id);
+
         return view('sales/prospek/view', [
             'page_title'       => 'Detail Pengajuan',
             'pengajuan'        => $pengajuan,
             'history'          => $history,
             'debitur_snapshot' => $debiturSnapshot,
+            'summary'          => $summary,
         ]);
     }
 

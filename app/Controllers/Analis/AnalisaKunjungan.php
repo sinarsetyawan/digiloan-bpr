@@ -125,7 +125,16 @@ class AnalisaKunjungan extends BaseController
 
         if ($role === 'pimpinan') {
             $viewable = ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND', 'RECOMMENDED', 'APPROVED', 'REJECTED'];
-            return in_array($pengajuan['status'], $viewable, true) ? $pengajuan : null;
+            if (! in_array($pengajuan['status'], $viewable, true)) return null;
+            if ((int) $pengajuan['cabang_id'] !== (int) session('cabang_id')) return null;
+            return $pengajuan;
+        }
+
+        if ($role === 'sales') {
+            $viewable = ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND', 'RECOMMENDED', 'APPROVED', 'REJECTED'];
+            if (! in_array($pengajuan['status'], $viewable, true)) return null;
+            if ((int) $pengajuan['cabang_id'] !== (int) session('cabang_id')) return null;
+            return $pengajuan;
         }
 
         if (! in_array($pengajuan['status'], ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND'], true)) {
@@ -133,8 +142,9 @@ class AnalisaKunjungan extends BaseController
         }
 
         $analisId = (int) session('user_id');
-        if ($role !== 'admin' && (int) ($pengajuan['assigned_analis_id'] ?? 0) !== $analisId) {
-            return null;
+        if ($role !== 'admin') {
+            if ((int) $pengajuan['cabang_id'] !== (int) session('cabang_id')) return null;
+            if ((int) ($pengajuan['assigned_analis_id'] ?? 0) !== $analisId) return null;
         }
 
         return $pengajuan;

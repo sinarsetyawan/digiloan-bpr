@@ -22,6 +22,8 @@ class Antrian extends BaseController
         $tab     = $this->request->getGet('tab') ?? 'baru';
         $keyword = $this->request->getGet('q');
         $analisId = (int) session('user_id');
+        $role     = session('role');
+        $cabangId = (int) session('cabang_id');
 
         $statusMap = [
             'baru'    => 'NEW_SUBMISSION',
@@ -40,6 +42,10 @@ class Antrian extends BaseController
             ->join('users', 'users.id = pengajuan.created_by', 'left')
             ->where('pengajuan.status', $status);
 
+        if ($role !== 'admin') {
+            $builder->where('pengajuan.cabang_id', $cabangId);
+        }
+
         if (in_array($tab, ['proses', 'return', 'selesai'], true)) {
             $builder->where('pengajuan.assigned_analis_id', $analisId);
         }
@@ -57,6 +63,9 @@ class Antrian extends BaseController
         $counts = [];
         foreach ($statusMap as $key => $st) {
             $q = $this->pengajuanModel->where('status', $st);
+            if ($role !== 'admin') {
+                $q->where('cabang_id', $cabangId);
+            }
             if (in_array($key, ['proses', 'return', 'selesai'], true)) {
                 $q->where('assigned_analis_id', $analisId);
             }
@@ -80,6 +89,10 @@ class Antrian extends BaseController
         $pengajuan = $this->pengajuanModel->find($id);
         if ($pengajuan === null) {
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan.');
+        }
+
+        if (! $this->dalamCabang($pengajuan)) {
+            return redirect()->to('/analis/antrian')->with('error', 'Pengajuan berada di luar cabang Anda.');
         }
 
         if (! in_array($pengajuan['status'], ['NEW_SUBMISSION', 'RETURN_TO_ANALYST'], true)) {
@@ -108,6 +121,10 @@ class Antrian extends BaseController
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan.');
         }
 
+        if (! $this->dalamCabang($pengajuan)) {
+            return redirect()->to('/analis/antrian')->with('error', 'Pengajuan berada di luar cabang Anda.');
+        }
+
         $catatan = trim((string) $this->request->getPost('catatan'));
         if (empty($catatan)) {
             return redirect()->to('/analis/antrian/view/' . hid_encode($id))->with('error', 'Catatan wajib diisi saat return ke Sales.');
@@ -132,6 +149,10 @@ class Antrian extends BaseController
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan.');
         }
 
+        if (! $this->dalamCabang($pengajuan)) {
+            return redirect()->to('/analis/antrian')->with('error', 'Pengajuan berada di luar cabang Anda.');
+        }
+
         $history   = (new \App\Models\StatusHistoryModel())->getHistory($id);
         $summary   = $this->makModel->buildSummary($id);
         $histModel = new \App\Models\DebiturHistoryModel();
@@ -147,5 +168,13 @@ class Antrian extends BaseController
             'summary'          => $summary,
             'debitur_snapshot' => $debiturSnapshot,
         ]);
+    }
+
+    private function dalamCabang(array $pengajuan): bool
+    {
+        if (session('role') === 'admin') {
+            return true;
+        }
+        return (int) $pengajuan['cabang_id'] === (int) session('cabang_id');
     }
 }

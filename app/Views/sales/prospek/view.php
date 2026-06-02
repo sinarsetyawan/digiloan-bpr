@@ -23,6 +23,69 @@
         </div>
     </div>
 
+    <?php if (in_array($pengajuan['status'], ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND', 'RECOMMENDED', 'APPROVED', 'REJECTED'], true)): ?>
+    <?php
+        $l1ok     = $summary['lembar1_ok'] ?? false;
+        $l2ok     = $summary['lembar2_ok'] ?? false;
+        $agunanOk = $summary['agunan_ok']  ?? false;
+        $makOk    = ! empty($summary['mak']['rekomendasi_analis']);
+    ?>
+    <!-- Hasil Analisa (read-only untuk Sales) -->
+    <div class="bg-gradient-to-r from-primary-50 to-blue-50 border border-primary-100 rounded-xl p-4">
+        <p class="text-xs font-bold text-primary-700 uppercase tracking-wider mb-3">Hasil Analisa</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <a href="<?= base_url('analis/keuangan/' . hid_encode((int)$pengajuan['id'])) ?>"
+               class="flex items-center gap-2 px-3 py-2.5 border rounded-lg transition group relative
+                      <?= $l1ok ? 'bg-green-50 border-green-300 hover:bg-green-100' : 'bg-white border-primary-200 hover:bg-primary-50 hover:border-primary-400' ?>">
+                <i class="fa-solid fa-calculator <?= $l1ok ? 'text-green-500' : 'text-primary-500 group-hover:text-primary-700' ?>"></i>
+                <div class="flex-1">
+                    <p class="text-xs font-semibold text-gray-700">Lembar 1</p>
+                    <p class="text-[10px] <?= $l1ok ? 'text-green-600 font-semibold' : 'text-gray-500' ?>"><?= $l1ok ? '✓ Sudah diisi' : 'Analisa Keuangan' ?></p>
+                </div>
+                <?php if ($l1ok): ?>
+                <i class="fa-solid fa-circle-check text-green-500 text-sm flex-shrink-0"></i>
+                <?php endif; ?>
+            </a>
+            <a href="<?= base_url('analis/kunjungan/' . hid_encode((int)$pengajuan['id'])) ?>"
+               class="flex items-center gap-2 px-3 py-2.5 border rounded-lg transition group relative
+                      <?= $l2ok ? 'bg-green-50 border-green-300 hover:bg-green-100' : 'bg-white border-primary-200 hover:bg-primary-50 hover:border-primary-400' ?>">
+                <i class="fa-solid fa-map-location-dot <?= $l2ok ? 'text-green-500' : 'text-primary-500 group-hover:text-primary-700' ?>"></i>
+                <div class="flex-1">
+                    <p class="text-xs font-semibold text-gray-700">Lembar 2</p>
+                    <p class="text-[10px] <?= $l2ok ? 'text-green-600 font-semibold' : 'text-gray-500' ?>"><?= $l2ok ? '✓ Sudah diisi' : 'Kunjungan & Profil' ?></p>
+                </div>
+                <?php if ($l2ok): ?>
+                <i class="fa-solid fa-circle-check text-green-500 text-sm flex-shrink-0"></i>
+                <?php endif; ?>
+            </a>
+            <a href="<?= base_url('analis/agunan/' . hid_encode((int)$pengajuan['id'])) ?>"
+               class="flex items-center gap-2 px-3 py-2.5 border rounded-lg transition group relative
+                      <?= $agunanOk ? 'bg-green-50 border-green-300 hover:bg-green-100' : 'bg-white border-primary-200 hover:bg-primary-50 hover:border-primary-400' ?>">
+                <i class="fa-solid fa-building <?= $agunanOk ? 'text-green-500' : 'text-primary-500 group-hover:text-primary-700' ?>"></i>
+                <div class="flex-1">
+                    <p class="text-xs font-semibold text-gray-700">Agunan</p>
+                    <p class="text-[10px] <?= $agunanOk ? 'text-green-600 font-semibold' : 'text-gray-500' ?>"><?= $agunanOk ? '✓ Sudah diisi' : 'Taksasi & LTV' ?></p>
+                </div>
+                <?php if ($agunanOk): ?>
+                <i class="fa-solid fa-circle-check text-green-500 text-sm flex-shrink-0"></i>
+                <?php endif; ?>
+            </a>
+            <a href="<?= base_url('analis/mak/' . hid_encode((int)$pengajuan['id'])) ?>"
+               class="flex items-center gap-2 px-3 py-2.5 border rounded-lg transition group relative
+                      <?= $makOk ? 'bg-emerald-50 border-emerald-300 hover:bg-emerald-100' : 'bg-white border-primary-200 hover:bg-primary-50 hover:border-primary-400' ?>">
+                <i class="fa-solid fa-file-contract <?= $makOk ? 'text-emerald-500' : 'text-primary-500 group-hover:text-primary-700' ?>"></i>
+                <div class="flex-1">
+                    <p class="text-xs font-semibold text-gray-700">MAK</p>
+                    <p class="text-[10px] <?= $makOk ? 'text-emerald-600 font-semibold' : 'text-gray-500' ?>"><?= $makOk ? '✓ Sudah diisi' : 'Rekomendasi' ?></p>
+                </div>
+                <?php if ($makOk): ?>
+                <i class="fa-solid fa-circle-check text-emerald-500 text-sm flex-shrink-0"></i>
+                <?php endif; ?>
+            </a>
+        </div>
+    </div>
+    <?php endif; ?>
+
     <!-- Data Debitur (snapshot) -->
     <?php $snap = $debitur_snapshot ?? null; ?>
     <?php if ($snap): ?>

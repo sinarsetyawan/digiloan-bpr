@@ -11,16 +11,23 @@ $l1ok      = $summary['lembar1_ok'];
 $l2ok      = $summary['lembar2_ok'];
 $agunanOk  = $summary['agunan_ok'];
 $allOk     = $l1ok && $l2ok && $agunanOk;
+$role      = session('role');
+$readonly  = in_array($role, ['sales', 'pimpinan'], true); // hanya lihat, tidak bisa edit/input
+$backUrl   = match ($role) {
+    'sales'    => base_url('sales/prospek/view/' . hid_encode((int)$pengajuan['id'])),
+    'pimpinan' => base_url('pimpinan/antrian/view/' . hid_encode((int)$pengajuan['id'])),
+    default    => base_url('analis/antrian/view/' . hid_encode((int)$pengajuan['id'])),
+};
 
 function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
 ?>
 <div class="p-4 sm:p-6 max-w-5xl mx-auto space-y-5">
 
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <a href="<?= base_url('analis/antrian/view/' . hid_encode((int)$pengajuan['id'])) ?>" class="text-sm text-gray-500 hover:text-primary-600">
+        <a href="<?= $backUrl ?>" class="text-sm text-gray-500 hover:text-primary-600">
             <i class="fa-solid fa-arrow-left mr-1"></i> Kembali
         </a>
-        <?php if ($pengajuan['status'] === 'READY_TO_RECOMMEND'): ?>
+        <?php if (! $readonly && $pengajuan['status'] === 'READY_TO_RECOMMEND'): ?>
         <form action="<?= base_url('analis/mak/kirim/' . hid_encode((int)$pengajuan['id'])) ?>" method="post"
               onsubmit="return confirm('Kirim MAK ini ke Pimpinan? Pengajuan akan berstatus RECOMMENDED.')">
             <?= csrf_field() ?>
@@ -153,7 +160,7 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
     <!-- Form Rekomendasi MAK -->
     <form action="<?= base_url('analis/mak/store/' . hid_encode((int)$pengajuan['id'])) ?>" method="post" class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
         <?= csrf_field() ?>
-        <h3 class="text-base font-semibold text-gray-800">Rekomendasi Analis</h3>
+        <h3 class="text-base font-semibold text-gray-800">Rekomendasi Analis<?= $readonly ? ' <span class="text-xs font-normal text-gray-400">(hanya lihat)</span>' : '' ?></h3>
 
         <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Plafond Direkomendasikan (Rp)</label>
@@ -161,7 +168,8 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none">Rp</span>
                 <input type="text" inputmode="numeric" data-ribuan data-target="#plafond_direkomendasikan"
                        value="<?= esc($mak['plafond_direkomendasikan'] ?? $kunjungan['plafond_rekomendasi'] ?? '') ?>"
-                       placeholder="0" class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:border-primary-500">
+                       <?= $readonly ? 'readonly' : '' ?>
+                       placeholder="0" class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:border-primary-500 <?= $isSales ? 'bg-gray-50' : '' ?>">
                 <input type="hidden" name="plafond_direkomendasikan" id="plafond_direkomendasikan"
                        value="<?= esc($mak['plafond_direkomendasikan'] ?? $kunjungan['plafond_rekomendasi'] ?? '') ?>">
             </div>
@@ -171,21 +179,25 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
         <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Rekomendasi Analis <span class="text-red-500">*</span></label>
             <textarea name="rekomendasi_analis" rows="5" required placeholder="Tuliskan rekomendasi dan pertimbangan Anda secara lengkap..."
-                      class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500"><?= esc($mak['rekomendasi_analis'] ?? '') ?></textarea>
+                      <?= $isSales ? 'readonly' : '' ?>
+                      class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 <?= $isSales ? 'bg-gray-50' : '' ?>"><?= esc($mak['rekomendasi_analis'] ?? '') ?></textarea>
         </div>
 
         <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Catatan / Asumsi & Syarat</label>
             <textarea name="catatan_syarat" rows="3" placeholder="Syarat-syarat tambahan yang perlu dipenuhi..."
-                      class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500"><?= esc($mak['catatan_syarat'] ?? '') ?></textarea>
+                      <?= $isSales ? 'readonly' : '' ?>
+                      class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 <?= $isSales ? 'bg-gray-50' : '' ?>"><?= esc($mak['catatan_syarat'] ?? '') ?></textarea>
         </div>
 
+        <?php if (! $isSales): ?>
         <div class="flex justify-end gap-2">
             <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-5 py-2 rounded-lg">
                 <i class="fa-solid fa-save mr-1"></i> Simpan Rekomendasi
                 <?= $allOk ? '+ Set READY TO RECOMMEND' : '' ?>
             </button>
         </div>
+        <?php endif; ?>
     </form>
 
 </div>

@@ -1,14 +1,30 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
+<?php
+    $role     = session('role');
+    $readonly = in_array($role, ['sales', 'pimpinan'], true); // hanya lihat, tidak bisa edit/input
+    $backUrl  = match ($role) {
+        'sales'    => base_url('sales/prospek/view/' . hid_encode((int)$pengajuan['id'])),
+        'pimpinan' => base_url('pimpinan/antrian/view/' . hid_encode((int)$pengajuan['id'])),
+        default    => base_url('analis/antrian/view/' . hid_encode((int)$pengajuan['id'])),
+    };
+?>
 <div class="p-4 sm:p-6 max-w-5xl mx-auto space-y-5">
 
-    <a href="<?= base_url('analis/antrian/view/' . hid_encode((int)$pengajuan['id'])) ?>" class="text-sm text-gray-500 hover:text-primary-600">
+    <a href="<?= $backUrl ?>" class="text-sm text-gray-500 hover:text-primary-600">
         <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Detail Pengajuan
     </a>
 
+    <?php if ($readonly): ?>
+    <div class="text-xs text-amber-700 bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg">
+        <i class="fa-solid fa-lock mr-1"></i> Mode lihat saja — data analisa tidak dapat diubah.
+    </div>
+    <?php endif; ?>
+
     <form action="<?= base_url('analis/kunjungan/store/' . hid_encode((int)$pengajuan['id'])) ?>" method="post" id="formKunjungan">
         <?= csrf_field() ?>
+        <fieldset style="display:contents"<?= $readonly ? ' disabled' : '' ?>>
 
         <!-- OTS -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
@@ -143,12 +159,15 @@
             </div>
         </div>
 
+        </fieldset>
+        <?php if (! $readonly): ?>
         <div class="flex justify-end gap-2">
-            <a href="<?= base_url('analis/antrian/view/' . hid_encode((int)$pengajuan['id'])) ?>" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Batal</a>
+            <a href="<?= $backUrl ?>" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Batal</a>
             <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-5 py-2 rounded-lg">
                 <i class="fa-solid fa-save mr-1"></i> Simpan Lembar Analisa 2
             </button>
         </div>
+        <?php endif; ?>
     </form>
 </div>
 <?= $this->endSection() ?>

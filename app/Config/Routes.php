@@ -106,10 +106,10 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
     });
 
     // ══════════════════════════════════════════════════════════
-    // LEMBAR ANALISA — view only (analis, admin, pimpinan)
+    // LEMBAR ANALISA — view only (analis, admin, pimpinan, sales)
     // Didefinisikan SEBELUM grup analis agar first-match menang
     // ══════════════════════════════════════════════════════════
-    $routes->group('analis', ['filter' => 'role:analis,admin,pimpinan', 'namespace' => 'App\Controllers\Analis'], function (RouteCollection $routes) {
+    $routes->group('analis', ['filter' => 'role:analis,admin,pimpinan,sales', 'namespace' => 'App\Controllers\Analis'], function (RouteCollection $routes) {
         $routes->get('keuangan/(:segment)',         'AnalisaKeuangan::index/$1');
         $routes->get('kunjungan/(:segment)',        'AnalisaKunjungan::index/$1');
         $routes->get('agunan/(:segment)',           'Agunan::index/$1');

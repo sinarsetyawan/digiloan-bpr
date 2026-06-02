@@ -27,6 +27,7 @@ class Antrian extends BaseController
         $keyword    = $this->request->getGet('q');
         $pimpinanId = (int) session('user_id');
         $role       = session('role');
+        $cabangId   = (int) session('cabang_id');
 
         $statusMap = [
             'pending'  => 'RECOMMENDED',
@@ -46,6 +47,10 @@ class Antrian extends BaseController
             ->join('users ua', 'ua.id = pengajuan.assigned_analis_id', 'left')
             ->where('pengajuan.status', $status);
 
+        if ($role !== 'admin') {
+            $builder->where('pengajuan.cabang_id', $cabangId);
+        }
+
         if (in_array($tab, ['approved', 'rejected', 'returned'], true) && $role !== 'admin') {
             $builder->where('pengajuan.assigned_pimpinan_id', $pimpinanId);
         }
@@ -63,6 +68,9 @@ class Antrian extends BaseController
         $counts = [];
         foreach ($statusMap as $key => $st) {
             $q = $this->pengajuanModel->where('status', $st);
+            if ($role !== 'admin') {
+                $q->where('cabang_id', $cabangId);
+            }
             if (in_array($key, ['approved', 'rejected', 'returned'], true) && $role !== 'admin') {
                 $q->where('assigned_pimpinan_id', $pimpinanId);
             }
@@ -86,6 +94,10 @@ class Antrian extends BaseController
         $pengajuan = $this->pengajuanModel->findFullDetail($id);
         if ($pengajuan === null) {
             return redirect()->to('/pimpinan/antrian')->with('error', 'Pengajuan tidak ditemukan.');
+        }
+
+        if (! $this->dalamCabang($pengajuan)) {
+            return redirect()->to('/pimpinan/antrian')->with('error', 'Pengajuan berada di luar cabang Anda.');
         }
 
         $allowedStatus = ['RECOMMENDED', 'APPROVED', 'REJECTED', 'RETURN_TO_ANALYST'];
@@ -123,6 +135,9 @@ class Antrian extends BaseController
         $pengajuan = $this->pengajuanModel->find($id);
         if ($pengajuan === null) {
             return redirect()->to('/pimpinan/antrian')->with('error', 'Pengajuan tidak ditemukan.');
+        }
+        if (! $this->dalamCabang($pengajuan)) {
+            return redirect()->to('/pimpinan/antrian')->with('error', 'Pengajuan berada di luar cabang Anda.');
         }
         if ($pengajuan['status'] !== 'RECOMMENDED') {
             return redirect()->to('/pimpinan/antrian/view/' . hid_encode($id))
@@ -185,6 +200,9 @@ class Antrian extends BaseController
         if ($pengajuan === null) {
             return redirect()->to('/pimpinan/antrian')->with('error', 'Pengajuan tidak ditemukan.');
         }
+        if (! $this->dalamCabang($pengajuan)) {
+            return redirect()->to('/pimpinan/antrian')->with('error', 'Pengajuan berada di luar cabang Anda.');
+        }
         if ($pengajuan['status'] !== 'RECOMMENDED') {
             return redirect()->to('/pimpinan/antrian/view/' . hid_encode($id))
                 ->with('error', 'Pengajuan tidak dalam status RECOMMENDED.');
@@ -238,6 +256,9 @@ class Antrian extends BaseController
         if ($pengajuan === null) {
             return redirect()->to('/pimpinan/antrian')->with('error', 'Pengajuan tidak ditemukan.');
         }
+        if (! $this->dalamCabang($pengajuan)) {
+            return redirect()->to('/pimpinan/antrian')->with('error', 'Pengajuan berada di luar cabang Anda.');
+        }
         if ($pengajuan['status'] !== 'RECOMMENDED') {
             return redirect()->to('/pimpinan/antrian/view/' . hid_encode($id))
                 ->with('error', 'Pengajuan tidak dalam status RECOMMENDED.');
@@ -273,6 +294,14 @@ class Antrian extends BaseController
         audit_log('pengajuan', $id, 'status', $pengajuan, ['status' => 'RETURN_TO_ANALYST', 'catatan' => $catatan]);
 
         return redirect()->to('/pimpinan/antrian')->with('success', 'Pengajuan dikembalikan ke Analis untuk revisi.');
+    }
+
+    private function dalamCabang(array $pengajuan): bool
+    {
+        if (session('role') === 'admin') {
+            return true;
+        }
+        return (int) $pengajuan['cabang_id'] === (int) session('cabang_id');
     }
 
     private function verifyPin(string $inputPin): bool
