@@ -91,4 +91,35 @@ class PengajuanModel extends Model
 
         return $builder->orderBy('pengajuan.id', 'DESC')->paginate($perPage);
     }
+
+    /**
+     * Riwayat pengajuan read-only: dibatasi ke daftar status yang diizinkan
+     * (mis. per role), dengan opsi filter status tunggal, keyword, dan scope cabang.
+     */
+    public function paginateRiwayat(array $allowedStatuses, ?string $statusFilter = null, ?string $keyword = null, int $perPage = 15, ?int $cabangId = null)
+    {
+        $builder = $this->select('pengajuan.*, debitur.nama_lengkap as debitur_nama, debitur.nik, master_cabang.kode_cabang, master_produk_kredit.nama as produk_nama')
+                        ->join('debitur', 'debitur.id = pengajuan.debitur_id', 'left')
+                        ->join('master_cabang', 'master_cabang.id = pengajuan.cabang_id', 'left')
+                        ->join('master_produk_kredit', 'master_produk_kredit.id = pengajuan.produk_kredit_id', 'left')
+                        ->whereIn('pengajuan.status', $allowedStatuses);
+
+        if ($cabangId !== null) {
+            $builder->where('pengajuan.cabang_id', $cabangId);
+        }
+
+        if (! empty($statusFilter) && in_array($statusFilter, $allowedStatuses, true)) {
+            $builder->where('pengajuan.status', $statusFilter);
+        }
+
+        if (! empty($keyword)) {
+            $builder->groupStart()
+                    ->like('pengajuan.no_aplikasi', $keyword)
+                    ->orLike('debitur.nama_lengkap', $keyword)
+                    ->orLike('debitur.nik', $keyword)
+                    ->groupEnd();
+        }
+
+        return $builder->orderBy('pengajuan.submitted_at', 'DESC')->paginate($perPage);
+    }
 }

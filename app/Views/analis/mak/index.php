@@ -12,7 +12,9 @@ $l2ok      = $summary['lembar2_ok'];
 $agunanOk  = $summary['agunan_ok'];
 $allOk     = $l1ok && $l2ok && $agunanOk;
 $role      = session('role');
-$readonly  = in_array($role, ['sales', 'pimpinan'], true); // hanya lihat, tidak bisa edit/input
+$readonly  = in_array($role, ['sales', 'pimpinan'], true)
+    || ! in_array($pengajuan['status'], ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND'], true); // hanya lihat: sales/pimpinan, atau analis pada pengajuan yang sudah selesai
+$isSales   = $role === 'sales';
 $backUrl   = match ($role) {
     'sales'    => base_url('sales/prospek/view/' . hid_encode((int)$pengajuan['id'])),
     'pimpinan' => base_url('pimpinan/antrian/view/' . hid_encode((int)$pengajuan['id'])),

@@ -1,0 +1,73 @@
+<?= $this->extend('layouts/main') ?>
+
+<?= $this->section('content') ?>
+<div class="p-4 sm:p-6 space-y-4">
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
+            <div>
+                <h2 class="text-base font-semibold text-gray-800">Riwayat Pengajuan</h2>
+                <p class="text-xs text-gray-500">Total: <?= $pager->getTotal() ?? count($rows) ?> pengajuan</p>
+            </div>
+            <form method="get" class="flex flex-wrap items-center gap-2">
+                <select name="status" class="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white">
+                    <option value="">— Semua Status —</option>
+                    <?php foreach ($allowed as $s): ?>
+                    <option value="<?= $s ?>" <?= ($statusFilter === $s) ? 'selected' : '' ?>><?= $s ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <input type="text" name="q" value="<?= esc($keyword ?? '') ?>" placeholder="Cari No. Aplikasi / Nama / NIK..." class="px-3 py-2 text-sm border border-gray-200 rounded-lg w-64">
+                <button type="submit" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-lg text-sm"><i class="fa-solid fa-filter"></i></button>
+            </form>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50 text-gray-600 text-xs uppercase tracking-wider">
+                    <tr>
+                        <th class="px-3 py-2 text-left">#</th>
+                        <th class="px-3 py-2 text-left">No. Aplikasi</th>
+                        <th class="px-3 py-2 text-left">Debitur</th>
+                        <th class="px-3 py-2 text-left">Produk</th>
+                        <th class="px-3 py-2 text-right">Plafond</th>
+                        <th class="px-3 py-2 text-right">Tenor</th>
+                        <th class="px-3 py-2 text-left">Submit</th>
+                        <th class="px-3 py-2 text-left">Status</th>
+                        <th class="px-3 py-2 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    <?php $no = ($pager->getCurrentPage() - 1) * 15 + 1; ?>
+                    <?php foreach ($rows as $r): ?>
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-3 py-2 text-gray-500"><?= $no++ ?></td>
+                        <td class="px-3 py-2 font-mono text-xs text-gray-700"><?= esc($r['no_aplikasi'] ?? '—') ?></td>
+                        <td class="px-3 py-2">
+                            <div class="font-medium text-gray-800"><?= esc($r['debitur_nama']) ?></div>
+                            <div class="text-xs text-gray-500 font-mono"><?= esc($r['nik']) ?></div>
+                        </td>
+                        <td class="px-3 py-2 text-gray-700"><?= esc($r['produk_nama']) ?></td>
+                        <td class="px-3 py-2 text-right font-mono">Rp <?= number_format((int) $r['plafond_diajukan'], 0, ',', '.') ?></td>
+                        <td class="px-3 py-2 text-right"><?= (int) $r['tenor_bulan'] ?> bln</td>
+                        <td class="px-3 py-2 text-gray-500 text-xs"><?= esc($r['submitted_at'] ? date('d/m/Y', strtotime($r['submitted_at'])) : '—') ?></td>
+                        <td class="px-3 py-2">
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full <?= status_badge_class($r['status']) ?>">
+                                <?= esc($r['status']) ?>
+                            </span>
+                        </td>
+                        <td class="px-3 py-2 text-right">
+                            <a href="<?= base_url($detail_base . hid_encode((int)$r['id'])) ?>" class="inline-block px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200" title="Detail"><i class="fa-solid fa-eye"></i></a>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                    <?php if (empty($rows)): ?>
+                    <tr><td colspan="9" class="px-3 py-10 text-center text-gray-400 italic">Belum ada riwayat pengajuan.</td></tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-4 flex justify-end"><?= $pager->links() ?></div>
+    </div>
+</div>
+<?= $this->endSection() ?>

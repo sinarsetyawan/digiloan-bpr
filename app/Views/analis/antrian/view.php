@@ -35,7 +35,7 @@
         </div>
     </div>
 
-    <?php if (in_array($pengajuan['status'], ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND'], true)): ?>
+    <?php if (in_array($pengajuan['status'], ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND', 'RECOMMENDED', 'APPROVED', 'REJECTED'], true)): ?>
     <?php
         $l1ok     = $summary['lembar1_ok'] ?? false;
         $l2ok     = $summary['lembar2_ok'] ?? false;

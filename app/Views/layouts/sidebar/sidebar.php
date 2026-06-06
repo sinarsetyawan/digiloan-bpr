@@ -78,6 +78,20 @@
             </span>
             <span class="sidebar-text text-sm font-medium">Antrian Analisa</span>
         </a>
+        <p class="sidebar-label text-gray-400 text-[10px] font-bold uppercase tracking-widest px-3 pt-4 pb-2">
+            Riwayat 
+        </p>
+        <a href="<?= base_url('analis/riwayat') ?>"
+           data-href="<?= base_url('analis/riwayat') ?>"
+           class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                  hover:bg-blue-50 hover:text-blue-600 transition-all group">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                         bg-gray-100 group-hover:bg-blue-100 transition-colors flex-shrink-0">
+                <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+            </span>
+            <span class="sidebar-text text-sm font-medium">Riwayat Pengajuan</span>
+        </a>
+        
         <?php endif; ?>
 
         <?php /* ════════════════ MODUL PIMPINAN ════════════════ */ ?>
@@ -94,6 +108,19 @@
                 <i class="fa-solid fa-circle-check text-sm"></i>
             </span>
             <span class="sidebar-text text-sm font-medium">Antrian Approval</span>
+        </a>
+        <p class="sidebar-label text-gray-400 text-[10px] font-bold uppercase tracking-widest px-3 pt-4 pb-2">
+            Riwayat
+        </p>
+        <a href="<?= base_url('pimpinan/riwayat') ?>"
+           data-href="<?= base_url('pimpinan/riwayat') ?>"
+           class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                  hover:bg-blue-50 hover:text-blue-600 transition-all group">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                         bg-gray-100 group-hover:bg-blue-100 transition-colors flex-shrink-0">
+                <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+            </span>
+            <span class="sidebar-text text-sm font-medium">Riwayat Pengajuan</span>
         </a>
         <?php endif; ?>
 

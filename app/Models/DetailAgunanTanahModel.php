@@ -11,7 +11,7 @@ class DetailAgunanTanahModel extends Model
     protected $returnType    = 'array';
     protected $useTimestamps = true;
     protected $allowedFields = [
-        'agunan_id', 'tanggal_pemeriksaan',
+        'agunan_id', 'nama_penilai', 'tanggal_survey', 'tanggal_pemeriksaan',
         'nama_pemegang_hak', 'no_telp_pemegang_hak', 'no_sertifikat',
         'tanggal_sertifikat', 'jenis_dokumen', 'berlaku_sd', 'hubungan_pemegang_hak',
         'nama_jalan', 'kelurahan', 'kecamatan', 'kabupaten', 'provinsi',

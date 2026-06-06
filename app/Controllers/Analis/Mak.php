@@ -21,7 +21,7 @@ class Mak extends BaseController
     public function index(string $hash)
     {
         $pengajuanId = hid_decode($hash);
-        $pengajuan   = $this->getPengajuanOrFail($pengajuanId);
+        $pengajuan   = $this->getPengajuanOrFail($pengajuanId, false);
         if (! $pengajuan) {
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan atau tidak bisa diakses.');
         }
@@ -120,7 +120,7 @@ class Mak extends BaseController
             ->with('success', 'MAK berhasil dikirim ke Pimpinan. Pengajuan kini berstatus RECOMMENDED.');
     }
 
-    private function getPengajuanOrFail(int $id): ?array
+    private function getPengajuanOrFail(int $id, bool $forEdit = true): ?array
     {
         $pengajuan = $this->pengajuanModel->findFullDetail($id);
         if ($pengajuan === null) return null;
@@ -141,7 +141,8 @@ class Mak extends BaseController
             return $pengajuan;
         }
 
-        $allowed = ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND'];
+        $editable = ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND'];
+        $allowed  = $forEdit ? $editable : array_merge($editable, ['RECOMMENDED', 'APPROVED', 'REJECTED']);
         if (! in_array($pengajuan['status'], $allowed, true)) {
             return null;
         }
@@ -149,7 +150,7 @@ class Mak extends BaseController
         $analisId = (int) session('user_id');
         if ($role !== 'admin') {
             if ((int) $pengajuan['cabang_id'] !== (int) session('cabang_id')) return null;
-            if ((int) ($pengajuan['assigned_analis_id'] ?? 0) !== $analisId) return null;
+            if ($forEdit && (int) ($pengajuan['assigned_analis_id'] ?? 0) !== $analisId) return null;
         }
 
         return $pengajuan;

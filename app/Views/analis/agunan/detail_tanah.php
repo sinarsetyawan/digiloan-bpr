@@ -1,7 +1,8 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<?php $readonly = in_array(session('role'), ['sales', 'pimpinan'], true); // hanya lihat, tidak bisa edit/input ?>
+<?php $readonly = in_array(session('role'), ['sales', 'pimpinan'], true)
+    || ! in_array($pengajuan['status'], ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND'], true); // hanya lihat: sales/pimpinan, atau analis pada pengajuan yang sudah selesai ?>
 <div class="p-4 sm:p-6 max-w-5xl mx-auto space-y-5">
 
     <a href="<?= base_url('analis/agunan/' . hid_encode((int)$agunan['pengajuan_id'])) ?>" class="text-sm text-gray-500 hover:text-primary-600">
@@ -95,11 +96,11 @@
                 <div><label class="lbl">Batas Selatan</label><input type="text" name="batas_selatan" value="<?= esc($detail['batas_selatan'] ?? '') ?>" class="ipt"></div>
                 <div><label class="lbl">Batas Barat</label><input type="text" name="batas_barat" value="<?= esc($detail['batas_barat'] ?? '') ?>" class="ipt"></div>
                 <div>
-                    <label class="lbl">Lebar Akses Jalan Masuk (m)</label>
+                    <label class="lbl">Lebar Akses Jalan Masuk (Jalan Menuju Objek Jaminan)</label>
                     <input type="number" step="0.01" name="lebar_jalan_masuk" value="<?= esc($detail['lebar_jalan_masuk'] ?? 0) ?>" min="0" class="ipt">
                 </div>
                 <div>
-                    <label class="lbl">Lebar Akses Jalan Lingkungan (m)</label>
+                    <label class="lbl">Lebar Akses Jalan Lingkungan (Jalan depan objek jaminan)</label>
                     <input type="number" step="0.01" name="lebar_jalan_lingkungan" value="<?= esc($detail['lebar_jalan_lingkungan'] ?? 0) ?>" min="0" class="ipt">
                 </div>
             </div>

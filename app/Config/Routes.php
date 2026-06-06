@@ -134,6 +134,9 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
         $routes->post('antrian/return-sales/(:segment)',   'Antrian::returnToSales/$1');
         $routes->get('antrian/view/(:segment)',            'Antrian::view/$1');
 
+        // Riwayat pengajuan (read-only)
+        $routes->get('riwayat',                            'Riwayat::index');
+
         // Lembar Analisa 1 — Keuangan
         $routes->post('keuangan/store/(:segment)', 'AnalisaKeuangan::store/$1');
 
@@ -160,5 +163,8 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
         $routes->post('antrian/approve/(:segment)',       'Antrian::approve/$1');
         $routes->post('antrian/reject/(:segment)',        'Antrian::reject/$1');
         $routes->post('antrian/return/(:segment)',        'Antrian::returnToAnalis/$1');
+
+        // Riwayat pengajuan (read-only)
+        $routes->get('riwayat',                           'Riwayat::index');
     });
 });

@@ -32,7 +32,7 @@ class Agunan extends BaseController
     public function index(string $hash)
     {
         $pengajuanId = hid_decode($hash);
-        $pengajuan   = $this->getPengajuanOrFail($pengajuanId);
+        $pengajuan   = $this->getPengajuanOrFail($pengajuanId, false);
         if (! $pengajuan) {
             return redirect()->to('/analis/antrian')->with('error', 'Pengajuan tidak ditemukan atau tidak bisa diakses.');
         }
@@ -100,7 +100,7 @@ class Agunan extends BaseController
             return redirect()->to('/analis/antrian')->with('error', 'Agunan tidak ditemukan.');
         }
 
-        $pengajuan = $this->getPengajuanOrFail((int) $agunan['pengajuan_id']);
+        $pengajuan = $this->getPengajuanOrFail((int) $agunan['pengajuan_id'], false);
         if (! $pengajuan) {
             return redirect()->to('/analis/antrian')->with('error', 'Akses ditolak.');
         }
@@ -137,6 +137,25 @@ class Agunan extends BaseController
 
         $input     = $this->request->getPost();
         $plafond   = (int) ($pengajuan['plafond_diajukan'] ?? 0);
+
+        // Tahun penilaian: ambil dari tanggal_survey bila ada, jika tidak pakai tahun berjalan.
+        $tahunPenilaian = ! empty($input['tanggal_survey'])
+            ? (int) date('Y', strtotime((string) $input['tanggal_survey']))
+            : (int) date('Y');
+
+        // Hitung indikasi/m² tiap pembanding (§3.1 Tahap A–B) lalu pembobotan (Tahap C).
+        // Bila Σbobot = 100% & menghasilkan nilai, nilai itu jadi sumber nilai_indikasi_tanah
+        // (override input manual). Hasil per-pembanding disimpan ulang di loop simpan di bawah.
+        $pembandingRaw  = $this->request->getPost('pembanding') ?? [];
+        $pembandingCalc = [];
+        foreach (array_slice($pembandingRaw, 0, 2) as $p) {
+            $pembandingCalc[] = $this->pembandingModel->hitungIndikasiM2($p, $tahunPenilaian);
+        }
+        $pembobotan = $this->pembandingModel->hitungPembobotan($pembandingCalc);
+        if ($pembobotan['valid'] && $pembobotan['nilai_indikasi_tanah'] > 0) {
+            $input['nilai_indikasi_tanah'] = $pembobotan['nilai_indikasi_tanah'];
+        }
+
         $kalkulasi = $this->detailModel->kalkulasiTaksasi($input, $plafond);
 
         $d = function (string $k) use ($input): ?string {
@@ -152,6 +171,8 @@ class Agunan extends BaseController
 
         $detailData = [
             'agunan_id'               => $agunanId,
+            'nama_penilai'            => $d('nama_penilai'),
+            'tanggal_survey'          => $d('tanggal_survey'),
             'tanggal_pemeriksaan'     => $d('tanggal_pemeriksaan'),
             'nama_pemegang_hak'       => $d('nama_pemegang_hak'),
             'no_telp_pemegang_hak'    => $d('no_telp_pemegang_hak'),
@@ -233,21 +254,34 @@ class Agunan extends BaseController
         }
 
         $this->pembandingModel->where('detail_agunan_id', $detailId)->delete();
-        $pembandingList = $this->request->getPost('pembanding') ?? [];
-        foreach (array_slice($pembandingList, 0, 2) as $idx => $p) {
+        foreach ($pembandingCalc as $idx => $p) {
             if (empty($p['nama_yang_dihubungi']) && empty($p['harga_penawaran'])) continue;
-            $this->pembandingModel->insert([
-                'detail_agunan_id'    => $detailId,
-                'urutan'              => $idx + 1,
-                'alamat'              => $p['alamat'] ?? null,
-                'jarak'               => (float) ($p['jarak'] ?? 0),
-                'nama_yang_dihubungi' => $p['nama_yang_dihubungi'] ?? null,
-                'no_telepon'          => $p['no_telepon'] ?? null,
-                'luas_tanah'          => (float) ($p['luas_tanah'] ?? 0),
-                'luas_bangunan'       => (float) ($p['luas_bangunan'] ?? 0),
-                'jenis_sertifikat'    => $p['jenis_sertifikat'] ?? null,
-                'harga_penawaran'     => (int) ($p['harga_penawaran'] ?? 0),
-            ]);
+            $row = [
+                'detail_agunan_id'        => $detailId,
+                'urutan'                  => $idx + 1,
+                'alamat'                  => $p['alamat'] ?? null,
+                'jarak'                   => (float) ($p['jarak'] ?? 0),
+                'nama_yang_dihubungi'     => $p['nama_yang_dihubungi'] ?? null,
+                'no_telepon'              => $p['no_telepon'] ?? null,
+                'luas_tanah'              => (float) ($p['luas_tanah'] ?? 0),
+                'luas_bangunan'           => (float) ($p['luas_bangunan'] ?? 0),
+                'jenis_sertifikat'        => $p['jenis_sertifikat'] ?? null,
+                'harga_penawaran'         => (int) ($p['harga_penawaran'] ?? 0),
+                'bentuk_tanah'            => $p['bentuk_tanah'] ?? null,
+                'lebar_depan'             => (float) ($p['lebar_depan'] ?? 0),
+                'lebar_jalan'             => (float) ($p['lebar_jalan'] ?? 0),
+                'letak_tanah'             => $p['letak_tanah'] ?? null,
+                'kontur_tanah'            => $p['kontur_tanah'] ?? null,
+                'harga_bangunan_baru_m2'  => (int) ($p['harga_bangunan_baru_m2'] ?? 0),
+                'tahun_renovasi'          => ! empty($p['tahun_renovasi']) ? (int) $p['tahun_renovasi'] : null,
+                'discount'                => (float) ($p['discount'] ?? 0),
+                'bobot'                   => (float) ($p['bobot'] ?? 0),
+                'nilai_indikasi_tanah_m2' => (int) ($p['nilai_indikasi_tanah_m2'] ?? 0),
+            ];
+            foreach (PembandingAgunanModel::ADJ_FIELDS as $adj) {
+                $row[$adj] = (float) ($p[$adj] ?? 0);
+            }
+            $this->pembandingModel->insert($row);
         }
 
         return redirect()->to('/analis/agunan/' . hid_encode((int) $agunan['pengajuan_id']))
@@ -278,7 +312,7 @@ class Agunan extends BaseController
         return redirect()->to('/analis/agunan/' . hid_encode($pengajuanId))->with('success', 'Agunan dihapus.');
     }
 
-    private function getPengajuanOrFail(int $id): ?array
+    private function getPengajuanOrFail(int $id, bool $forEdit = true): ?array
     {
         $pengajuan = $this->pengajuanModel->findFullDetail($id);
         if ($pengajuan === null) return null;
@@ -299,14 +333,16 @@ class Agunan extends BaseController
             return $pengajuan;
         }
 
-        if (! in_array($pengajuan['status'], ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND'], true)) {
+        $editable = ['UNDER_REVIEW', 'RETURN_TO_ANALYST', 'READY_TO_RECOMMEND'];
+        $allowed  = $forEdit ? $editable : array_merge($editable, ['RECOMMENDED', 'APPROVED', 'REJECTED']);
+        if (! in_array($pengajuan['status'], $allowed, true)) {
             return null;
         }
 
         $analisId = (int) session('user_id');
         if ($role !== 'admin') {
             if ((int) $pengajuan['cabang_id'] !== (int) session('cabang_id')) return null;
-            if ((int) ($pengajuan['assigned_analis_id'] ?? 0) !== $analisId) return null;
+            if ($forEdit && (int) ($pengajuan['assigned_analis_id'] ?? 0) !== $analisId) return null;
         }
 
         return $pengajuan;
