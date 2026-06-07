@@ -50,6 +50,10 @@
                     <a href="<?= base_url('analis/agunan/detail/' . hid_encode((int)$a['id'])) ?>" class="px-3 py-1.5 text-xs bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100">
                         <i class="fa-solid <?= $readonly ? 'fa-eye' : 'fa-pen' ?> mr-1"></i> Detail
                     </a>
+                    <?php elseif ($a['jenis_agunan'] === 'Kendaraan'): ?>
+                    <a href="<?= base_url('analis/agunan/kendaraan/' . hid_encode((int)$a['id'])) ?>" class="px-3 py-1.5 text-xs bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100">
+                        <i class="fa-solid <?= $readonly ? 'fa-eye' : 'fa-pen' ?> mr-1"></i> Detail
+                    </a>
                     <?php else: ?>
                     <span class="px-3 py-1.5 text-xs bg-gray-100 text-gray-500 rounded-lg">Detail (soon)</span>
                     <?php endif; ?>

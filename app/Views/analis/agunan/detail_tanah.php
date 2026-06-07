@@ -27,7 +27,7 @@
     </div>
     <?php endif; ?>
 
-    <form action="<?= base_url('analis/agunan/detail/store/' . hid_encode((int)$agunan['id'])) ?>" method="post" id="formAgunan">
+    <form action="<?= base_url('analis/agunan/detail/store/' . hid_encode((int)$agunan['id'])) ?>" method="post" id="formAgunan" enctype="multipart/form-data">
         <?= csrf_field() ?>
         <fieldset style="display:contents"<?= $readonly ? ' disabled' : '' ?>>
 
@@ -227,6 +227,21 @@
                 </thead>
                 <tbody class="align-top">
                     <!-- ── Identitas penawaran ── -->
+                     
+                    <tr>
+                        <td class="cmp-l">Foto</td>
+                        <?php for ($i = 0; $i < 3; $i++): $p = $pem[$i];
+                            $hasFoto = ! empty($p['foto_path']) && ! empty($p['id']); ?>
+                        <td class="cmp-c">
+                            <img id="fotoPrev_<?= $i ?>" class="w-full max-h-32 object-contain rounded border border-gray-200 mb-1 <?= $hasFoto ? '' : 'hidden' ?>"
+                                 src="<?= $hasFoto ? base_url('analis/agunan/pembanding/foto/' . hid_encode((int)$p['id'])) : '' ?>" alt="Foto">
+                            <?php if (! $readonly): ?>
+                            <input type="file" name="pembanding[<?= $i ?>][foto]" accept=".jpg,.jpeg,.png"
+                                   class="ipt text-xs foto-input" data-preview="#fotoPrev_<?= $i ?>">
+                            <?php endif; ?>
+                        </td>
+                        <?php endfor; ?>
+                    </tr>
                     <tr>
                         <td class="cmp-l">Alamat</td>
                         <?php for ($i = 0; $i < 3; $i++): $p = $pem[$i]; ?>
@@ -787,6 +802,19 @@
             recalcPembobotan();
         });
     });
+    // Foto pembanding: preview langsung saat file dipilih.
+    document.querySelectorAll('.foto-input').forEach(function(el) {
+        el.addEventListener('change', function() {
+            var img = document.querySelector(this.dataset.preview);
+            if (!img) return;
+            var file = this.files && this.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) { img.src = e.target.result; img.classList.remove('hidden'); };
+            reader.readAsDataURL(file);
+        });
+    });
+
     document.querySelectorAll('.calc-bangunan').forEach(function(el) { el.addEventListener('input', recalcCostApproach); });
     document.querySelectorAll('.calc-obyek').forEach(function(el) { el.addEventListener('input', recalcObyekLuas); });
 

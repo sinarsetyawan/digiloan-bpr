@@ -10,6 +10,9 @@ use App\Models\PbgAgunanModel;
 use App\Models\PembandingAgunanModel;
 use App\Models\DetailAgunanBangunanModel;
 use App\Models\BeritaAcaraTaksasiModel;
+use App\Models\DetailAgunanKendaraanModel;
+use App\Models\DokumenAgunanKendaraanModel;
+use App\Models\ParameterSistemModel;
 use App\Models\PengajuanModel;
 
 class Agunan extends BaseController
@@ -21,18 +24,24 @@ class Agunan extends BaseController
     protected PembandingAgunanModel $pembandingModel;
     protected DetailAgunanBangunanModel $bangunanModel;
     protected BeritaAcaraTaksasiModel $batjModel;
+    protected DetailAgunanKendaraanModel $kendaraanModel;
+    protected DokumenAgunanKendaraanModel $dokumenKendaraanModel;
+    protected ParameterSistemModel $parameterModel;
     protected PengajuanModel $pengajuanModel;
 
     public function __construct()
     {
-        $this->agunanModel     = new AgunanModel();
-        $this->detailModel     = new DetailAgunanTanahModel();
-        $this->sertifikatModel = new SertifikatAgunanModel();
-        $this->pbgModel        = new PbgAgunanModel();
-        $this->pembandingModel = new PembandingAgunanModel();
-        $this->bangunanModel   = new DetailAgunanBangunanModel();
-        $this->batjModel       = new BeritaAcaraTaksasiModel();
-        $this->pengajuanModel  = new PengajuanModel();
+        $this->agunanModel           = new AgunanModel();
+        $this->detailModel           = new DetailAgunanTanahModel();
+        $this->sertifikatModel       = new SertifikatAgunanModel();
+        $this->pbgModel              = new PbgAgunanModel();
+        $this->pembandingModel       = new PembandingAgunanModel();
+        $this->bangunanModel         = new DetailAgunanBangunanModel();
+        $this->batjModel             = new BeritaAcaraTaksasiModel();
+        $this->kendaraanModel        = new DetailAgunanKendaraanModel();
+        $this->dokumenKendaraanModel = new DokumenAgunanKendaraanModel();
+        $this->parameterModel        = new ParameterSistemModel();
+        $this->pengajuanModel        = new PengajuanModel();
     }
 
     public function index(string $hash)
@@ -92,6 +101,9 @@ class Agunan extends BaseController
         $jenis = $this->request->getPost('jenis_agunan');
         if (in_array($jenis, ['Tanah Kosong', 'Tanah & Bangunan'], true)) {
             return redirect()->to('/analis/agunan/detail/' . hid_encode($agunanId));
+        }
+        if ($jenis === 'Kendaraan') {
+            return redirect()->to('/analis/agunan/kendaraan/' . hid_encode($agunanId));
         }
 
         return redirect()->to('/analis/agunan/' . hid_encode($pengajuanId))
@@ -279,11 +291,38 @@ class Agunan extends BaseController
             }
         }
 
+        // Foto lama per urutan (carry-forward bila tidak ada upload baru saat re-save).
+        $fotoLama = [];
+        foreach ($this->pembandingModel->getByDetail($detailId) as $old) {
+            if (! empty($old['foto_path'])) {
+                $fotoLama[(int) $old['urutan']] = $old['foto_path'];
+            }
+        }
+
         $this->pembandingModel->where('detail_agunan_id', $detailId)->delete();
         foreach ($pembandingCalc as $idx => $p) {
             $isObyek = ($idx === 0);
-            // Obyek selalu disimpan (urutan 0); pembanding kosong dilewati.
-            if (! $isObyek && empty($p['nama_yang_dihubungi']) && empty($p['harga_penawaran'])) continue;
+
+            // Foto: upload baru → simpan; jika tidak → pertahankan foto lama.
+            $fotoPath = $fotoLama[$idx] ?? null;
+            $file     = $this->request->getFile("pembanding.$idx.foto");
+            if ($file && $file->isValid() && ! $file->hasMoved()
+                && in_array(strtolower((string) $file->getExtension()), ['jpg', 'jpeg', 'png'], true)
+                && $file->getSizeByUnit('kb') <= 5120) {
+                $fotoDir = WRITEPATH . 'uploads/agunan/' . $agunanId . '/pembanding';
+                if (! is_dir($fotoDir)) {
+                    mkdir($fotoDir, 0775, true);
+                }
+                $newName = $file->getRandomName();
+                $file->move($fotoDir, $newName);
+                if (! empty($fotoLama[$idx]) && is_file(WRITEPATH . $fotoLama[$idx])) {
+                    @unlink(WRITEPATH . $fotoLama[$idx]);
+                }
+                $fotoPath = 'uploads/agunan/' . $agunanId . '/pembanding/' . $newName;
+            }
+
+            // Obyek selalu disimpan (urutan 0); pembanding kosong (tanpa kontak/harga/foto) dilewati.
+            if (! $isObyek && empty($p['nama_yang_dihubungi']) && empty($p['harga_penawaran']) && empty($fotoPath)) continue;
             $row = [
                 'detail_agunan_id'        => $detailId,
                 'urutan'                  => $idx, // 0=obyek, 1=pembanding 1, 2=pembanding 2
@@ -313,6 +352,7 @@ class Agunan extends BaseController
                 'indikasi_nilai_tanah'       => $isObyek ? 0 : (int) ($p['indikasi_nilai_tanah'] ?? 0),
                 'indikasi_nilai_tanah_m2'    => $isObyek ? 0 : (int) ($p['indikasi_nilai_tanah_m2'] ?? 0),
                 'nilai_indikasi_tanah_m2'    => $isObyek ? 0 : (int) ($p['nilai_indikasi_tanah_m2'] ?? 0),
+                'foto_path'                  => $fotoPath,
             ];
             foreach (PembandingAgunanModel::ADJ_FIELDS as $adj) {
                 $row[$adj] = $isObyek ? 0 : $clamp($p[$adj] ?? 0, 9.9999);
@@ -389,6 +429,306 @@ class Agunan extends BaseController
             ->with('success', 'Detail agunan berhasil disimpan.');
     }
 
+    // ════════════════════════════════════════════════════════════
+    // AGUNAN KENDARAAN
+    // ════════════════════════════════════════════════════════════
+
+    public function kendaraan(string $hash)
+    {
+        $agunanId = hid_decode($hash);
+        $agunan   = $this->agunanModel->find($agunanId);
+        if ($agunan === null) {
+            return redirect()->to('/analis/antrian')->with('error', 'Agunan tidak ditemukan.');
+        }
+
+        $pengajuan = $this->getPengajuanOrFail((int) $agunan['pengajuan_id'], false);
+        if (! $pengajuan) {
+            return redirect()->to('/analis/antrian')->with('error', 'Akses ditolak.');
+        }
+
+        return view('analis/agunan/detail_kendaraan', [
+            'page_title'    => 'Detail Agunan — Kendaraan',
+            'page_subtitle' => 'No. Aplikasi: ' . ($pengajuan['no_aplikasi'] ?? '—'),
+            'agunan'        => $agunan,
+            'pengajuan'     => $pengajuan,
+            'detail'        => $this->kendaraanModel->findByAgunan($agunanId),
+            'batj'          => $this->batjModel->findByAgunan($agunanId),
+            'dokumens'      => $this->dokumenKendaraanModel->getByAgunan($agunanId),
+            'param'         => $this->parameterModel->allAsKeyValue(),
+        ]);
+    }
+
+    public function kendaraanStore(string $hash)
+    {
+        $agunanId = hid_decode($hash);
+        $agunan   = $this->agunanModel->find($agunanId);
+        if ($agunan === null) {
+            return redirect()->to('/analis/antrian')->with('error', 'Agunan tidak ditemukan.');
+        }
+
+        $pengajuan = $this->getPengajuanOrFail((int) $agunan['pengajuan_id']);
+        if (! $pengajuan) {
+            return redirect()->to('/analis/antrian')->with('error', 'Akses ditolak.');
+        }
+
+        $input   = $this->request->getPost();
+        $plafond = (int) ($pengajuan['plafond_diajukan'] ?? 0);
+
+        $ltvMax       = (float) $this->parameterModel->getValue('ltv_max', '80');
+        $usiaMaxMobil = (int) $this->parameterModel->getValue('usia_max_mobil', '15');
+        $usiaMaxMotor = (int) $this->parameterModel->getValue('usia_max_motor', '8');
+
+        // Penyesuaian kondisi (server-side, dari peta §8) → override input.
+        $penyesuaian = $this->kendaraanModel->hitungPenyesuaian($input);
+        $input       = array_merge($input, [
+            'adj_body'          => $penyesuaian['adj_body'],
+            'adj_mesin'         => $penyesuaian['adj_mesin'],
+            'adj_ban'           => $penyesuaian['adj_ban'],
+            'adj_dokumen'       => $penyesuaian['adj_dokumen'],
+            'total_penyesuaian' => $penyesuaian['total_penyesuaian'],
+        ]);
+
+        $kalkulasi = $this->kendaraanModel->kalkulasiTaksasi($input, $plafond);
+
+        $jenis           = (string) ($input['jenis'] ?? '');
+        $tahunPembuatan  = (int) ($input['tahun_pembuatan'] ?? 0);
+        $tahunJatuhTempo = (int) ($input['tahun_jatuh_tempo'] ?? 0);
+        $elig            = $this->kendaraanModel->cekEligibilitas($jenis, $tahunPembuatan, $tahunJatuhTempo, $usiaMaxMobil, $usiaMaxMotor);
+        $statusLegal     = $this->kendaraanModel->cekStatusLegal($input);
+        $statusAgunan    = $this->kendaraanModel->tentukanStatusAgunan([
+            'eligible'          => $elig['eligible'],
+            'status_legal'      => $statusLegal,
+            'total_penyesuaian' => $penyesuaian['total_penyesuaian'],
+            'dokumen_knockout'  => $penyesuaian['dokumen_knockout'],
+            'nilai_taksasi'     => $kalkulasi['nilai_taksasi'],
+            'maks_plafond'      => $kalkulasi['maks_plafond'],
+            'plafond'           => $plafond,
+            'rasio_ltv'         => $kalkulasi['rasio_ltv'],
+            'ltv_max'           => $ltvMax,
+        ]);
+
+        $d = function (string $k) use ($input): ?string {
+            $v = $input[$k] ?? null;
+            return ($v === '' || $v === null) ? null : (string) $v;
+        };
+        $n = fn (string $k): int => (int) ($input[$k] ?? 0);
+        $f = fn (string $k): float => (float) ($input[$k] ?? 0);
+
+        $detailData = [
+            'agunan_id'           => $agunanId,
+            'jenis'               => $d('jenis'),
+            'merk'                => $d('merk'),
+            'tipe'                => $d('tipe'),
+            'varian'              => $d('varian'),
+            'tahun_pembuatan'     => $tahunPembuatan ?: null,
+            'warna'               => $d('warna'),
+            'no_polisi'           => $d('no_polisi'),
+            'no_rangka'           => $d('no_rangka'),
+            'no_mesin'            => $d('no_mesin'),
+            'transmisi'           => $d('transmisi'),
+            'bahan_bakar'         => $d('bahan_bakar'),
+            'kilometer'           => $n('kilometer'),
+            'tahun_jatuh_tempo'   => $tahunJatuhTempo ?: null,
+            'usia_jatuh_tempo'    => $elig['usia'],
+            'eligible'            => $elig['eligible'] ? 1 : 0,
+            'nama_pemilik_bpkb'   => $d('nama_pemilik_bpkb'),
+            'nik_pemilik'         => $d('nik_pemilik'),
+            'hubungan_debitur'    => $d('hubungan_debitur'),
+            'alamat_pemilik'      => $d('alamat_pemilik'),
+            'kondisi_body'        => $d('kondisi_body'),
+            'kondisi_mesin'       => $d('kondisi_mesin'),
+            'kondisi_ban'         => $d('kondisi_ban'),
+            'kondisi_interior'    => $d('kondisi_interior'),
+            'kondisi_dokumen'     => $d('kondisi_dokumen'),
+            'catatan_survey'      => $d('catatan_survey'),
+            'status_leasing'      => $d('status_leasing'),
+            'status_blokir'       => $d('status_blokir'),
+            'cek_fisik_rangka'    => $d('cek_fisik_rangka'),
+            'cek_fisik_mesin'     => $d('cek_fisik_mesin'),
+            'keaslian_bpkb'       => $d('keaslian_bpkb'),
+            'nama_sesuai_debitur' => $d('nama_sesuai_debitur'),
+            'status_legal'        => $statusLegal,
+            'sumber_harga'        => $d('sumber_harga'),
+            'harga_referensi'     => $n('harga_referensi'),
+            'adj_body'            => $penyesuaian['adj_body'],
+            'adj_mesin'           => $penyesuaian['adj_mesin'],
+            'adj_ban'             => $penyesuaian['adj_ban'],
+            'adj_dokumen'         => $penyesuaian['adj_dokumen'],
+            'total_penyesuaian'   => $penyesuaian['total_penyesuaian'],
+            'nilai_pasar'         => $kalkulasi['nilai_pasar'],
+            'haircut'             => $f('haircut'),
+            'persen_likuidasi'    => $kalkulasi['persen_likuidasi'],
+            'nilai_likuidasi'     => $kalkulasi['nilai_likuidasi'],
+            'nilai_taksasi'       => $kalkulasi['nilai_taksasi'],
+            'maks_plafond'        => $kalkulasi['maks_plafond'],
+            'rasio_ltv'           => $kalkulasi['rasio_ltv'],
+            'status_agunan'       => $statusAgunan,
+            'no_sertifikat_fidusia' => $d('no_sertifikat_fidusia'),
+            'tgl_fidusia'         => $d('tgl_fidusia'),
+            'polis_asuransi'      => $d('polis_asuransi'),
+            'jenis_asuransi'      => $d('jenis_asuransi'),
+            'tgl_akhir_polis'     => $d('tgl_akhir_polis'),
+            'nama_penilai'        => $d('nama_penilai'),
+            'tanggal_survey'      => $d('tanggal_survey'),
+        ];
+
+        $existing = $this->kendaraanModel->findByAgunan($agunanId);
+        if ($existing) {
+            $this->kendaraanModel->update($existing['id'], $detailData);
+            audit_log('detail_agunan_kendaraan', (int) $existing['id'], 'update', $existing, $detailData);
+        } else {
+            $this->kendaraanModel->insert($detailData);
+            audit_log('detail_agunan_kendaraan', $this->kendaraanModel->getInsertID(), 'create', null, $detailData);
+        }
+
+        $this->agunanModel->update($agunanId, ['nilai_taksasi' => $kalkulasi['nilai_taksasi']]);
+
+        // Berita Acara Taksasi (BATJ) — reuse berita_acara_taksasi, keyed agunan_id.
+        $batjRaw = $this->request->getPost('batj') ?? [];
+        if (array_filter($batjRaw, static fn ($v) => $v !== '' && $v !== null)) {
+            $batjData = [
+                'agunan_id'              => $agunanId,
+                'tanggal_ba'             => ! empty($batjRaw['tanggal_ba']) ? $batjRaw['tanggal_ba'] : null,
+                'pelaksana_analis'       => $batjRaw['pelaksana_analis'] ?? null,
+                'kepala_unit'            => $batjRaw['kepala_unit'] ?? null,
+                'pendamping'             => $batjRaw['pendamping'] ?? null,
+                'hubungan_pemilik'       => $batjRaw['hubungan_pemilik'] ?? null,
+                'tujuan_fasilitas'       => $batjRaw['tujuan_fasilitas'] ?? null,
+                'no_surat_permohonan'    => $batjRaw['no_surat_permohonan'] ?? null,
+                'tgl_surat'              => ! empty($batjRaw['tgl_surat']) ? $batjRaw['tgl_surat'] : null,
+                'asumsi_syarat'          => $batjRaw['asumsi_syarat'] ?? null,
+                'kesimpulan_rekomendasi' => $batjRaw['kesimpulan_rekomendasi'] ?? null,
+            ];
+            $batjExisting = $this->batjModel->findByAgunan($agunanId);
+            if ($batjExisting) {
+                $this->batjModel->update($batjExisting['id'], $batjData);
+            } else {
+                $this->batjModel->insert($batjData);
+            }
+        }
+
+        return redirect()->to('/analis/agunan/kendaraan/' . hid_encode($agunanId))
+            ->with('success', 'Detail agunan kendaraan berhasil disimpan.');
+    }
+
+    public function kendaraanUpload(string $hash)
+    {
+        $agunanId = hid_decode($hash);
+        $agunan   = $this->agunanModel->find($agunanId);
+        if ($agunan === null) {
+            return redirect()->to('/analis/antrian')->with('error', 'Agunan tidak ditemukan.');
+        }
+
+        $pengajuan = $this->getPengajuanOrFail((int) $agunan['pengajuan_id']);
+        if (! $pengajuan) {
+            return redirect()->to('/analis/antrian')->with('error', 'Akses ditolak.');
+        }
+
+        $rules = [
+            'jenis' => 'required|max_length[40]',
+            'file'  => 'uploaded[file]|max_size[file,5120]|ext_in[file,jpg,jpeg,png,pdf]',
+        ];
+        if (! $this->validate($rules)) {
+            return redirect()->back()->with('errors', $this->validator->getErrors());
+        }
+
+        $file = $this->request->getFile('file');
+        if (! $file->isValid()) {
+            return redirect()->back()->with('error', 'File tidak valid.');
+        }
+
+        $targetDir = WRITEPATH . 'uploads/agunan/' . $agunanId;
+        if (! is_dir($targetDir)) {
+            mkdir($targetDir, 0775, true);
+        }
+
+        $newName = $file->getRandomName();
+        $file->move($targetDir, $newName);
+
+        $this->dokumenKendaraanModel->insert([
+            'agunan_id'   => $agunanId,
+            'jenis'       => $this->request->getPost('jenis'),
+            'file_name'   => $file->getClientName(),
+            'file_path'   => 'uploads/agunan/' . $agunanId . '/' . $newName,
+            'mime_type'   => $file->getClientMimeType(),
+            'file_size'   => $file->getSize(),
+            'uploaded_by' => session('user_id'),
+        ]);
+        audit_log('dokumen_agunan_kendaraan', $this->dokumenKendaraanModel->getInsertID(), 'create', null, ['agunan_id' => $agunanId, 'file_name' => $file->getClientName()]);
+
+        return redirect()->to('/analis/agunan/kendaraan/' . hid_encode($agunanId) . '#dokumen')
+            ->with('success', 'Dokumen berhasil diupload.');
+    }
+
+    public function kendaraanDokumen(string $hash)
+    {
+        $dokId = hid_decode($hash);
+        $dok   = $this->dokumenKendaraanModel->find($dokId);
+        if ($dok === null) {
+            return redirect()->back()->with('error', 'Dokumen tidak ditemukan.');
+        }
+
+        $agunan = $this->agunanModel->find((int) $dok['agunan_id']);
+        if ($agunan === null || ! $this->getPengajuanOrFail((int) $agunan['pengajuan_id'], false)) {
+            return redirect()->to('/analis/antrian')->with('error', 'Akses ditolak.');
+        }
+
+        $filePath = WRITEPATH . $dok['file_path'];
+        if (! is_file($filePath)) {
+            return redirect()->back()->with('error', 'File tidak ada di server.');
+        }
+
+        return $this->response->download($filePath, null)->setFileName($dok['file_name']);
+    }
+
+    public function pembandingFoto(string $hash)
+    {
+        $pembandingId = hid_decode($hash);
+        $pembanding   = $this->pembandingModel->find($pembandingId);
+        if ($pembanding === null || empty($pembanding['foto_path'])) {
+            return $this->response->setStatusCode(404, 'Foto tidak ditemukan.');
+        }
+
+        $detail = $this->detailModel->find((int) $pembanding['detail_agunan_id']);
+        $agunan = $detail ? $this->agunanModel->find((int) $detail['agunan_id']) : null;
+        if ($agunan === null || ! $this->getPengajuanOrFail((int) $agunan['pengajuan_id'], false)) {
+            return $this->response->setStatusCode(403, 'Akses ditolak.');
+        }
+
+        $filePath = WRITEPATH . $pembanding['foto_path'];
+        if (! is_file($filePath)) {
+            return $this->response->setStatusCode(404, 'File tidak ada di server.');
+        }
+
+        return $this->response
+            ->setHeader('Content-Type', mime_content_type($filePath))
+            ->setBody(file_get_contents($filePath));
+    }
+
+    public function kendaraanDokumenDelete(string $hash)
+    {
+        $dokId = hid_decode($hash);
+        $dok   = $this->dokumenKendaraanModel->find($dokId);
+        if ($dok === null) {
+            return redirect()->to('/analis/antrian')->with('error', 'Dokumen tidak ditemukan.');
+        }
+
+        $agunan = $this->agunanModel->find((int) $dok['agunan_id']);
+        if ($agunan === null || ! $this->getPengajuanOrFail((int) $agunan['pengajuan_id'])) {
+            return redirect()->to('/analis/antrian')->with('error', 'Akses ditolak.');
+        }
+
+        $fullPath = WRITEPATH . $dok['file_path'];
+        if (is_file($fullPath)) {
+            @unlink($fullPath);
+        }
+        $this->dokumenKendaraanModel->delete($dokId);
+        audit_log('dokumen_agunan_kendaraan', $dokId, 'delete', $dok, null);
+
+        return redirect()->to('/analis/agunan/kendaraan/' . hid_encode((int) $dok['agunan_id']) . '#dokumen')
+            ->with('success', 'Dokumen dihapus.');
+    }
+
     public function delete(string $hash)
     {
         $agunanId = hid_decode($hash);
@@ -409,6 +749,16 @@ class Agunan extends BaseController
         $this->bangunanModel->where('agunan_id', $agunanId)->delete();
         $this->batjModel->where('agunan_id', $agunanId)->delete();
 
+        // Cleanup agunan kendaraan + berkas fisik.
+        $this->kendaraanModel->where('agunan_id', $agunanId)->delete();
+        foreach ($this->dokumenKendaraanModel->getByAgunan($agunanId) as $dok) {
+            $fullPath = WRITEPATH . $dok['file_path'];
+            if (is_file($fullPath)) {
+                @unlink($fullPath);
+            }
+        }
+        $this->dokumenKendaraanModel->where('agunan_id', $agunanId)->delete();
+
         $this->agunanModel->delete($agunanId);
         audit_log('agunan', $agunanId, 'delete', $agunan, null);
 
@@ -426,6 +776,15 @@ class Agunan extends BaseController
         $pengajuan = $this->getPengajuanOrFail((int) $agunan['pengajuan_id'], false);
         if (! $pengajuan) {
             return redirect()->to('/analis/antrian')->with('error', 'Akses ditolak.');
+        }
+
+        if ($agunan['jenis_agunan'] === 'Kendaraan') {
+            return view('analis/agunan/batj_print_kendaraan', [
+                'agunan'    => $agunan,
+                'pengajuan' => $pengajuan,
+                'detail'    => $this->kendaraanModel->findByAgunan($agunanId),
+                'batj'      => $this->batjModel->findByAgunan($agunanId),
+            ]);
         }
 
         $detail      = $this->detailModel->findByAgunan($agunanId);

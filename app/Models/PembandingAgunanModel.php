@@ -22,6 +22,7 @@ class PembandingAgunanModel extends Model
         'indikasi_nilai_properti', 'indikasi_pasar_bangunan_m2', 'indikasi_pasar_bangunan',
         'indikasi_nilai_tanah', 'indikasi_nilai_tanah_m2',
         'nilai_indikasi_tanah_m2',
+        'foto_path',
     ];
 
     /** 10 faktor penyesuaian (kolom adj_*) sesuai ANALISA_AGUNAN.md §3.1 Tahap B (F51..F60). */

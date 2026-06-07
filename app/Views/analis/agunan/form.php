@@ -19,7 +19,7 @@
                 <option value="<?= $j ?>"><?= $j ?></option>
                 <?php endforeach; ?>
             </select>
-            <p class="text-xs text-gray-500 mt-1">Untuk Tanah Kosong / Tanah & Bangunan: akan diarahkan ke form detail taksasi.</p>
+            <p class="text-xs text-gray-500 mt-1">Untuk Tanah Kosong / Tanah & Bangunan / Kendaraan: akan diarahkan ke form detail taksasi.</p>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">

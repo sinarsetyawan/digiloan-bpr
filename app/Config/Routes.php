@@ -120,6 +120,9 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
         $routes->get('kunjungan/(:segment)',        'AnalisaKunjungan::index/$1');
         $routes->get('agunan/(:segment)',           'Agunan::index/$1');
         $routes->get('agunan/detail/(:segment)',    'Agunan::detail/$1');
+        $routes->get('agunan/kendaraan/dokumen/(:segment)', 'Agunan::kendaraanDokumen/$1');
+        $routes->get('agunan/pembanding/foto/(:segment)', 'Agunan::pembandingFoto/$1');
+        $routes->get('agunan/kendaraan/(:segment)', 'Agunan::kendaraan/$1');
         $routes->get('agunan/batj/(:segment)',      'Agunan::batj/$1');
         $routes->get('mak/(:segment)',              'Mak::index/$1');
     });
@@ -148,6 +151,9 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
         $routes->get('agunan/create/(:segment)',         'Agunan::create/$1');
         $routes->post('agunan/store/(:segment)',         'Agunan::store/$1');
         $routes->post('agunan/detail/store/(:segment)',  'Agunan::detailStore/$1');
+        $routes->post('agunan/kendaraan/store/(:segment)',         'Agunan::kendaraanStore/$1');
+        $routes->post('agunan/kendaraan/upload/(:segment)',        'Agunan::kendaraanUpload/$1');
+        $routes->get('agunan/kendaraan/dokumen-delete/(:segment)', 'Agunan::kendaraanDokumenDelete/$1');
         $routes->get('agunan/delete/(:segment)',         'Agunan::delete/$1');
 
         // MAK
