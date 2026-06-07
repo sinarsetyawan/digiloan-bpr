@@ -11,7 +11,7 @@
         default    => base_url('analis/antrian/view/' . hid_encode((int)$pengajuan['id'])),
     };
 ?>
-<div class="p-4 sm:p-6 max-w-5xl mx-auto space-y-5">
+<div class="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
 
     <a href="<?= $backUrl ?>" class="text-sm text-gray-500 hover:text-primary-600">
         <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Detail Pengajuan

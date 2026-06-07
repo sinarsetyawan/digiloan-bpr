@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="p-4 sm:p-6 max-w-2xl mx-auto">
+<div class="p-4 sm:p-6 max-w-7xl mx-auto">
 
     <a href="<?= base_url('analis/agunan/' . hid_encode((int)$pengajuan['id'])) ?>" class="text-sm text-gray-500 hover:text-primary-600 block mb-4">
         <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Daftar Agunan

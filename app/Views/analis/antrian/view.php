@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="p-4 sm:p-6 max-w-5xl mx-auto space-y-4">
+<div class="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
 
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
