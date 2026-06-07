@@ -15,18 +15,19 @@ class PembandingAgunanModel extends Model
         'nama_yang_dihubungi', 'no_telepon', 'luas_tanah', 'luas_bangunan',
         'jenis_sertifikat', 'harga_penawaran',
         'bentuk_tanah', 'lebar_depan', 'lebar_jalan', 'letak_tanah', 'kontur_tanah',
+        'kondisi_tanah', 'peruntukan',
         'harga_bangunan_baru_m2', 'tahun_renovasi', 'discount', 'bobot',
         'adj_lokasi', 'adj_dokumen', 'adj_luas_tanah', 'adj_bentuk', 'adj_frontage',
         'adj_jalan', 'adj_posisi', 'adj_fasilitas', 'adj_lingkungan', 'adj_kontur',
-        'adj_cadangan1', 'adj_cadangan2', 'adj_cadangan3', 'adj_cadangan4',
+        'indikasi_nilai_properti', 'indikasi_pasar_bangunan_m2', 'indikasi_pasar_bangunan',
+        'indikasi_nilai_tanah', 'indikasi_nilai_tanah_m2',
         'nilai_indikasi_tanah_m2',
     ];
 
-    /** 14 faktor penyesuaian (kolom adj_*) sesuai ANALISA_AGUNAN.md §3.1 Tahap B (F51..F64). */
+    /** 10 faktor penyesuaian (kolom adj_*) sesuai ANALISA_AGUNAN.md §3.1 Tahap B (F51..F60). */
     public const ADJ_FIELDS = [
         'adj_lokasi', 'adj_dokumen', 'adj_luas_tanah', 'adj_bentuk', 'adj_frontage',
         'adj_jalan', 'adj_posisi', 'adj_fasilitas', 'adj_lingkungan', 'adj_kontur',
-        'adj_cadangan1', 'adj_cadangan2', 'adj_cadangan3', 'adj_cadangan4',
     ];
 
     /** Umur ekonomis bangunan pembanding (tahun) untuk penyusutan — Excel `F45` (40). */
@@ -76,7 +77,14 @@ class PembandingAgunanModel extends Model
 
         $nilaiIndikasi = (int) round($nilaiTanahM2 * (1 + $totalAdj));   // F66
 
-        return array_merge($p, ['nilai_indikasi_tanah_m2' => $nilaiIndikasi]);
+        return array_merge($p, [
+            'indikasi_nilai_properti'    => (int) round($indikasiProperti), // F42
+            'indikasi_pasar_bangunan_m2' => (int) round($nilaiBangunanM2),  // F45
+            'indikasi_pasar_bangunan'    => (int) round($nilaiBangunan),    // F46
+            'indikasi_nilai_tanah'       => (int) round($nilaiTanah),       // F47
+            'indikasi_nilai_tanah_m2'    => (int) round($nilaiTanahM2),     // F48
+            'nilai_indikasi_tanah_m2'    => $nilaiIndikasi,                 // F66
+        ]);
     }
 
     /**

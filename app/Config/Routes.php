@@ -120,6 +120,7 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
         $routes->get('kunjungan/(:segment)',        'AnalisaKunjungan::index/$1');
         $routes->get('agunan/(:segment)',           'Agunan::index/$1');
         $routes->get('agunan/detail/(:segment)',    'Agunan::detail/$1');
+        $routes->get('agunan/batj/(:segment)',      'Agunan::batj/$1');
         $routes->get('mak/(:segment)',              'Mak::index/$1');
     });
 
