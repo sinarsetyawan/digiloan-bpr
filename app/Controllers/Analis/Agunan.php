@@ -187,8 +187,8 @@ class Agunan extends BaseController
         if ($agunan['jenis_agunan'] === 'Tanah & Bangunan') {
             $bangunanRaw  = $this->request->getPost('bangunan') ?? [];
             $bangunanCalc = $this->bangunanModel->kalkulasiCostApproach($bangunanRaw, $tahunPenilaian);
-            if (($bangunanCalc['nilai_pasar_bangunan_m2'] ?? 0) > 0) {
-                $input['nilai_indikasi_bangunan'] = $bangunanCalc['nilai_pasar_bangunan_m2'];
+            if (($bangunanCalc['nilai_pasar_bangunan_m2_bulat'] ?? 0) > 0) {
+                $input['nilai_indikasi_bangunan'] = $bangunanCalc['nilai_pasar_bangunan_m2_bulat'];
             }
         }
 
@@ -212,13 +212,6 @@ class Agunan extends BaseController
             'nama_penilai'            => $d('nama_penilai'),
             'tanggal_survey'          => $d('tanggal_survey'),
             'tanggal_pemeriksaan'     => $d('tanggal_pemeriksaan'),
-            'nama_pemegang_hak'       => $d('nama_pemegang_hak'),
-            'no_telp_pemegang_hak'    => $d('no_telp_pemegang_hak'),
-            'no_sertifikat'           => $d('no_sertifikat'),
-            'tanggal_sertifikat'      => $d('tanggal_sertifikat'),
-            'jenis_dokumen'           => $d('jenis_dokumen'),
-            'berlaku_sd'              => $d('berlaku_sd'),
-            'hubungan_pemegang_hak'   => $d('hubungan_pemegang_hak'),
             'nama_jalan'              => $d('nama_jalan'),
             'kelurahan'               => $d('kelurahan'),
             'kecamatan'               => $d('kecamatan'),
@@ -265,6 +258,8 @@ class Agunan extends BaseController
                 'jenis_sertifikat'  => $s['jenis_sertifikat'] ?? null,
                 'no_sertifikat'     => $s['no_sertifikat'] ?? null,
                 'nama_pemegang_hak' => $s['nama_pemegang_hak'] ?? null,
+                'no_telp_pemegang_hak'  => $s['no_telp_pemegang_hak'] ?? null,
+                'hubungan_pemegang_hak' => $s['hubungan_pemegang_hak'] ?? null,
                 'tanggal_sertifikat'=> ! empty($s['tanggal_sertifikat']) ? $s['tanggal_sertifikat'] : null,
                 'tgl_berakhir'      => ! empty($s['tgl_berakhir']) ? $s['tgl_berakhir'] : null,
                 'luas_tanah'        => (float) ($s['luas_tanah'] ?? 0),
@@ -363,33 +358,26 @@ class Agunan extends BaseController
         // Detail bangunan (cost approach) — hanya Tanah & Bangunan, keyed agunan_id.
         if ($bangunanCalc !== null) {
             $bangunanData = [
-                'agunan_id'               => $agunanId,
-                'konstruksi'              => $bangunanCalc['konstruksi'] ?? null,
-                'lantai'                  => $bangunanCalc['lantai'] ?? null,
-                'dinding'                 => $bangunanCalc['dinding'] ?? null,
-                'partisi'                 => $bangunanCalc['partisi'] ?? null,
-                'langit_langit'           => $bangunanCalc['langit_langit'] ?? null,
-                'pintu'                   => $bangunanCalc['pintu'] ?? null,
-                'jendela'                 => $bangunanCalc['jendela'] ?? null,
-                'atap'                    => $bangunanCalc['atap'] ?? null,
-                'pengecatan'              => $bangunanCalc['pengecatan'] ?? null,
-                'luas_lt1'                => (float) ($bangunanCalc['luas_lt1'] ?? 0),
-                'luas_lt2'                => (float) ($bangunanCalc['luas_lt2'] ?? 0),
-                'luas_lt3'                => (float) ($bangunanCalc['luas_lt3'] ?? 0),
-                'luas_total'              => (float) ($bangunanCalc['luas_total'] ?? 0),
-                'biaya_baru_m2'           => (int) ($bangunanCalc['biaya_baru_m2'] ?? 0),
-                'rcn'                     => (int) ($bangunanCalc['rcn'] ?? 0),
-                'umur_ekonomis'           => (int) ($bangunanCalc['umur_ekonomis'] ?? 0),
-                'tahun_dibangun'          => ! empty($bangunanCalc['tahun_dibangun']) ? (int) $bangunanCalc['tahun_dibangun'] : null,
-                'tahun_renovasi'          => ! empty($bangunanCalc['tahun_renovasi']) ? (int) $bangunanCalc['tahun_renovasi'] : null,
-                'persen_pemeliharaan'     => $clamp($bangunanCalc['persen_pemeliharaan'] ?? 0, 9.9999),
-                'nilai_sisa_lama'         => $clamp($bangunanCalc['nilai_sisa_lama'] ?? 0, 99.9999),
-                'nilai_sisa_baru'         => $clamp($bangunanCalc['nilai_sisa_baru'] ?? 0, 99.9999),
-                'persen_luas_lama'        => $clamp($bangunanCalc['persen_luas_lama'] ?? 0, 9.9999),
-                'persen_luas_renovasi'    => $clamp($bangunanCalc['persen_luas_renovasi'] ?? 0, 9.9999),
-                'persen_penyusutan'       => $clamp($bangunanCalc['persen_penyusutan'] ?? 0, 99.9999),
-                'nilai_pasar_bangunan'    => (int) ($bangunanCalc['nilai_pasar_bangunan'] ?? 0),
-                'nilai_pasar_bangunan_m2' => (int) ($bangunanCalc['nilai_pasar_bangunan_m2'] ?? 0),
+                'agunan_id'                     => $agunanId,
+                'luas_lt1'                      => (float) ($bangunanCalc['luas_lt1'] ?? 0),
+                'luas_lt2'                      => (float) ($bangunanCalc['luas_lt2'] ?? 0),
+                'luas_lt3'                      => (float) ($bangunanCalc['luas_lt3'] ?? 0),
+                'luas_total'                    => (float) ($bangunanCalc['luas_total'] ?? 0),
+                'biaya_standar_m2'              => (int) ($bangunanCalc['biaya_standar_m2'] ?? 0),
+                'harga_satuan_lt1'              => (int) ($bangunanCalc['harga_satuan_lt1'] ?? 0),
+                'harga_satuan_lt2'              => (int) ($bangunanCalc['harga_satuan_lt2'] ?? 0),
+                'harga_satuan_lt3'              => (int) ($bangunanCalc['harga_satuan_lt3'] ?? 0),
+                'volume_total'                  => (float) ($bangunanCalc['volume_total'] ?? 0),
+                'biaya_baru_m2'                 => (int) ($bangunanCalc['biaya_baru_m2'] ?? 0),
+                'rcn'                           => (int) ($bangunanCalc['rcn'] ?? 0),
+                'umur_ekonomis'                 => (int) ($bangunanCalc['umur_ekonomis'] ?? 0),
+                'tahun_dibangun'                => ! empty($bangunanCalc['tahun_dibangun']) ? (int) $bangunanCalc['tahun_dibangun'] : null,
+                'persen_pemeliharaan'           => $clamp($bangunanCalc['persen_pemeliharaan'] ?? 0, 9.9999),
+                'persen_lain'                   => $clamp($bangunanCalc['persen_lain'] ?? 0, 9.9999),
+                'persen_penyusutan'             => $clamp($bangunanCalc['persen_penyusutan'] ?? 0, 99.9999),
+                'nilai_pasar_bangunan'          => (int) ($bangunanCalc['nilai_pasar_bangunan'] ?? 0),
+                'nilai_pasar_bangunan_m2'       => (int) ($bangunanCalc['nilai_pasar_bangunan_m2'] ?? 0),
+                'nilai_pasar_bangunan_m2_bulat' => (int) ($bangunanCalc['nilai_pasar_bangunan_m2_bulat'] ?? 0),
             ];
             $bangunanExisting = $this->bangunanModel->findByAgunan($agunanId);
             if ($bangunanExisting) {

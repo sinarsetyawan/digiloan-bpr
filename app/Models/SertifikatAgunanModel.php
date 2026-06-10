@@ -12,7 +12,8 @@ class SertifikatAgunanModel extends Model
     protected $useTimestamps = true;
     protected $allowedFields = [
         'detail_agunan_id', 'urutan', 'jenis_sertifikat', 'no_sertifikat',
-        'nama_pemegang_hak', 'tanggal_sertifikat', 'tgl_berakhir', 'luas_tanah',
+        'nama_pemegang_hak', 'no_telp_pemegang_hak', 'hubungan_pemegang_hak',
+        'tanggal_sertifikat', 'tgl_berakhir', 'luas_tanah',
     ];
 
     public function getByDetail(int $detailAgunanId): array

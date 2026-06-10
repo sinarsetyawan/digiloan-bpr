@@ -89,11 +89,12 @@ class PembandingAgunanModel extends Model
     }
 
     /**
-     * Pembobotan pembanding — ANALISA_AGUNAN.md §3.1 Tahap C.
+     * Pembebanan pembanding — Excel sheet Tanah baris 68–74 (PEMBEBANAN).
      *
-     * sumBobot   = Σ bobot (valid jika ≈ 1.0)
-     * tertimbang = Σ (bobot_i × nilai_indikasi_tanah_m2_i)            // F73
-     * hasil      = floor(tertimbang / 100000) × 100000               // F74 ROUNDDOWN ke 100rb
+     * Bobot_i    = bobot manual tiap pembanding (E70/E71, pecahan 0–1; Σ harus = 100%)
+     * marketVal  = Bobot_i × nilai_indikasi_tanah_m2_i (F66)          // F70/F71
+     * tertimbang = Σ marketVal                                        // F73
+     * hasil      = ROUNDDOWN(tertimbang, -5) = floor(/100000) × 100000 // F74
      *
      * @param array<int,array<string,mixed>> $pembandings
      * @return array{valid:bool, sum_bobot:float, nilai_indikasi_tanah:int}
@@ -103,16 +104,15 @@ class PembandingAgunanModel extends Model
         $sumBobot   = 0.0;
         $tertimbang = 0.0;
         foreach ($pembandings as $p) {
-            $bobot = (float) ($p['bobot'] ?? 0);
+            $bobot       = (float) ($p['bobot'] ?? 0);
             $sumBobot   += $bobot;
             $tertimbang += $bobot * (float) ($p['nilai_indikasi_tanah_m2'] ?? 0);
         }
 
-        $valid = abs($sumBobot - 1.0) < 0.0001;
         $nilai = $tertimbang > 0 ? (int) (floor($tertimbang / 100000) * 100000) : 0;
 
         return [
-            'valid'                => $valid,
+            'valid'                => $nilai > 0,
             'sum_bobot'            => $sumBobot,
             'nilai_indikasi_tanah' => $nilai,
         ];

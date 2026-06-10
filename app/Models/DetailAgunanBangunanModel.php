@@ -15,10 +15,10 @@ class DetailAgunanBangunanModel extends Model
         'konstruksi', 'lantai', 'dinding', 'partisi', 'langit_langit',
         'pintu', 'jendela', 'atap', 'pengecatan',
         'luas_lt1', 'luas_lt2', 'luas_lt3', 'luas_total',
-        'biaya_baru_m2', 'rcn', 'umur_ekonomis', 'tahun_dibangun', 'tahun_renovasi',
-        'persen_pemeliharaan', 'nilai_sisa_lama', 'nilai_sisa_baru',
-        'persen_luas_lama', 'persen_luas_renovasi', 'persen_penyusutan',
-        'nilai_pasar_bangunan', 'nilai_pasar_bangunan_m2',
+        'biaya_standar_m2', 'harga_satuan_lt1', 'harga_satuan_lt2', 'harga_satuan_lt3', 'volume_total',
+        'biaya_baru_m2', 'rcn', 'umur_ekonomis', 'tahun_dibangun',
+        'persen_pemeliharaan', 'persen_lain', 'persen_penyusutan',
+        'nilai_pasar_bangunan', 'nilai_pasar_bangunan_m2', 'nilai_pasar_bangunan_m2_bulat',
     ];
 
     public function findByAgunan(int $agunanId): ?array
@@ -27,55 +27,68 @@ class DetailAgunanBangunanModel extends Model
     }
 
     /**
-     * Cost Approach bangunan — ANALISA_AGUNAN.md §3.2.
+     * Cost Approach bangunan — mengikuti sheet "Bangunan" (new agunan.xlsx).
      *
-     * luas_total        = luas_lt1 + luas_lt2 + luas_lt3                                 // D10
-     * rcn               = biaya_baru_m2 × luas_total                                     // J41
-     * nilai_sisa_lama   = (1 − (tahunPenilaian − tahun_dibangun)/umur) + pemeliharaan    // N29
-     * nilai_sisa_baru   = (1 − (tahun_renovasi − tahun_dibangun)/umur) + pemeliharaan    // N36
-     *                     (porsi renovasi dianggap lebih muda: usia efektif = renovasi − dibangun)
-     * persen_penyusutan = 1 − ((nilai_sisa_lama×persen_luas_lama)+(persen_luas_renovasi×nilai_sisa_baru)) // N42
-     * nilai_pasar       = round(rcn × (1 − persen_penyusutan))                           // J53
-     * nilai_pasar_m2    = round(nilai_pasar ÷ luas_total)                                // J54
+     * Per lantai:
+     *   volume_n   = (harga_satuan_n > 0) ? luas_lt_n : 0                                // G16..G18
+     *   jumlah_n   = harga_satuan_n × volume_n                                           // J16..J18
+     * volume_total = Σ volume_n                                                          // G19
+     * grand_total  = Σ jumlah_n  (blok Penyesuaian/J25 diabaikan = 0)                    // J19/J27
+     * biaya_baru_m2 (J30) = round(grand_total ÷ volume_total)                            // J29→J30
+     * rcn          = biaya_baru_m2 × volume_total                                        // J31
+     * umur_persen  = (tahunPenilaian − tahun_dibangun) ÷ umur_ekonomis                   // F37
+     * persen_penyusutan = umur_persen − persen_pemeliharaan                              // F39
+     * nilai_pasar  = round(rcn × (1 − persen_penyusutan) × (1 − persen_lain))           // J42
+     * nilai_pasar_m2    = round(nilai_pasar ÷ volume_total)                             // J43
+     * nilai_pasar_m2_bulat = rounddown(nilai_pasar_m2 ; −5)  → kelipatan 100.000        // J44
+     *
+     * Catatan: biaya_standar_m2 (J12) hanya referensi, tidak dipakai perhitungan.
+     *          luas_total tetap = Σ luas (display saja).
      *
      * @return array<string,mixed> field input + nilai terhitung
      */
     public function kalkulasiCostApproach(array $in, int $tahunPenilaian): array
     {
-        $luasTotal = (float) ($in['luas_lt1'] ?? 0) + (float) ($in['luas_lt2'] ?? 0) + (float) ($in['luas_lt3'] ?? 0);
-        $biayaM2   = (float) ($in['biaya_baru_m2'] ?? 0);
-        $umur      = (float) ($in['umur_ekonomis'] ?? 0);
-        $pemel     = (float) ($in['persen_pemeliharaan'] ?? 0);
+        $umur        = (float) ($in['umur_ekonomis'] ?? 0);
+        $pemel       = (float) ($in['persen_pemeliharaan'] ?? 0);
+        $lain        = (float) ($in['persen_lain'] ?? 0);
         $thnDibangun = (int) ($in['tahun_dibangun'] ?? 0);
-        $thnRenovasi = (int) ($in['tahun_renovasi'] ?? 0);
-        $porsiLama   = (float) ($in['persen_luas_lama'] ?? 0);
-        $porsiReno   = (float) ($in['persen_luas_renovasi'] ?? 0);
 
-        $rcn = (int) round($biayaM2 * $luasTotal);                       // J41
+        $luasTotal   = 0.0;   // D10 — Σ luas (display)
+        $volumeTotal = 0.0;   // G19 — Σ volume lantai ber-harga
+        $grandTotal  = 0.0;   // J19 — Σ jumlah harga lantai
+        for ($i = 1; $i <= 3; $i++) {
+            $luas        = (float) ($in["luas_lt{$i}"] ?? 0);
+            $hargaSatuan = (float) ($in["harga_satuan_lt{$i}"] ?? 0);
+            $volume      = $hargaSatuan > 0 ? $luas : 0.0;              // G16..G18
 
-        $nilaiSisaLama = 0.0;                                            // N29
+            $luasTotal   += $luas;
+            $volumeTotal += $volume;
+            $grandTotal  += $hargaSatuan * $volume;                     // J16..J18
+        }
+
+        $biayaM2 = $volumeTotal > 0 ? (int) round($grandTotal / $volumeTotal) : 0;       // J30
+        $rcn     = (int) round($biayaM2 * $volumeTotal);                                 // J31
+
+        $umurPersen = 0.0;                                               // F37
         if ($umur > 0 && $thnDibangun > 0) {
-            $nilaiSisaLama = (1 - ($tahunPenilaian - $thnDibangun) / $umur) + $pemel;
+            $umurPersen = ($tahunPenilaian - $thnDibangun) / $umur;
         }
-        $nilaiSisaBaru = 0.0;                                            // N36
-        if ($umur > 0 && $thnRenovasi > 0 && $thnDibangun > 0) {
-            $nilaiSisaBaru = (1 - ($thnRenovasi - $thnDibangun) / $umur) + $pemel;
-        }
+        $persenPenyusutan = $umurPersen - $pemel;                        // F39
 
-        // N42 — penyusutan tertimbang; bila tak ada porsi renovasi pakai porsi lama saja.
-        $persenPenyusutan = 1 - (($nilaiSisaLama * $porsiLama) + ($porsiReno * $nilaiSisaBaru));
-
-        $nilaiPasar   = (int) round($rcn * (1 - $persenPenyusutan));     // J53 (faktor lain-lain = 0)
-        $nilaiPasarM2 = $luasTotal > 0 ? (int) round($nilaiPasar / $luasTotal) : 0; // J54
+        $nilaiPasar       = (int) round($rcn * (1 - $persenPenyusutan) * (1 - $lain));     // J42
+        $nilaiPasarM2     = $volumeTotal > 0 ? (int) round($nilaiPasar / $volumeTotal) : 0; // J43
+        $nilaiPasarM2Bulat = $nilaiPasarM2 > 0 ? (int) (floor($nilaiPasarM2 / 100000) * 100000) : 0; // J44
 
         return array_merge($in, [
-            'luas_total'              => $luasTotal,
-            'rcn'                     => $rcn,
-            'nilai_sisa_lama'         => round($nilaiSisaLama, 4),
-            'nilai_sisa_baru'         => round($nilaiSisaBaru, 4),
-            'persen_penyusutan'       => round($persenPenyusutan, 4),
-            'nilai_pasar_bangunan'    => $nilaiPasar,
-            'nilai_pasar_bangunan_m2' => $nilaiPasarM2,
+            'luas_total'                    => $luasTotal,
+            'volume_total'                  => $volumeTotal,
+            'biaya_baru_m2'                 => $biayaM2,
+            'rcn'                           => $rcn,
+            'persen_penyusutan'             => round($persenPenyusutan, 4),
+            'nilai_pasar_bangunan'          => $nilaiPasar,
+            'nilai_pasar_bangunan_m2'       => $nilaiPasarM2,
+            'nilai_pasar_bangunan_m2_bulat' => $nilaiPasarM2Bulat,
         ]);
     }
 }

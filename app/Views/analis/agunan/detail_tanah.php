@@ -59,43 +59,6 @@
                     <label class="lbl">Tanggal Pemeriksaan</label>
                     <input type="date" name="tanggal_pemeriksaan" value="<?= esc($detail['tanggal_pemeriksaan'] ?? '') ?>" class="ipt">
                 </div>
-                <div>
-                    <label class="lbl">Nama Pemegang Hak</label>
-                    <input type="text" name="nama_pemegang_hak" value="<?= esc($detail['nama_pemegang_hak'] ?? '') ?>" class="ipt">
-                </div>
-                <div>
-                    <label class="lbl">No. Telepon Pemegang Hak</label>
-                    <input type="text" name="no_telp_pemegang_hak" value="<?= esc($detail['no_telp_pemegang_hak'] ?? '') ?>" class="ipt">
-                </div>
-                <div>
-                    <label class="lbl">Nomor Sertifikat</label>
-                    <input type="text" name="no_sertifikat" value="<?= esc($detail['no_sertifikat'] ?? '') ?>" class="ipt">
-                </div>
-                <div>
-                    <label class="lbl">Tanggal Sertifikat</label>
-                    <input type="date" name="tanggal_sertifikat" value="<?= esc($detail['tanggal_sertifikat'] ?? '') ?>" class="ipt">
-                </div>
-                <div>
-                    <label class="lbl">Jenis Dokumen</label>
-                    <select name="jenis_dokumen" id="jenisDokumen" class="ipt bg-white">
-                        <option value="">— Pilih —</option>
-                        <option value="SHM" <?= (($detail['jenis_dokumen'] ?? '') === 'SHM') ? 'selected' : '' ?>>SHM</option>
-                        <option value="SHGB" <?= (($detail['jenis_dokumen'] ?? '') === 'SHGB') ? 'selected' : '' ?>>SHGB</option>
-                    </select>
-                </div>
-                <div id="berlakuSdBox" class="<?= (($detail['jenis_dokumen'] ?? '') !== 'SHGB') ? 'hidden' : '' ?>">
-                    <label class="lbl">Berlaku s/d (SHGB)</label>
-                    <input type="date" name="berlaku_sd" value="<?= esc($detail['berlaku_sd'] ?? '') ?>" class="ipt">
-                </div>
-                <div>
-                    <label class="lbl">Hubungan Pemegang Hak</label>
-                    <select name="hubungan_pemegang_hak" class="ipt bg-white">
-                        <option value="">— Pilih —</option>
-                        <?php foreach (['Sendiri','Keluarga','Pihak Ketiga'] as $h): ?>
-                        <option value="<?= $h ?>" <?= (($detail['hubungan_pemegang_hak'] ?? '') === $h) ? 'selected' : '' ?>><?= $h ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
                 <div class="md:col-span-2">
                     <label class="lbl">Nama Jalan / Perumahan</label>
                     <input type="text" name="nama_jalan" value="<?= esc($detail['nama_jalan'] ?? '') ?>" class="ipt">
@@ -140,7 +103,7 @@
 
         <!-- Sertifikat (max 2) -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
-            <h3 class="text-base font-semibold text-gray-800">Data Sertifikat (maks 2)</h3>
+            <h3 class="text-base font-semibold text-gray-800">Data Sertifikat Objek Jaminan</h3>
             <?php for ($i = 0; $i < 2; $i++):
                 $s = $sertifikats[$i] ?? []; ?>
             <div class="border border-gray-200 rounded-lg p-4">
@@ -174,6 +137,19 @@
                         <label class="lbl">Luas Tanah (m²)</label>
                         <input type="number" step="0.01" name="sertifikat[<?= $i ?>][luas_tanah]" value="<?= esc($s['luas_tanah'] ?? 0) ?>" class="ipt text-xs calc-obyek">
                     </div>
+                    <div>
+                        <label class="lbl">No. Telepon Pemegang Hak</label>
+                        <input type="text" name="sertifikat[<?= $i ?>][no_telp_pemegang_hak]" value="<?= esc($s['no_telp_pemegang_hak'] ?? '') ?>" class="ipt text-xs">
+                    </div>
+                    <div>
+                        <label class="lbl">Hubungan Pemegang Hak</label>
+                        <select name="sertifikat[<?= $i ?>][hubungan_pemegang_hak]" class="ipt bg-white text-xs">
+                            <option value="">—</option>
+                            <?php foreach (['Sendiri','Keluarga','Pihak Ketiga'] as $h): ?>
+                            <option value="<?= $h ?>" <?= (($s['hubungan_pemegang_hak'] ?? '') === $h) ? 'selected' : '' ?>><?= $h ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                 </div>
             </div>
             <?php endfor; ?>
@@ -186,7 +162,7 @@
                 <div><label class="lbl">No. PBG</label><input type="text" name="pbg[no_pbg]" value="<?= esc($pbg['no_pbg'] ?? '') ?>" class="ipt"></div>
                 <div><label class="lbl">Nama di PBG</label><input type="text" name="pbg[nama_di_pbg]" value="<?= esc($pbg['nama_di_pbg'] ?? '') ?>" class="ipt"></div>
                 <div><label class="lbl">Tanggal PBG</label><input type="date" name="pbg[tanggal_pbg]" value="<?= esc($pbg['tanggal_pbg'] ?? '') ?>" class="ipt"></div>
-                <div><label class="lbl">Luas Bangunan PBG/PBB (m²)</label><input type="number" step="0.01" name="pbg[luas_bangunan_pbg]" value="<?= esc($pbg['luas_bangunan_pbg'] ?? 0) ?>" class="ipt"></div>
+                <div><label class="lbl">Luas Bangunan PBG/PBB (m²)</label><input type="number" step="0.01" name="pbg[luas_bangunan_pbg]" value="<?= esc($pbg['luas_bangunan_pbg'] ?? 0) ?>" class="ipt calc-obyek"></div>
                 <div><label class="lbl">Luas Bangunan Aktual OTS (m²)</label><input type="number" step="0.01" name="pbg[luas_bangunan_aktual]" value="<?= esc($pbg['luas_bangunan_aktual'] ?? 0) ?>" class="ipt calc-obyek"></div>
                 <div><label class="lbl">Luas Tanah PBG/PBB (m²)</label><input type="number" step="0.01" name="pbg[luas_tanah_pbg]" value="<?= esc($pbg['luas_tanah_pbg'] ?? 0) ?>" class="ipt"></div>
                 <div><label class="lbl">Luas Tanah Sertifikat (m²)</label><input type="number" step="0.01" name="pbg[luas_tanah_sertifikat]" value="<?= esc($pbg['luas_tanah_sertifikat'] ?? 0) ?>" class="ipt"></div>
@@ -251,19 +227,19 @@
                     <tr>
                         <td class="cmp-l">Jarak dengan Objek (m)</td>
                         <?php for ($i = 0; $i < 3; $i++): $p = $pem[$i]; ?>
-                        <td class="cmp-c"><input type="number" step="0.01" name="pembanding[<?= $i ?>][jarak]" value="<?= esc($p['jarak'] ?? 0) ?>" class="ipt text-xs"></td>
+                        <td class="cmp-c"><input type="number" step="0.01" name="pembanding[<?= $i ?>][jarak]" value="<?= esc($p['jarak'] ?? 0) ?>" class="ipt text-xs" <?= $i === 0 ? 'disabled' : '' ?>></td>
                         <?php endfor; ?>
                     </tr>
                     <tr>
                         <td class="cmp-l">Nama yang Dihubungi</td>
                         <?php for ($i = 0; $i < 3; $i++): $p = $pem[$i]; ?>
-                        <td class="cmp-c"><input type="text" name="pembanding[<?= $i ?>][nama_yang_dihubungi]" value="<?= esc($p['nama_yang_dihubungi'] ?? '') ?>" class="ipt text-xs"></td>
+                        <td class="cmp-c"><input type="text" name="pembanding[<?= $i ?>][nama_yang_dihubungi]" value="<?= esc($p['nama_yang_dihubungi'] ?? '') ?>" class="ipt text-xs" <?= $i === 0 ? 'disabled' : '' ?>></td>
                         <?php endfor; ?>
                     </tr>
                     <tr>
                         <td class="cmp-l">No. Telepon</td>
                         <?php for ($i = 0; $i < 3; $i++): $p = $pem[$i]; ?>
-                        <td class="cmp-c"><input type="text" name="pembanding[<?= $i ?>][no_telepon]" value="<?= esc($p['no_telepon'] ?? '') ?>" class="ipt text-xs"></td>
+                        <td class="cmp-c"><input type="text" name="pembanding[<?= $i ?>][no_telepon]" value="<?= esc($p['no_telepon'] ?? '') ?>" class="ipt text-xs" <?= $i === 0 ? 'disabled' : '' ?>></td>
                         <?php endfor; ?>
                     </tr>
                     <tr>
@@ -271,7 +247,7 @@
                         <?php for ($i = 0; $i < 3; $i++): $p = $pem[$i]; ?>
                         <td class="cmp-c">
                             <input type="text" inputmode="numeric" data-ribuan data-target="#_harga_penawaran_<?= $i ?>"
-                                   value="<?= esc($p['harga_penawaran'] ?? '') ?>" placeholder="0" class="ipt text-xs">
+                                   value="<?= esc($p['harga_penawaran'] ?? '') ?>" placeholder="0" class="ipt text-xs" <?= $i === 0 ? 'disabled' : '' ?>>
                             <input type="hidden" name="pembanding[<?= $i ?>][harga_penawaran]" id="_harga_penawaran_<?= $i ?>"
                                    value="<?= esc($p['harga_penawaran'] ?? 0) ?>" class="calc-pembanding">
                         </td>
@@ -285,7 +261,7 @@
                                 <input type="number" step="0.01" inputmode="decimal"
                                        value="<?= $pct($p['discount'] ?? 0) ?>"
                                        data-adj-target="#_disc_<?= $i ?>"
-                                       class="ipt text-xs pr-6 adj-pct">
+                                       class="ipt text-xs pr-6 adj-pct" <?= $i === 0 ? 'disabled' : '' ?>>
                                 <span class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs">%</span>
                                 <input type="hidden" name="pembanding[<?= $i ?>][discount]"
                                        id="_disc_<?= $i ?>" value="<?= esc($p['discount'] ?? 0) ?>">
@@ -426,14 +402,15 @@
                     <!-- ── Bobot & hasil ── -->
                     <tr><td colspan="4" class="cmp-sec">Pembobotan</td></tr>
                     <tr>
-                        <td class="cmp-l">Bobot (0–1)</td>
+                        <td class="cmp-l">Total Adjustment (F65)<span class="frm">= Σ Penyesuaian (10 faktor)</span></td>
                         <td class="cmp-c text-gray-400">—</td>
-                        <?php for ($i = 1; $i < 3; $i++): $p = $pem[$i]; ?>
-                        <td class="cmp-c"><input type="number" step="0.0001" name="pembanding[<?= $i ?>][bobot]" value="<?= $dec($p['bobot'] ?? 0) ?>" class="ipt text-xs calc-pembanding" data-bobot></td>
+                        <?php for ($i = 1; $i < 3; $i++): $p = $pem[$i];
+                            $ta = 0.0; foreach (array_keys($adjFaktor) as $ac) { $ta += (float) ($p[$ac] ?? 0); } ?>
+                        <td class="cmp-c"><input type="text" id="totalAdj_<?= $i ?>" value="<?= $dec($ta) ?>" readonly class="ipt text-xs bg-gray-50 font-mono"></td>
                         <?php endfor; ?>
                     </tr>
                     <tr class="bg-amber-50">
-                        <td class="cmp-l text-amber-700 font-semibold">Nilai Indikasi Tanah/m² (F66)<span class="frm">= Nilai Tanah/m² × (1 + Σ Penyesuaian)</span></td>
+                        <td class="cmp-l text-amber-700 font-semibold">Nilai Indikasi Tanah/m² (F66)<span class="frm">= Nilai Tanah/m² × (1 + Total Adjustment)</span></td>
                         <td class="cmp-c text-gray-400">—</td>
                         <?php for ($i = 1; $i < 3; $i++): $p = $pem[$i]; ?>
                         <td class="cmp-c"><input type="text" id="f66_<?= $i ?>" readonly value="<?= number_format((int)($p['nilai_indikasi_tanah_m2'] ?? 0), 0, ',', '.') ?>" class="ipt text-xs bg-amber-50 font-mono text-amber-800"></td>
@@ -443,18 +420,50 @@
             </table>
             </div>
 
-            <div class="flex flex-wrap items-end gap-4 border-t border-gray-100 pt-3">
+            <!-- ── Pembebanan (Excel sheet Tanah baris 68–74) ── -->
+            <div class="border-t border-gray-100 pt-4 space-y-3">
+                <h4 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Pembebanan</h4>
+                <p class="text-xs text-gray-500">Bobot tiap pembanding (%, mis. 40 &amp; 60) — total harus 100%. Market Value = Bobot × Nilai Indikasi (F66).</p>
+                <div class="overflow-x-auto -mx-2 sm:mx-0">
+                <table class="min-w-full text-xs border border-gray-200 cmp-table">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-700">
+                            <th class="cmp-h text-left w-48">Data Pembanding</th>
+                            <th class="cmp-h">Bobot (%)</th>
+                            <th class="cmp-h">Market Value (Rp)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php for ($i = 1; $i < 3; $i++): $p = $pem[$i]; ?>
+                        <tr>
+                            <td class="cmp-l">Data #<?= $i ?></td>
+                            <td class="cmp-c">
+                                <div class="relative">
+                                    <input type="number" step="0.01" inputmode="decimal"
+                                           value="<?= $pct($p['bobot'] ?? 0) ?>"
+                                           data-bobot-target="#_bobot_<?= $i ?>"
+                                           class="ipt text-xs pr-6 bobot-pct">
+                                    <span class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs">%</span>
+                                    <input type="hidden" name="pembanding[<?= $i ?>][bobot]"
+                                           id="_bobot_<?= $i ?>" value="<?= esc($p['bobot'] ?? 0) ?>">
+                                </div>
+                            </td>
+                            <td class="cmp-c"><input type="text" id="mv_<?= $i ?>" readonly value="0" class="ipt text-xs bg-gray-50 font-mono"></td>
+                        </tr>
+                        <?php endfor; ?>
+                        <tr>
+                            <td class="cmp-l font-semibold">Σ Bobot &amp; Nilai Indikasi (F73)<span class="frm">Σ Bobot harus = 100%</span></td>
+                            <td class="cmp-c"><input type="text" id="sumBobot" readonly value="0" class="ipt text-xs font-mono"></td>
+                            <td class="cmp-c"><input type="text" id="f73" readonly value="0" class="ipt text-xs bg-gray-50 font-mono"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                </div>
                 <div>
-                    <label class="lbl">Σ Bobot</label>
-                    <input type="text" id="sumBobot" readonly value="0" class="ipt text-xs w-24 font-mono">
-                    <p class="frm">= Σ bobot semua pembanding (harus = 1)</p>
+                    <label class="lbl font-semibold text-green-700">Nilai Indikasi Tanah/m² — dibulatkan (F74)</label>
+                    <input type="text" id="f74" readonly value="<?= number_format((int)($detail['nilai_indikasi_tanah'] ?? 0), 0, ',', '.') ?>" class="ipt bg-green-50 font-mono text-green-800 font-semibold max-w-xs">
+                    <p class="frm">= ROUNDDOWN(Σ Market Value ; -5) — dibulatkan ke bawah kelipatan 100.000</p>
                 </div>
-                <div class="flex-1 min-w-[200px]">
-                    <label class="lbl font-semibold text-green-700">Nilai Indikasi Tanah/m² Tertimbang — dibulatkan (F74)</label>
-                    <input type="text" id="f74" readonly value="<?= number_format((int)($detail['nilai_indikasi_tanah'] ?? 0), 0, ',', '.') ?>" class="ipt bg-green-50 font-mono text-green-800 font-semibold">
-                    <p class="frm">= Σ (bobot × F66), dibulatkan ke bawah kelipatan 100.000</p>
-                </div>
-                <p id="bobotWarn" class="text-xs text-red-600 hidden">⚠ Σ bobot harus = 1 (100%) agar nilai tertimbang dipakai.</p>
             </div>
         </div>
 
@@ -463,22 +472,6 @@
         <?php if ($isBangunan): ?>
         <!-- ════════════════ PANEL BANGUNAN ════════════════ -->
         <div class="tab-panel space-y-5 hidden" data-panel="bangunan">
-
-        <!-- Spesifikasi Konstruksi -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
-            <h3 class="text-base font-semibold text-gray-800">Spesifikasi Konstruksi</h3>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                <?php
-                $specFields = [
-                    'konstruksi' => 'Konstruksi', 'lantai' => 'Lantai', 'dinding' => 'Dinding',
-                    'partisi' => 'Partisi', 'langit_langit' => 'Langit-langit', 'pintu' => 'Pintu',
-                    'jendela' => 'Jendela', 'atap' => 'Atap', 'pengecatan' => 'Pengecatan',
-                ];
-                foreach ($specFields as $col => $lbl): ?>
-                <div><label class="lbl"><?= $lbl ?></label><input type="text" name="bangunan[<?= $col ?>]" value="<?= esc($b[$col] ?? '') ?>" class="ipt"></div>
-                <?php endforeach; ?>
-            </div>
-        </div>
 
         <!-- Cost Approach -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
@@ -489,28 +482,77 @@
                 <div><label class="lbl">Luas Lantai 3 (m²)</label><input type="number" step="0.01" name="bangunan[luas_lt3]" value="<?= esc($b['luas_lt3'] ?? 0) ?>" class="ipt calc-bangunan"></div>
                 <div><label class="lbl">Luas Total (m²)</label><input type="number" id="bgnLuasTotal" readonly value="<?= esc($b['luas_total'] ?? 0) ?>" class="ipt bg-gray-50 font-mono"><p class="frm">= Luas Lt1 + Lt2 + Lt3</p></div>
 
-                <div>
-                    <label class="lbl">Biaya Baru/m² — RCN (Rp)</label>
-                    <input type="text" inputmode="numeric" data-ribuan data-target="#bgnBiayaM2"
-                           value="<?= esc($b['biaya_baru_m2'] ?? '') ?>" placeholder="0" class="ipt">
-                    <input type="hidden" name="bangunan[biaya_baru_m2]" id="bgnBiayaM2" value="<?= esc($b['biaya_baru_m2'] ?? 0) ?>" class="calc-bangunan">
+                <div class="md:col-span-2">
+                    <label class="lbl">Biaya Rumah Standar/m² (Rp) — referensi</label>
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#bgnBiayaStandar"
+                           value="<?= esc($b['biaya_standar_m2'] ?? '') ?>" placeholder="0" class="ipt">
+                    <input type="hidden" name="bangunan[biaya_standar_m2]" id="bgnBiayaStandar" value="<?= esc($b['biaya_standar_m2'] ?? 0) ?>">
+                    <p class="frm">Hanya standarisasi — tidak dipakai perhitungan.</p>
                 </div>
+            </div>
+
+            <!-- Biaya Rumah Penyesuaian — Harga Satuan × Volume per lantai (sheet Bangunan) -->
+            <div class="space-y-2">
+                <h4 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Biaya Rumah Penyesuaian</h4>
+                <p class="text-xs text-gray-500">Isi Harga Satuan tiap lantai. Volume = luas lantai (hanya bila Harga Satuan diisi). Jumlah Harga = Harga Satuan × Volume.</p>
+                <div class="overflow-x-auto -mx-2 sm:mx-0">
+                <table class="min-w-full text-xs border border-gray-200 cmp-table">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-700">
+                            <th class="cmp-h text-left w-28">Uraian</th>
+                            <th class="cmp-h">Harga Satuan (Rp)</th>
+                            <th class="cmp-h">Volume (m²)</th>
+                            <th class="cmp-h">Jumlah Harga (Rp)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php for ($i = 1; $i <= 3; $i++): ?>
+                        <tr>
+                            <td class="cmp-l">Lantai <?= $i ?></td>
+                            <td class="cmp-c">
+                                <input type="text" inputmode="numeric" data-ribuan data-target="#bgnHargaSatuan<?= $i ?>"
+                                       value="<?= esc($b['harga_satuan_lt' . $i] ?? '') ?>" placeholder="0" class="ipt text-xs">
+                                <input type="hidden" name="bangunan[harga_satuan_lt<?= $i ?>]" id="bgnHargaSatuan<?= $i ?>"
+                                       value="<?= esc($b['harga_satuan_lt' . $i] ?? 0) ?>" class="calc-bangunan">
+                            </td>
+                            <td class="cmp-c"><input type="text" id="bgnVolume<?= $i ?>" readonly value="0" class="ipt text-xs bg-gray-50 font-mono"></td>
+                            <td class="cmp-c"><input type="text" id="bgnJumlah<?= $i ?>" readonly value="0" class="ipt text-xs bg-gray-50 font-mono"></td>
+                        </tr>
+                        <?php endfor; ?>
+                        <tr>
+                            <td class="cmp-l font-semibold">Jumlah</td>
+                            <td class="cmp-c text-center text-gray-400">—</td>
+                            <td class="cmp-c"><input type="text" id="bgnVolumeTotal" readonly value="0" class="ipt text-xs font-mono"></td>
+                            <td class="cmp-c"><input type="text" id="bgnGrandTotal" readonly value="0" class="ipt text-xs bg-gray-50 font-mono"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div><label class="lbl">Harga / m² (Rp)</label><input type="text" id="bgnHargaM2" readonly value="0" class="ipt bg-gray-50 font-mono"><p class="frm">= Jumlah ÷ Volume Total</p></div>
+                    <div>
+                        <label class="lbl">Dibulatkan / m² (Rp)</label>
+                        <input type="text" id="bgnHargaM2Bulat" readonly value="<?= number_format((int)($b['biaya_baru_m2'] ?? 0), 0, ',', '.') ?>" class="ipt bg-gray-50 font-mono">
+                        <p class="frm">= ROUND(Harga/m²)</p>
+                        <input type="hidden" name="bangunan[biaya_baru_m2]" id="bgnBiayaM2" value="<?= esc($b['biaya_baru_m2'] ?? 0) ?>">
+                    </div>
+                    <div><label class="lbl">Biaya Pengganti Baru — RCN (Rp)</label><input type="text" id="bgnRcn" readonly value="<?= number_format((int)($b['rcn'] ?? 0), 0, ',', '.') ?>" class="ipt bg-gray-50 font-mono"><p class="frm">= Dibulatkan/m² × Volume Total</p></div>
+                </div>
+            </div>
+
+            <!-- Penyusutan & hasil -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div><label class="lbl">Umur Ekonomis (th)</label><input type="number" name="bangunan[umur_ekonomis]" value="<?= esc($b['umur_ekonomis'] ?? 0) ?>" class="ipt calc-bangunan"></div>
                 <div><label class="lbl">Tahun Dibangun</label><input type="number" name="bangunan[tahun_dibangun]" value="<?= esc($b['tahun_dibangun'] ?? '') ?>" placeholder="cth 2010" class="ipt calc-bangunan"></div>
-                <div><label class="lbl">Tahun Renovasi</label><input type="number" name="bangunan[tahun_renovasi]" value="<?= esc($b['tahun_renovasi'] ?? '') ?>" placeholder="cth 2017" class="ipt calc-bangunan"></div>
-
                 <div><label class="lbl">% Pemeliharaan (0–1)</label><input type="number" step="0.0001" name="bangunan[persen_pemeliharaan]" value="<?= esc($b['persen_pemeliharaan'] ?? 0) ?>" class="ipt calc-bangunan"></div>
-                <div><label class="lbl">Porsi Luas Lama (0–1)</label><input type="number" step="0.0001" name="bangunan[persen_luas_lama]" value="<?= esc($b['persen_luas_lama'] ?? 0) ?>" class="ipt calc-bangunan"></div>
-                <div><label class="lbl">Porsi Luas Renovasi (0–1)</label><input type="number" step="0.0001" name="bangunan[persen_luas_renovasi]" value="<?= esc($b['persen_luas_renovasi'] ?? 0) ?>" class="ipt calc-bangunan"></div>
-                <div></div>
+                <div><label class="lbl">% Lain-Lain (0–1)</label><input type="number" step="0.0001" name="bangunan[persen_lain]" value="<?= esc($b['persen_lain'] ?? 0) ?>" class="ipt calc-bangunan"></div>
 
-                <div><label class="lbl">RCN (Rp)</label><input type="text" id="bgnRcn" readonly value="<?= number_format((int)($b['rcn'] ?? 0), 0, ',', '.') ?>" class="ipt bg-gray-50 font-mono"><p class="frm">= Biaya Baru/m² × Luas Total</p></div>
-                <div><label class="lbl">Nilai Sisa Lama</label><input type="text" id="bgnSisaLama" readonly value="<?= esc($b['nilai_sisa_lama'] ?? 0) ?>" class="ipt bg-gray-50 font-mono"><p class="frm">= (1 − (Thn Survey − Thn Dibangun) ÷ Umur) + % Pemeliharaan</p></div>
-                <div><label class="lbl">Nilai Sisa Baru</label><input type="text" id="bgnSisaBaru" readonly value="<?= esc($b['nilai_sisa_baru'] ?? 0) ?>" class="ipt bg-gray-50 font-mono"><p class="frm">= (1 − (Thn Renovasi − Thn Dibangun) ÷ Umur) + % Pemeliharaan</p></div>
-                <div><label class="lbl">% Penyusutan</label><input type="text" id="bgnPenyusutan" readonly value="<?= esc($b['persen_penyusutan'] ?? 0) ?>" class="ipt bg-gray-50 font-mono"><p class="frm">= 1 − ((Sisa Lama × Porsi Lama) + (Porsi Renovasi × Sisa Baru))</p></div>
+                <div><label class="lbl">Umur (%)</label><input type="text" id="bgnUmurPersen" readonly value="<?= esc($b['umur_persen'] ?? 0) ?>" class="ipt bg-gray-50 font-mono"><p class="frm">= (Thn Survey − Thn Dibangun) ÷ Umur</p></div>
+                <div><label class="lbl">% Penyusutan</label><input type="text" id="bgnPenyusutan" readonly value="<?= esc($b['persen_penyusutan'] ?? 0) ?>" class="ipt bg-gray-50 font-mono"><p class="frm">= Umur (%) − % Pemeliharaan</p></div>
+                <div class="md:col-span-2"><label class="lbl font-semibold text-amber-700">Nilai Pasar Bangunan (J42)</label><input type="text" id="bgnNilaiPasar" readonly value="<?= number_format((int)($b['nilai_pasar_bangunan'] ?? 0), 0, ',', '.') ?>" class="ipt bg-amber-50 font-mono text-amber-800 font-semibold"><p class="frm">= RCN × (1 − % Penyusutan) × (1 − % Lain-Lain)</p></div>
 
-                <div class="md:col-span-2"><label class="lbl font-semibold text-amber-700">Nilai Pasar Bangunan (Rp)</label><input type="text" id="bgnNilaiPasar" readonly value="<?= number_format((int)($b['nilai_pasar_bangunan'] ?? 0), 0, ',', '.') ?>" class="ipt bg-amber-50 font-mono text-amber-800 font-semibold"><p class="frm">= RCN × (1 − % Penyusutan)</p></div>
-                <div class="md:col-span-2"><label class="lbl font-semibold text-green-700">Nilai Pasar Bangunan/m² (J54)</label><input type="text" id="bgnNilaiPasarM2" readonly value="<?= number_format((int)($b['nilai_pasar_bangunan_m2'] ?? 0), 0, ',', '.') ?>" class="ipt bg-green-50 font-mono text-green-800 font-semibold"><p class="frm">= Nilai Pasar Bangunan ÷ Luas Total</p></div>
+                <div class="md:col-span-2"><label class="lbl">Nilai Bangunan/m² (J43)</label><input type="text" id="bgnNilaiPasarM2" readonly value="<?= number_format((int)($b['nilai_pasar_bangunan_m2'] ?? 0), 0, ',', '.') ?>" class="ipt bg-gray-50 font-mono"><p class="frm">= Nilai Pasar Bangunan ÷ Volume Total</p></div>
+                <div class="md:col-span-2"><label class="lbl font-semibold text-green-700">Nilai Bangunan/m² — dibulatkan (J44)</label><input type="text" id="bgnNilaiPasarM2Bulat" readonly value="<?= number_format((int)($b['nilai_pasar_bangunan_m2_bulat'] ?? 0), 0, ',', '.') ?>" class="ipt bg-green-50 font-mono text-green-800 font-semibold"><p class="frm">= ROUNDDOWN(Nilai Bangunan/m² ; −5) — kelipatan 100.000</p></div>
             </div>
         </div>
 
@@ -665,10 +707,10 @@
         });
     });
 
-    // ── Pembanding → pembobotan (F66 per pembanding, F74 tertimbang) ──
+    // ── Pembanding → indikasi (F66 per pembanding) & pembebanan (F73/F74 tertimbang) ──
     function recalcPembobotan() {
         var thn = tahunPenilaian();
-        var sumBobot = 0, tertimbang = 0;
+        var sumBobot = 0, tertimbang = 0; // tertimbang = Σ Market Value (F73)
         for (var i = 1; i < 3; i++) { // hanya pembanding (urutan 1 & 2); obyek (0) tidak dibobot
             var harga    = vp(i, 'harga_penawaran');
             var disc     = vp(i, 'discount');
@@ -685,7 +727,7 @@
 
             var totalAdj = 0;
             ADJ.forEach(function(a) { totalAdj += vp(i, a); });
-            var f66 = Math.round(nilaiTnhM2 * (1 + totalAdj));
+            var f66 = Math.round(nilaiTnhM2 * (1 + totalAdj)); // Nilai Indikasi pembanding
 
             var setRO = function(id, val) { var el = document.getElementById(id); if (el) el.value = fmt(val); };
             setRO('f42_' + i, indikasiProperti);
@@ -697,24 +739,37 @@
             var f66El = document.getElementById('f66_' + i);
             if (f66El) f66El.value = fmt(f66);
 
+            // F65 Total Adjustment — informatif (readonly).
+            var taEl = document.getElementById('totalAdj_' + i);
+            if (taEl) taEl.value = totalAdj.toFixed(4).replace(/\.?0+$/, '') || '0';
+
+            // Pembebanan: Bobot manual (pecahan 0–1) → Market Value = Bobot × F66.
             var bobot = vp(i, 'bobot');
+            var mv    = Math.round(bobot * f66);
+            var mvEl  = document.getElementById('mv_' + i);
+            if (mvEl) mvEl.value = fmt(mv);
+
             sumBobot   += bobot;
-            tertimbang += bobot * f66;
+            tertimbang += mv;
         }
 
+        // Σ Bobot ditampilkan sebagai persen; tandai merah bila ≠ 100%.
         var sb = document.getElementById('sumBobot');
-        if (sb) sb.value = sumBobot.toFixed(4).replace(/\.?0+$/, '');
+        if (sb) {
+            sb.value = (sumBobot * 100).toFixed(2).replace(/\.?0+$/, '') + '%';
+            var ok = Math.abs(sumBobot - 1) < 0.0001;
+            sb.style.color = ok ? '#15803d' : '#dc2626';
+        }
 
-        var valid = Math.abs(sumBobot - 1) < 0.0001;
-        var warn  = document.getElementById('bobotWarn');
-        if (warn) warn.classList.toggle('hidden', valid || sumBobot === 0);
+        var f73El = document.getElementById('f73');
+        if (f73El) f73El.value = fmt(tertimbang);
 
         var f74 = tertimbang > 0 ? Math.floor(tertimbang / 100000) * 100000 : 0;
         var f74El = document.getElementById('f74');
         if (f74El) f74El.value = fmt(f74);
 
-        // Push ke nilai indikasi tanah (kesimpulan) bila bobot valid
-        if (valid && f74 > 0) {
+        // Push ke nilai indikasi tanah (kesimpulan) bila menghasilkan nilai.
+        if (f74 > 0) {
             var disp = document.getElementById('nilaiTanahDisplay');
             if (disp) { disp.value = String(f74); window.ribuan_default(disp); } // sync hidden + trigger recalcTaksasi
         }
@@ -725,45 +780,66 @@
         var sumLT = 0;
         document.querySelectorAll('input[name^="sertifikat["][name$="[luas_tanah]"]')
             .forEach(function(el) { sumLT += parseFloat(el.value) || 0; });
+        var luasBgnPbg = vn('pbg[luas_bangunan_pbg]');
         var ots = vn('pbg[luas_bangunan_aktual]');
         var set = function(id, val) { var el = document.getElementById(id); if (el) el.value = val; };
         if (sumLT > 0) { set('obyekLuasTanah', sumLT); set('luasTanah', sumLT); }
-        if (ots   > 0) { set('obyekLuasBangunan', ots); set('luasBangunan', ots); }
+        if (luasBgnPbg > 0) { set('obyekLuasBangunan', luasBgnPbg); } // Luas Bangunan obyek = Luas Bangunan PBG/PBB
+        if (ots > 0) { set('luasBangunan', ots); }                    // Kesimpulan tetap dari OTS aktual
         recalcTaksasi();
     }
 
-    // ── Bangunan → cost approach ───────────────────────────────
+    // ── Bangunan → cost approach (sheet Bangunan) ──────────────
     function recalcCostApproach() {
         var thn = tahunPenilaian();
-        var luasTotal = vn('bangunan[luas_lt1]') + vn('bangunan[luas_lt2]') + vn('bangunan[luas_lt3]');
-        var ltEl = document.getElementById('bgnLuasTotal'); if (ltEl) ltEl.value = luasTotal;
+        var set = function(id, val) { var el = document.getElementById(id); if (el) el.value = val; };
 
-        var biaya = v('bgnBiayaM2');
+        // Per lantai: Volume = luas lantai bila Harga Satuan > 0, else 0; Jumlah = Harga × Volume.
+        var luasTotal = 0, volumeTotal = 0, grandTotal = 0;
+        for (var i = 1; i <= 3; i++) {
+            var luas   = vn('bangunan[luas_lt' + i + ']');
+            var harga  = v('bgnHargaSatuan' + i);
+            var volume = harga > 0 ? luas : 0;
+            var jumlah = harga * volume;
+            luasTotal   += luas;
+            volumeTotal += volume;
+            grandTotal  += jumlah;
+            set('bgnVolume' + i, volume ? volume.toLocaleString('id-ID') : '0');
+            set('bgnJumlah' + i, fmt(jumlah));
+        }
+        set('bgnLuasTotal', luasTotal);
+        set('bgnVolumeTotal', volumeTotal ? volumeTotal.toLocaleString('id-ID') : '0');
+        set('bgnGrandTotal', fmt(grandTotal));
+
+        var hargaM2 = volumeTotal > 0 ? grandTotal / volumeTotal : 0;   // J29
+        var biaya   = Math.round(hargaM2);                              // J30 → biaya_baru_m2
+        set('bgnHargaM2', fmt(hargaM2));
+        set('bgnHargaM2Bulat', fmt(biaya));
+        var biayaHidden = document.getElementById('bgnBiayaM2'); if (biayaHidden) biayaHidden.value = biaya;
+
+        var rcn = Math.round(biaya * volumeTotal);                      // J31
+
         var umur  = vn('bangunan[umur_ekonomis]');
         var pemel = vn('bangunan[persen_pemeliharaan]');
+        var lain  = vn('bangunan[persen_lain]');
         var dibangun = vn('bangunan[tahun_dibangun]');
-        var renov    = vn('bangunan[tahun_renovasi]');
-        var porsiLama = vn('bangunan[persen_luas_lama]');
-        var porsiReno = vn('bangunan[persen_luas_renovasi]');
 
-        var rcn = Math.round(biaya * luasTotal);
-        var sisaLama = (umur > 0 && dibangun > 0) ? (1 - (thn - dibangun) / umur) + pemel : 0;
-        var sisaBaru = (umur > 0 && renov > 0 && dibangun > 0) ? (1 - (renov - dibangun) / umur) + pemel : 0;
-        var penyusutan = 1 - ((sisaLama * porsiLama) + (porsiReno * sisaBaru));
-        var nilaiPasar = Math.round(rcn * (1 - penyusutan));
-        var nilaiPasarM2 = luasTotal > 0 ? Math.round(nilaiPasar / luasTotal) : 0;
+        var umurPersen = (umur > 0 && dibangun > 0) ? (thn - dibangun) / umur : 0;
+        var penyusutan = umurPersen - pemel;
+        var nilaiPasar = Math.round(rcn * (1 - penyusutan) * (1 - lain));
+        var nilaiPasarM2 = volumeTotal > 0 ? Math.round(nilaiPasar / volumeTotal) : 0;
+        var nilaiPasarM2Bulat = nilaiPasarM2 > 0 ? Math.floor(nilaiPasarM2 / 100000) * 100000 : 0;
 
-        var set = function(id, val) { var el = document.getElementById(id); if (el) el.value = val; };
         set('bgnRcn', fmt(rcn));
-        set('bgnSisaLama', sisaLama.toFixed(4));
-        set('bgnSisaBaru', sisaBaru.toFixed(4));
+        set('bgnUmurPersen', umurPersen.toFixed(4));
         set('bgnPenyusutan', penyusutan.toFixed(4));
         set('bgnNilaiPasar', fmt(nilaiPasar));
         set('bgnNilaiPasarM2', fmt(nilaiPasarM2));
+        set('bgnNilaiPasarM2Bulat', fmt(nilaiPasarM2Bulat));
 
-        if (nilaiPasarM2 > 0) {
+        if (nilaiPasarM2Bulat > 0) {
             var disp = document.getElementById('nilaiBangunanDisplay');
-            if (disp) { disp.value = String(nilaiPasarM2); window.ribuan_default(disp); }
+            if (disp) { disp.value = String(nilaiPasarM2Bulat); window.ribuan_default(disp); }
         }
     }
 
@@ -802,6 +878,14 @@
             recalcPembobotan();
         });
     });
+    // Pembebanan: input bobot persen (mis. 40) → sinkron ke hidden pecahan (0.4) lalu recalc.
+    document.querySelectorAll('.bobot-pct').forEach(function(el) {
+        el.addEventListener('input', function() {
+            var hid = document.querySelector(this.dataset.bobotTarget);
+            if (hid) hid.value = (parseFloat(this.value) || 0) / 100;
+            recalcPembobotan();
+        });
+    });
     // Foto pembanding: preview langsung saat file dipilih.
     document.querySelectorAll('.foto-input').forEach(function(el) {
         el.addEventListener('change', function() {
@@ -817,11 +901,6 @@
 
     document.querySelectorAll('.calc-bangunan').forEach(function(el) { el.addEventListener('input', recalcCostApproach); });
     document.querySelectorAll('.calc-obyek').forEach(function(el) { el.addEventListener('input', recalcObyekLuas); });
-
-    document.getElementById('jenisDokumen')?.addEventListener('change', function() {
-        var box = document.getElementById('berlakuSdBox');
-        if (box) box.classList.toggle('hidden', this.value !== 'SHGB');
-    });
 
     // Init (urutan: pembanding & bangunan dulu agar nilai indikasi terisi, lalu taksasi)
     recalcObyekLuas();
