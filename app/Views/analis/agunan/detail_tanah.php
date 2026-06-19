@@ -406,7 +406,12 @@
                         <td class="cmp-c text-gray-400">—</td>
                         <?php for ($i = 1; $i < 3; $i++): $p = $pem[$i];
                             $ta = 0.0; foreach (array_keys($adjFaktor) as $ac) { $ta += (float) ($p[$ac] ?? 0); } ?>
-                        <td class="cmp-c"><input type="text" id="totalAdj_<?= $i ?>" value="<?= $dec($ta) ?>" readonly class="ipt text-xs bg-gray-50 font-mono"></td>
+                        <td class="cmp-c">
+                            <div class="relative">
+                                <input type="text" id="totalAdj_<?= $i ?>" value="<?= $pct($ta) ?>" readonly class="ipt text-xs pr-6 bg-gray-50 font-mono">
+                                <span class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs">%</span>
+                            </div>
+                        </td>
                         <?php endfor; ?>
                     </tr>
                     <tr class="bg-amber-50">
@@ -547,8 +552,8 @@
                 <div><label class="lbl">% Pemeliharaan (0–1)</label><input type="number" step="0.0001" name="bangunan[persen_pemeliharaan]" value="<?= esc($b['persen_pemeliharaan'] ?? 0) ?>" class="ipt calc-bangunan"></div>
                 <div><label class="lbl">% Lain-Lain (0–1)</label><input type="number" step="0.0001" name="bangunan[persen_lain]" value="<?= esc($b['persen_lain'] ?? 0) ?>" class="ipt calc-bangunan"></div>
 
-                <div><label class="lbl">Umur (%)</label><input type="text" id="bgnUmurPersen" readonly value="<?= esc($b['umur_persen'] ?? 0) ?>" class="ipt bg-gray-50 font-mono"><p class="frm">= (Thn Survey − Thn Dibangun) ÷ Umur</p></div>
-                <div><label class="lbl">% Penyusutan</label><input type="text" id="bgnPenyusutan" readonly value="<?= esc($b['persen_penyusutan'] ?? 0) ?>" class="ipt bg-gray-50 font-mono"><p class="frm">= Umur (%) − % Pemeliharaan</p></div>
+                <div><label class="lbl">Umur (%)</label><input type="text" id="bgnUmurPersen" readonly value="<?= $pct($b['umur_persen'] ?? 0) ?>%" class="ipt bg-gray-50 font-mono"><p class="frm">= (Thn Survey − Thn Dibangun) ÷ Umur</p></div>
+                <div><label class="lbl">% Penyusutan</label><input type="text" id="bgnPenyusutan" readonly value="<?= $pct($b['persen_penyusutan'] ?? 0) ?>%" class="ipt bg-gray-50 font-mono"><p class="frm">= Umur (%) − % Pemeliharaan</p></div>
                 <div class="md:col-span-2"><label class="lbl font-semibold text-amber-700">Nilai Pasar Bangunan (J42)</label><input type="text" id="bgnNilaiPasar" readonly value="<?= number_format((int)($b['nilai_pasar_bangunan'] ?? 0), 0, ',', '.') ?>" class="ipt bg-amber-50 font-mono text-amber-800 font-semibold"><p class="frm">= RCN × (1 − % Penyusutan) × (1 − % Lain-Lain)</p></div>
 
                 <div class="md:col-span-2"><label class="lbl">Nilai Bangunan/m² (J43)</label><input type="text" id="bgnNilaiPasarM2" readonly value="<?= number_format((int)($b['nilai_pasar_bangunan_m2'] ?? 0), 0, ',', '.') ?>" class="ipt bg-gray-50 font-mono"><p class="frm">= Nilai Pasar Bangunan ÷ Volume Total</p></div>
@@ -575,7 +580,7 @@
                 <div><label class="lbl">Pelaksana / Analis</label><input type="text" name="batj[pelaksana_analis]" value="<?= esc($ba['pelaksana_analis'] ?? '') ?>" class="ipt"></div>
                 <div><label class="lbl">Kepala Unit</label><input type="text" name="batj[kepala_unit]" value="<?= esc($ba['kepala_unit'] ?? '') ?>" class="ipt"></div>
                 <div><label class="lbl">Pendamping</label><input type="text" name="batj[pendamping]" value="<?= esc($ba['pendamping'] ?? '') ?>" class="ipt"></div>
-                <div><label class="lbl">Hubungan Pemilik</label><input type="text" name="batj[hubungan_pemilik]" value="<?= esc($ba['hubungan_pemilik'] ?? '') ?>" class="ipt"></div>
+                <div><label class="lbl">Hubungan Pemilik Hak</label><input type="text" name="batj[hubungan_pemilik]" value="<?= esc($ba['hubungan_pemilik'] ?? '') ?>" class="ipt"></div>
                 <div><label class="lbl">Tujuan Fasilitas</label><input type="text" name="batj[tujuan_fasilitas]" value="<?= esc($ba['tujuan_fasilitas'] ?? '') ?>" class="ipt"></div>
                 <div><label class="lbl">No. Surat Permohonan</label><input type="text" name="batj[no_surat_permohonan]" value="<?= esc($ba['no_surat_permohonan'] ?? '') ?>" class="ipt"></div>
                 <div><label class="lbl">Tanggal Surat</label><input type="date" name="batj[tgl_surat]" value="<?= esc($ba['tgl_surat'] ?? '') ?>" class="ipt"></div>
@@ -596,7 +601,7 @@
                 </div>
                 <div>
                     <label class="lbl">Nilai Indikasi Tanah per m² (Rp) — auto dari pembobotan</label>
-                    <input type="text" inputmode="numeric" data-ribuan data-target="#nilaiTanah" id="nilaiTanahDisplay"
+                    <input type="text" inputmode="numeric" data-ribuan data-target="#nilaiTanah" id="nilaiTanahDisplay" readonly
                            value="<?= esc($detail['nilai_indikasi_tanah'] ?? '') ?>" placeholder="0" class="ipt">
                     <input type="hidden" name="nilai_indikasi_tanah" id="nilaiTanah"
                            value="<?= esc($detail['nilai_indikasi_tanah'] ?? 0) ?>" class="calc-taksasi">
@@ -688,6 +693,11 @@
     function vn(name) { var el = document.querySelector('[name="' + name + '"]'); return el ? (parseFloat(el.value) || 0) : 0; }
     function vp(i, field) { var el = document.querySelector('[name="pembanding[' + i + '][' + field + ']"]'); return el ? (parseFloat(el.value) || 0) : 0; }
     function fmt(n) { return Math.round(n).toLocaleString('id-ID'); }
+    // pecahan 0–1 (mis. 0.5) → tampil persen rapi (mis. "50%")
+    function pctFmt(frac) {
+        var s = ((parseFloat(frac) || 0) * 100).toFixed(2).replace(/\.?0+$/, '');
+        return (s === '' || s === '-0' ? '0' : s) + '%';
+    }
 
     function tahunPenilaian() {
         var t = document.getElementById('tanggalSurvey');
@@ -741,7 +751,7 @@
 
             // F65 Total Adjustment — informatif (readonly).
             var taEl = document.getElementById('totalAdj_' + i);
-            if (taEl) taEl.value = totalAdj.toFixed(4).replace(/\.?0+$/, '') || '0';
+            if (taEl) taEl.value = (totalAdj * 100).toFixed(2).replace(/\.?0+$/, '') || '0';
 
             // Pembebanan: Bobot manual (pecahan 0–1) → Market Value = Bobot × F66.
             var bobot = vp(i, 'bobot');
@@ -831,8 +841,8 @@
         var nilaiPasarM2Bulat = nilaiPasarM2 > 0 ? Math.floor(nilaiPasarM2 / 100000) * 100000 : 0;
 
         set('bgnRcn', fmt(rcn));
-        set('bgnUmurPersen', umurPersen.toFixed(4));
-        set('bgnPenyusutan', penyusutan.toFixed(4));
+        set('bgnUmurPersen', pctFmt(umurPersen));
+        set('bgnPenyusutan', pctFmt(penyusutan));
         set('bgnNilaiPasar', fmt(nilaiPasar));
         set('bgnNilaiPasarM2', fmt(nilaiPasarM2));
         set('bgnNilaiPasarM2Bulat', fmt(nilaiPasarM2Bulat));

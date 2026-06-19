@@ -53,6 +53,7 @@ class Mak extends BaseController
 
         $kunjungan  = (new AnalisaKunjunganModel())->findByPengajuan($pengajuanId);
         $plafondRek = $kunjungan ? (int) $kunjungan['plafond_rekomendasi'] : 0;
+        $tenorRek   = $kunjungan ? (int) $kunjungan['tenor_rekomendasi'] : 0;
 
         $data = [
             'pengajuan_id'             => $pengajuanId,
@@ -60,6 +61,7 @@ class Mak extends BaseController
             'rekomendasi_analis'       => $this->request->getPost('rekomendasi_analis'),
             'catatan_syarat'           => $this->request->getPost('catatan_syarat'),
             'plafond_direkomendasikan' => (int) $this->request->getPost('plafond_direkomendasikan') ?: $plafondRek,
+            'tenor_rekomendasi'        => (int) $this->request->getPost('tenor_rekomendasi') ?: $tenorRek,
             'status'                   => 'draft',
         ];
 

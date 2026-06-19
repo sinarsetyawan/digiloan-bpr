@@ -179,6 +179,18 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
         </div>
 
         <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Tenor Direkomendasikan (bulan)</label>
+            <div class="relative">
+                <input type="number" name="tenor_rekomendasi" min="0" step="1"
+                       value="<?= esc($mak['tenor_rekomendasi'] ?? $kunjungan['tenor_rekomendasi'] ?? '') ?>"
+                       <?= $readonly ? 'readonly' : '' ?>
+                       placeholder="0" class="w-full pl-3 pr-12 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:border-primary-500 <?= $isSales ? 'bg-gray-50' : '' ?>">
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none">bulan</span>
+            </div>
+            <p class="text-xs text-gray-400 mt-1">Default dari tenor rekomendasi Lembar 2. Bisa disesuaikan.</p>
+        </div>
+
+        <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Rekomendasi Analis <span class="text-red-500">*</span></label>
             <textarea name="rekomendasi_analis" rows="5" required placeholder="Tuliskan rekomendasi dan pertimbangan Anda secara lengkap..."
                       <?= $isSales ? 'readonly' : '' ?>

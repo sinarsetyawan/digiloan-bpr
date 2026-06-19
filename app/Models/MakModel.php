@@ -13,7 +13,7 @@ class MakModel extends Model
     protected $allowedFields = [
         'pengajuan_id', 'analis_id',
         'rekomendasi_analis', 'catatan_syarat',
-        'plafond_direkomendasikan', 'status', 'submitted_at',
+        'plafond_direkomendasikan', 'tenor_rekomendasi', 'status', 'submitted_at',
     ];
 
     public function findByPengajuan(int $pengajuanId): ?array
