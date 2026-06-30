@@ -26,6 +26,7 @@ class PengajuanModel extends Model
     public const STATUS_PROSPEK = [
         'DRAFT', 'PROSPEK', 'NEW_SUBMISSION', 'UNDER_REVIEW',
         'NEED_REVISION', 'READY_TO_RECOMMEND', 'RECOMMENDED', 'RETURN_TO_ANALYST',
+        'HO_ADMIN_REVIEW', 'HO_REVIEWER_REVIEW', 'HO_RISK_REVIEW', 'HO_BISNIS_REVIEW',
     ];
 
     protected $validationRules = [

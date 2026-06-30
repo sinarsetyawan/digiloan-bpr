@@ -84,6 +84,10 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
         $routes->get('parameter',         'Parameter::index');
         $routes->post('parameter/update', 'Parameter::update');
 
+        // Konfigurasi Modul Review (Kualitas Analisa)
+        $routes->get('review-modul',       'ReviewModul::index');
+        $routes->post('review-modul/save', 'ReviewModul::save');
+
         // Audit Trail
         $routes->get('audit-trail', 'AuditTrail::index');
     });
@@ -120,7 +124,7 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
     // LEMBAR ANALISA — view only (analis, admin, pimpinan, sales)
     // Didefinisikan SEBELUM grup analis agar first-match menang
     // ══════════════════════════════════════════════════════════
-    $routes->group('analis', ['filter' => 'role:analis,admin,pimpinan,sales', 'namespace' => 'App\Controllers\Analis'], function (RouteCollection $routes) {
+    $routes->group('analis', ['filter' => 'role:analis,admin,pimpinan,sales,reviewer,pejabat_risk,pejabat_bisnis', 'namespace' => 'App\Controllers\Analis'], function (RouteCollection $routes) {
         $routes->get('keuangan/(:segment)',         'AnalisaKeuangan::index/$1');
         $routes->get('kunjungan/(:segment)',        'AnalisaKunjungan::index/$1');
         $routes->get('agunan/(:segment)',           'Agunan::index/$1');
@@ -178,5 +182,31 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
 
         // Riwayat pengajuan (read-only)
         $routes->get('riwayat',                           'Riwayat::index');
+    });
+
+    // ══════════════════════════════════════════════════════════
+    // OTORISASI BERJENJANG KANTOR PUSAT — Admin → Reviewer → Risk → Bisnis
+    // ══════════════════════════════════════════════════════════
+    $routes->group('', ['namespace' => 'App\Controllers\HeadOffice'], function (RouteCollection $routes) {
+
+        // Jenjang 1: Admin (Kantor Pusat)
+        $routes->get('ho/admin',                   'AdminReview::index',    ['filter' => 'role:admin']);
+        $routes->get('ho/admin/view/(:segment)',   'AdminReview::view/$1',  ['filter' => 'role:admin']);
+        $routes->post('ho/admin/proses/(:segment)','AdminReview::proses/$1',['filter' => 'role:admin']);
+
+        // Jenjang 2: Reviewer
+        $routes->get('ho/reviewer',                   'ReviewerReview::index',    ['filter' => 'role:reviewer,admin']);
+        $routes->get('ho/reviewer/view/(:segment)',   'ReviewerReview::view/$1',  ['filter' => 'role:reviewer,admin']);
+        $routes->post('ho/reviewer/proses/(:segment)','ReviewerReview::proses/$1',['filter' => 'role:reviewer,admin']);
+
+        // Jenjang 3: Pejabat Risk
+        $routes->get('ho/risk',                   'RiskReview::index',    ['filter' => 'role:pejabat_risk,admin']);
+        $routes->get('ho/risk/view/(:segment)',   'RiskReview::view/$1',  ['filter' => 'role:pejabat_risk,admin']);
+        $routes->post('ho/risk/proses/(:segment)','RiskReview::proses/$1',['filter' => 'role:pejabat_risk,admin']);
+
+        // Jenjang 4: Pejabat Bisnis
+        $routes->get('ho/bisnis',                   'BisnisReview::index',    ['filter' => 'role:pejabat_bisnis,admin']);
+        $routes->get('ho/bisnis/view/(:segment)',   'BisnisReview::view/$1',  ['filter' => 'role:pejabat_bisnis,admin']);
+        $routes->post('ho/bisnis/proses/(:segment)','BisnisReview::proses/$1',['filter' => 'role:pejabat_bisnis,admin']);
     });
 });

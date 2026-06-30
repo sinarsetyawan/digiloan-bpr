@@ -58,8 +58,8 @@ class Users extends BaseController
             'email'        => 'required|valid_email|is_unique[users.email]',
             'password'     => 'required|min_length[6]',
             'nama_lengkap' => 'required|max_length[200]',
-            'role'         => 'required|in_list[sales,analis,pimpinan,admin]',
-            'cabang_id'    => 'required|integer',
+            'role'         => 'required|in_list[sales,analis,pimpinan,admin,reviewer,pejabat_risk,pejabat_bisnis]',
+            'cabang_id'    => 'permit_empty|integer',
         ];
 
         if (! $this->validate($rules)) {
@@ -72,7 +72,7 @@ class Users extends BaseController
             'password'       => password_hash($this->request->getPost('password'), PASSWORD_BCRYPT),
             'nama_lengkap'   => $this->request->getPost('nama_lengkap'),
             'role'           => $this->request->getPost('role'),
-            'cabang_id'      => $this->request->getPost('cabang_id'),
+            'cabang_id'      => $this->request->getPost('cabang_id') ?: null,
             'is_active'      => (int) $this->request->getPost('is_active'),
             'is_blacklisted' => 0,
         ];
@@ -111,8 +111,8 @@ class Users extends BaseController
         $rules = [
             'email'        => "required|valid_email|is_unique[users.email,id,{$id}]",
             'nama_lengkap' => 'required|max_length[200]',
-            'role'         => 'required|in_list[sales,analis,pimpinan,admin]',
-            'cabang_id'    => 'required|integer',
+            'role'         => 'required|in_list[sales,analis,pimpinan,admin,reviewer,pejabat_risk,pejabat_bisnis]',
+            'cabang_id'    => 'permit_empty|integer',
         ];
 
         if (! $this->validate($rules)) {
@@ -123,7 +123,7 @@ class Users extends BaseController
             'email'          => $this->request->getPost('email'),
             'nama_lengkap'   => $this->request->getPost('nama_lengkap'),
             'role'           => $this->request->getPost('role'),
-            'cabang_id'      => $this->request->getPost('cabang_id'),
+            'cabang_id'      => $this->request->getPost('cabang_id') ?: null,
             'is_active'      => (int) $this->request->getPost('is_active'),
             'is_blacklisted' => (int) $this->request->getPost('is_blacklisted'),
         ];

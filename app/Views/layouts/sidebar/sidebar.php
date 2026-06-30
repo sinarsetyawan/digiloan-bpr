@@ -124,6 +124,31 @@
         </a>
         <?php endif; ?>
 
+        <?php /* ════════════════ OTORISASI BERJENJANG KANTOR PUSAT ════════════════ */ ?>
+        <?php
+            $__hoMenus = [
+                'admin'          => ['url' => 'ho/admin',    'label' => 'Review Admin (Pusat)'],
+                'reviewer'       => ['url' => 'ho/reviewer', 'label' => 'Antrian Reviewer'],
+                'pejabat_risk'   => ['url' => 'ho/risk',     'label' => 'Antrian Pejabat Risk'],
+                'pejabat_bisnis' => ['url' => 'ho/bisnis',   'label' => 'Antrian Pejabat Bisnis'],
+            ];
+        ?>
+        <?php if (isset($__hoMenus[$__role])): ?>
+        <p class="sidebar-label text-gray-400 text-[10px] font-bold uppercase tracking-widest px-3 pt-4 pb-2">
+            Review Kantor Pusat
+        </p>
+        <a href="<?= base_url($__hoMenus[$__role]['url']) ?>"
+           data-href="<?= base_url($__hoMenus[$__role]['url']) ?>"
+           class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                  hover:bg-blue-50 hover:text-blue-600 transition-all group">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                         bg-gray-100 group-hover:bg-blue-100 flex-shrink-0 transition-all">
+                <i class="fa-solid fa-clipboard-check text-sm"></i>
+            </span>
+            <span class="sidebar-text text-sm font-medium"><?= esc($__hoMenus[$__role]['label']) ?></span>
+        </a>
+        <?php endif; ?>
+
         <?php /* ════════════════ MODUL ADMIN ════════════════ */ ?>
         <?php if ($__role === 'admin'): ?>
         <p class="sidebar-label text-gray-400 text-[10px] font-bold uppercase tracking-widest px-3 pt-4 pb-2">
@@ -190,6 +215,17 @@
                 <i class="fa-solid fa-sliders text-sm"></i>
             </span>
             <span class="sidebar-text text-sm font-medium">Parameter Sistem</span>
+        </a>
+
+        <a href="<?= base_url('admin/review-modul') ?>"
+           data-href="<?= base_url('admin/review-modul') ?>"
+           class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                  hover:bg-blue-50 hover:text-blue-600 transition-all group">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                         bg-gray-100 group-hover:bg-blue-100 flex-shrink-0 transition-all">
+                <i class="fa-solid fa-list-check text-sm"></i>
+            </span>
+            <span class="sidebar-text text-sm font-medium">Modul Review</span>
         </a>
 
         <a href="<?= base_url('admin/audit-trail') ?>"

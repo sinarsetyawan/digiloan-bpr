@@ -33,7 +33,7 @@ class UserModel extends Model
         'username'     => 'required|min_length[3]|max_length[100]|is_unique[users.username,id,{id}]',
         'email'        => 'required|valid_email|is_unique[users.email,id,{id}]',
         'nama_lengkap' => 'required|min_length[3]|max_length[200]',
-        'role'         => 'required|in_list[sales,analis,pimpinan,admin]',
+        'role'         => 'required|in_list[sales,analis,pimpinan,admin,reviewer,pejabat_risk,pejabat_bisnis]',
     ];
 
     protected $validationMessages = [
@@ -46,7 +46,7 @@ class UserModel extends Model
             'is_unique' => 'Email sudah terdaftar.',
         ],
         'role' => [
-            'in_list' => 'Role harus salah satu dari: sales, analis, pimpinan, admin.',
+            'in_list' => 'Role harus salah satu dari: sales, analis, pimpinan, admin, reviewer, pejabat_risk, pejabat_bisnis.',
         ],
     ];
 

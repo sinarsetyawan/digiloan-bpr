@@ -23,14 +23,25 @@
             <div>
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Role <span class="text-red-500">*</span></label>
                 <select name="role" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
-                    <?php foreach (['sales', 'analis', 'pimpinan', 'admin'] as $r): ?>
-                    <option value="<?= $r ?>" <?= (old('role', $user['role'] ?? 'sales') === $r) ? 'selected' : '' ?>><?= ucfirst($r) ?></option>
+                    <?php
+                    $roleLabels = [
+                        'sales'          => 'Sales',
+                        'analis'         => 'Analis',
+                        'pimpinan'       => 'Pimpinan',
+                        'admin'          => 'Admin (Kantor Pusat)',
+                        'reviewer'       => 'Reviewer (Kantor Pusat)',
+                        'pejabat_risk'   => 'Pejabat Risk (Kantor Pusat)',
+                        'pejabat_bisnis' => 'Pejabat Bisnis (Kantor Pusat)',
+                    ];
+                    foreach ($roleLabels as $r => $label): ?>
+                    <option value="<?= $r ?>" <?= (old('role', $user['role'] ?? 'sales') === $r) ? 'selected' : '' ?>><?= esc($label) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
             <div>
-                <label class="block text-xs font-semibold text-gray-600 mb-1">Cabang <span class="text-red-500">*</span></label>
-                <select name="cabang_id" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Cabang <span class="text-gray-400 font-normal">(kosongkan untuk Kantor Pusat)</span></label>
+                <select name="cabang_id" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                    <option value="">— Kantor Pusat (Tanpa Cabang) —</option>
                     <?php foreach ($cabangs as $c): ?>
                     <option value="<?= $c['id'] ?>" <?= ((int) old('cabang_id', $user['cabang_id'] ?? 0) === (int) $c['id']) ? 'selected' : '' ?>><?= esc($c['kode_cabang']) ?> — <?= esc($c['nama_cabang']) ?></option>
                     <?php endforeach; ?>

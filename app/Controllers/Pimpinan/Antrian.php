@@ -29,9 +29,10 @@ class Antrian extends BaseController
         $role       = session('role');
         $cabangId   = (int) session('cabang_id');
 
+        // 'approved' = sudah diteruskan Pimpinan (masih berjalan di Kantor Pusat) atau final APPROVED
         $statusMap = [
             'pending'  => 'RECOMMENDED',
-            'approved' => 'APPROVED',
+            'approved' => array_merge(ho_status_list(), ['APPROVED']),
             'rejected' => 'REJECTED',
             'returned' => 'RETURN_TO_ANALYST',
         ];
@@ -44,8 +45,13 @@ class Antrian extends BaseController
             ->join('master_cabang', 'master_cabang.id = pengajuan.cabang_id', 'left')
             ->join('master_produk_kredit', 'master_produk_kredit.id = pengajuan.produk_kredit_id', 'left')
             ->join('mak', 'mak.pengajuan_id = pengajuan.id', 'left')
-            ->join('users ua', 'ua.id = pengajuan.assigned_analis_id', 'left')
-            ->where('pengajuan.status', $status);
+            ->join('users ua', 'ua.id = pengajuan.assigned_analis_id', 'left');
+
+        if (is_array($status)) {
+            $builder->whereIn('pengajuan.status', $status);
+        } else {
+            $builder->where('pengajuan.status', $status);
+        }
 
         if ($role !== 'admin') {
             $builder->where('pengajuan.cabang_id', $cabangId);
@@ -67,7 +73,9 @@ class Antrian extends BaseController
 
         $counts = [];
         foreach ($statusMap as $key => $st) {
-            $q = $this->pengajuanModel->where('status', $st);
+            $q = is_array($st)
+                ? $this->pengajuanModel->whereIn('status', $st)
+                : $this->pengajuanModel->where('status', $st);
             if ($role !== 'admin') {
                 $q->where('cabang_id', $cabangId);
             }
@@ -182,15 +190,15 @@ class Antrian extends BaseController
             'tgl_keputusan'     => date('Y-m-d H:i:s'),
         ]);
 
-        $ok = transition_status($id, 'APPROVED', 'Disetujui oleh Pimpinan: ' . session('nama_lengkap') . ' — Nominal: Rp ' . number_format($nominalDisetujui, 0, ',', '.'));
+        $ok = transition_status($id, 'HO_ADMIN_REVIEW', 'Disetujui oleh Pimpinan: ' . session('nama_lengkap') . ' — Nominal: Rp ' . number_format($nominalDisetujui, 0, ',', '.') . '. Diteruskan ke review Kantor Pusat.');
 
         if (! $ok) {
             return redirect()->to('/pimpinan/antrian/view/' . hid_encode($id))->with('error', 'Gagal mengubah status pengajuan.');
         }
 
-        audit_log('pengajuan', $id, 'status', $pengajuan, ['status' => 'APPROVED', 'nominal_disetujui' => $nominalDisetujui]);
+        audit_log('pengajuan', $id, 'status', $pengajuan, ['status' => 'HO_ADMIN_REVIEW', 'nominal_disetujui' => $nominalDisetujui]);
 
-        return redirect()->to('/pimpinan/antrian')->with('success', 'Pengajuan ' . ($pengajuan['no_aplikasi'] ?? '') . ' berhasil disetujui.');
+        return redirect()->to('/pimpinan/antrian')->with('success', 'Pengajuan ' . ($pengajuan['no_aplikasi'] ?? '') . ' disetujui & diteruskan ke review Kantor Pusat.');
     }
 
     public function reject(string $hash)
