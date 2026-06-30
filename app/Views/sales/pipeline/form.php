@@ -23,6 +23,15 @@
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
                     <input type="text" name="nama_lengkap" value="<?= esc(old('nama_lengkap', $debitur['nama_lengkap'] ?? '')) ?>" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
                 </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Klasifikasi Debitur</label>
+                    <select name="klasifikasi_debitur" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                        <option value="">— Pilih —</option>
+                        <?php foreach (['New Debitur', 'Eksisting Debitur', 'Repeat Debitur'] as $kd): ?>
+                        <option value="<?= $kd ?>" <?= (old('klasifikasi_debitur', $debitur['klasifikasi_debitur'] ?? '') === $kd) ? 'selected' : '' ?>><?= $kd ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
                 <div class="md:col-span-3">
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Alamat Lengkap (sesuai KTP) <span class="text-red-500">*</span></label>
                     <textarea name="alamat" rows="2" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500"><?= esc(old('alamat', $debitur['alamat'] ?? '')) ?></textarea>
@@ -107,6 +116,75 @@
             </div>
         </div>
 
+        <!-- ── Alamat (Wilayah) ── -->
+        <?php
+            $wilayahNama = $wilayahNama ?? [];
+            // Render satu blok alamat (KTP / domisili) dengan dropdown berjenjang.
+            $renderAlamatBlok = function (string $prefix, string $judul) use ($debitur, $provinsi, $wilayahNama) {
+                $val = fn ($f) => esc(old($prefix . '_' . $f, $debitur[$prefix . '_' . $f] ?? ''));
+                $kotaCode = old($prefix . '_kota', $debitur[$prefix . '_kota'] ?? '');
+                $kecCode  = old($prefix . '_kecamatan', $debitur[$prefix . '_kecamatan'] ?? '');
+                $kelCode  = old($prefix . '_kelurahan', $debitur[$prefix . '_kelurahan'] ?? '');
+                $provCode = old($prefix . '_provinsi', $debitur[$prefix . '_provinsi'] ?? '');
+        ?>
+        <div class="space-y-3 alamat-blok" data-prefix="<?= $prefix ?>">
+            <h3 class="text-sm font-semibold text-gray-700"><?= esc($judul) ?></h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="md:col-span-3">
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Jalan / Perumahan / RT-RW</label>
+                    <textarea name="<?= $prefix ?>_jalan" rows="2" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500"><?= $val('jalan') ?></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Provinsi</label>
+                    <select name="<?= $prefix ?>_provinsi" id="<?= $prefix ?>_provinsi" data-role="provinsi" data-searchable class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:border-primary-500">
+                        <option value="">— Pilih Provinsi —</option>
+                        <?php foreach ($provinsi as $p): ?>
+                        <option value="<?= esc($p['code']) ?>" <?= ($provCode === $p['code']) ? 'selected' : '' ?>><?= esc($p['nama']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Kota / Kabupaten</label>
+                    <select name="<?= $prefix ?>_kota" id="<?= $prefix ?>_kota" data-role="kota" data-searchable data-selected="<?= esc($kotaCode) ?>" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:border-primary-500">
+                        <option value="">— Pilih —</option>
+                        <?php if ($kotaCode !== ''): ?><option value="<?= esc($kotaCode) ?>" selected><?= esc($wilayahNama[$kotaCode] ?? $kotaCode) ?></option><?php endif; ?>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Kecamatan</label>
+                    <select name="<?= $prefix ?>_kecamatan" id="<?= $prefix ?>_kecamatan" data-role="kecamatan" data-searchable data-selected="<?= esc($kecCode) ?>" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:border-primary-500">
+                        <option value="">— Pilih —</option>
+                        <?php if ($kecCode !== ''): ?><option value="<?= esc($kecCode) ?>" selected><?= esc($wilayahNama[$kecCode] ?? $kecCode) ?></option><?php endif; ?>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Kelurahan / Desa</label>
+                    <select name="<?= $prefix ?>_kelurahan" id="<?= $prefix ?>_kelurahan" data-role="kelurahan" data-searchable data-selected="<?= esc($kelCode) ?>" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:border-primary-500">
+                        <option value="">— Pilih —</option>
+                        <?php if ($kelCode !== ''): ?><option value="<?= esc($kelCode) ?>" selected><?= esc($wilayahNama[$kelCode] ?? $kelCode) ?></option><?php endif; ?>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Kode Pos</label>
+                    <input type="text" name="<?= $prefix ?>_kodepos" value="<?= $val('kodepos') ?>" maxlength="5" pattern="[0-9]{5}" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500">
+                </div>
+            </div>
+        </div>
+        <?php }; ?>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
+            <h2 class="text-base font-semibold text-gray-800">Alamat</h2>
+            <?php $renderAlamatBlok('ktp', 'Alamat Sesuai KTP'); ?>
+            <div class="flex items-center gap-2 pt-2 border-t border-gray-100">
+                <input type="checkbox" id="samaDenganKtp" class="rounded border-gray-300">
+                <label for="samaDenganKtp" class="text-xs text-gray-600">Alamat domisili sama dengan KTP</label>
+            </div>
+            <div id="domPreview" class="hidden rounded-lg border border-dashed border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
+                <span class="block text-xs font-semibold text-gray-500 mb-0.5">Alamat Tinggal / Domisili (mengikuti KTP)</span>
+                <span class="dom-preview-text">—</span>
+            </div>
+            <?php $renderAlamatBlok('dom', 'Alamat Tinggal / Domisili'); ?>
+        </div>
+
         <!-- ── Data Pasangan ── -->
         <div id="pasanganBox" class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4 <?= (old('status_perkawinan', $debitur['status_perkawinan'] ?? '') === 'Kawin') ? '' : 'hidden' ?>">
             <div class="flex items-center justify-between">
@@ -170,9 +248,24 @@
     const list       = document.getElementById('pasanganList');
     const addBtn     = document.getElementById('addPasanganBtn');
 
+    function applyRequired() {
+        const kawin = statusSel.value === 'Kawin';
+        const firstNama = list.querySelector('.pasangan-row input[name$="[nama]"]');
+        if (firstNama) firstNama.required = kawin;
+    }
     function toggleBox() {
-        if (statusSel.value === 'Kawin') pasanganBx.classList.remove('hidden');
-        else pasanganBx.classList.add('hidden');
+        if (statusSel.value === 'Kawin') {
+            pasanganBx.classList.remove('hidden');
+            // pastikan minimal 1 baris pasangan tersedia
+            if (!list.querySelector('.pasangan-row')) {
+                const wrap = document.createElement('div');
+                wrap.innerHTML = rowHTML(0);
+                list.appendChild(wrap.firstElementChild);
+            }
+        } else {
+            pasanganBx.classList.add('hidden');
+        }
+        applyRequired();
     }
     statusSel.addEventListener('change', toggleBox);
 
@@ -202,6 +295,133 @@
             e.target.closest('.pasangan-row').remove();
         }
     });
+
+    applyRequired(); // status awal (mis. saat edit debitur "Kawin")
+})();
+
+</script>
+<script src="<?= base_url('assets/custom/searchable-select.js') ?>"></script>
+<script>
+// ── Cascading wilayah (searchable) + domisili = KTP preview ──────
+(function () {
+    const KOTA = '<?= base_url('wilayah/kota') ?>';
+    const KEC  = '<?= base_url('wilayah/kecamatan') ?>';
+    const KEL  = '<?= base_url('wilayah/kelurahan') ?>';
+
+    function fill(select, items, selectedCode) {
+        select.innerHTML = '<option value="">— Pilih —</option>';
+        items.forEach(function (it) {
+            const opt = document.createElement('option');
+            opt.value = it.code;
+            opt.textContent = it.nama;
+            if (it.code === selectedCode) opt.selected = true;
+            select.appendChild(opt);
+        });
+        if (window.SearchableSelect) SearchableSelect.refresh(select);
+    }
+    function reset(select) {
+        if (!select) return;
+        select.innerHTML = '<option value="">— Pilih —</option>';
+        select.dataset.selected = '';
+        if (window.SearchableSelect) SearchableSelect.refresh(select);
+    }
+    async function load(url, target) {
+        const res = await fetch(url);
+        fill(target, await res.json(), target.dataset.selected || '');
+    }
+
+    document.querySelectorAll('.alamat-blok').forEach(function (blok) {
+        const p    = blok.dataset.prefix;
+        const prov = document.getElementById(p + '_provinsi');
+        const kota = document.getElementById(p + '_kota');
+        const kec  = document.getElementById(p + '_kecamatan');
+        const kel  = document.getElementById(p + '_kelurahan');
+
+        prov.addEventListener('change', function () {
+            reset(kec); reset(kel);
+            if (prov.value) load(KOTA + '/' + prov.value, kota);
+            else reset(kota);
+        });
+        kota.addEventListener('change', function () {
+            reset(kel);
+            if (kota.value) load(KEC + '/' + kota.value, kec);
+            else reset(kec);
+        });
+        kec.addEventListener('change', function () {
+            if (kec.value) load(KEL + '/' + kec.value, kel);
+            else reset(kel);
+        });
+    });
+
+    async function chainInit(p) {
+        const prov = document.getElementById(p + '_provinsi');
+        const kota = document.getElementById(p + '_kota');
+        const kec  = document.getElementById(p + '_kecamatan');
+        const kel  = document.getElementById(p + '_kelurahan');
+        if (!prov || !prov.value) return;
+        await load(KOTA + '/' + prov.value, kota);
+        if (!kota.value) return;
+        await load(KEC + '/' + kota.value, kec);
+        if (!kec.value) return;
+        await load(KEL + '/' + kec.value, kel);
+    }
+
+    // ── Domisili = KTP (preview tanpa query ulang) ──
+    const cb      = document.getElementById('samaDenganKtp');
+    const domBlok = document.querySelector('.alamat-blok[data-prefix="dom"]');
+    const preview = document.getElementById('domPreview');
+    const ROLES   = ['provinsi', 'kota', 'kecamatan', 'kelurahan'];
+    const TEXTS   = ['kodepos', 'jalan'];
+    let hiddenInputs = [];
+
+    function ktpVal(name) { const el = document.querySelector('[name="ktp_' + name + '"]'); return el ? el.value : ''; }
+    function domEl(name)  { return document.querySelector('[name="dom_' + name + '"]'); }
+    function ktpLabel(role) {
+        const sel = document.getElementById('ktp_' + role);
+        if (!sel) return '';
+        const o = sel.options[sel.selectedIndex];
+        return (o && o.value) ? o.textContent : '';
+    }
+    function clearHidden() { hiddenInputs.forEach(i => i.remove()); hiddenInputs = []; }
+    function applyPreview(form) {
+        clearHidden();
+        ROLES.concat(TEXTS).forEach(function (f) {
+            const el = domEl(f);
+            if (el) el.disabled = true;            // field domisili tidak ikut submit
+            const h = document.createElement('input');
+            h.type = 'hidden'; h.name = 'dom_' + f; h.value = ktpVal(f);
+            hiddenInputs.push(h); form.appendChild(h);  // kirim nilai KTP sebagai domisili
+        });
+        const line  = ROLES.map(ktpLabel).filter(Boolean).join(' — ');
+        const extra = [ktpVal('kodepos'), ktpVal('jalan')].filter(Boolean).join(' · ');
+        preview.querySelector('.dom-preview-text').textContent = (line || '—') + (extra ? ('  ·  ' + extra) : '');
+    }
+    function showPreview() {
+        if (domBlok) domBlok.classList.add('hidden');
+        if (preview) preview.classList.remove('hidden');
+        applyPreview(cb.closest('form'));
+    }
+    function showEditable() {
+        clearHidden();
+        ROLES.concat(TEXTS).forEach(function (f) { const el = domEl(f); if (el) el.disabled = false; });
+        if (domBlok) domBlok.classList.remove('hidden');
+        if (preview) preview.classList.add('hidden');
+    }
+
+    if (cb) {
+        cb.addEventListener('change', function () { cb.checked ? showPreview() : showEditable(); });
+        document.querySelectorAll('.alamat-blok[data-prefix="ktp"] select, [name="ktp_jalan"], [name="ktp_kodepos"]')
+            .forEach(el => el.addEventListener('change', function () { if (cb.checked) applyPreview(cb.closest('form')); }));
+    }
+
+    (async function init() {
+        await chainInit('ktp');
+        const sama = cb && ktpVal('provinsi') !== '' &&
+            ROLES.every(r => ktpVal(r) === ((domEl(r) || {}).value || '')) &&
+            TEXTS.every(t => ktpVal(t) === ((domEl(t) || {}).value || ''));
+        if (sama) { cb.checked = true; showPreview(); }
+        else { await chainInit('dom'); }
+    })();
 })();
 </script>
 <?= $this->endSection() ?>

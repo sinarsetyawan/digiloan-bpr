@@ -14,8 +14,18 @@ class PengajuanModel extends Model
     protected $useTimestamps    = true;
     protected $allowedFields    = [
         'no_aplikasi', 'debitur_id', 'cabang_id', 'produk_kredit_id', 'status',
+        'duplikat_warning', 'duplikat_warning_note',
         'plafond_diajukan', 'tenor_bulan', 'tujuan_kredit', 'narasi_tujuan',
+        'narasi_penggunaan_dana', 'narasi_lama_usaha', 'narasi_usaha_dibangun',
+        'narasi_kondisi_prospek', 'narasi_karakter',
+        'asesmen_lembaga', 'asesmen_nominal_angsuran', 'asesmen_tgl_jatuh_tempo',
         'created_by', 'assigned_analis_id', 'assigned_pimpinan_id', 'submitted_at',
+    ];
+
+    /** Status yang dihitung sebagai "prospek/pengajuan berjalan" (belum final). */
+    public const STATUS_PROSPEK = [
+        'DRAFT', 'PROSPEK', 'NEW_SUBMISSION', 'UNDER_REVIEW',
+        'NEED_REVISION', 'READY_TO_RECOMMEND', 'RECOMMENDED', 'RETURN_TO_ANALYST',
     ];
 
     protected $validationRules = [
@@ -121,5 +131,73 @@ class PengajuanModel extends Model
         }
 
         return $builder->orderBy('pengajuan.submitted_at', 'DESC')->paginate($perPage);
+    }
+
+    /**
+     * Hitung jumlah pengajuan per kelompok status (untuk grafik dashboard),
+     * opsional difilter per cabang. Mengembalikan jumlah + persentase.
+     */
+    public function countByStatus(?int $cabangId = null): array
+    {
+        $base = function () use ($cabangId) {
+            $b = $this->builder()->where('deleted_at', null);
+            if ($cabangId !== null) {
+                $b->where('cabang_id', $cabangId);
+            }
+            return $b;
+        };
+
+        $prospek  = (clone $base())->whereIn('status', self::STATUS_PROSPEK)->countAllResults();
+        $approve  = (clone $base())->where('status', 'APPROVED')->countAllResults();
+        $ditolak  = (clone $base())->where('status', 'REJECTED')->countAllResults();
+        $total    = $prospek + $approve + $ditolak;
+
+        $pct = static fn (int $n): float => $total > 0 ? round($n / $total * 100, 1) : 0.0;
+
+        return [
+            'prospek'  => $prospek,
+            'approve'  => $approve,
+            'ditolak'  => $ditolak,
+            'total'    => $total,
+            'pct'      => [
+                'prospek' => $pct($prospek),
+                'approve' => $pct($approve),
+                'ditolak' => $pct($ditolak),
+            ],
+        ];
+    }
+
+    /**
+     * Cari pengajuan di cabang LAIN yang memakai NIK debitur atau NIK pasangan
+     * yang sama (antisipasi double kredit lintas cabang).
+     *
+     * @param string[] $niks  Daftar NIK (debitur + pasangan), sudah difilter non-kosong.
+     * @return array[]        Baris konflik: no_aplikasi, nama_cabang, kode_cabang, status.
+     */
+    public function findDuplicateLintasCabang(array $niks, int $cabangId, ?int $excludePengajuanId = null): array
+    {
+        $niks = array_values(array_unique(array_filter($niks, static fn ($n) => $n !== null && $n !== '')));
+        if (empty($niks)) {
+            return [];
+        }
+
+        $builder = $this->db->table('pengajuan p')
+            ->select('p.no_aplikasi, p.status, c.nama_cabang, c.kode_cabang, d.nama_lengkap')
+            ->join('debitur d', 'd.id = p.debitur_id', 'left')
+            ->join('master_cabang c', 'c.id = p.cabang_id', 'left')
+            ->join('pasangan_debitur pas', 'pas.debitur_id = d.id', 'left')
+            ->where('p.deleted_at', null)
+            ->where('p.cabang_id !=', $cabangId)
+            ->groupStart()
+                ->whereIn('d.nik', $niks)
+                ->orWhereIn('pas.nik_pasangan', $niks)
+            ->groupEnd();
+
+        if ($excludePengajuanId !== null) {
+            $builder->where('p.id !=', $excludePengajuanId);
+        }
+
+        return $builder->groupBy('p.no_aplikasi, p.status, c.nama_cabang, c.kode_cabang, d.nama_lengkap')
+                       ->get()->getResultArray();
     }
 }

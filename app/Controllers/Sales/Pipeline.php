@@ -40,6 +40,7 @@ class Pipeline extends BaseController
             'debitur'     => null,
             'pasangan'    => [],
             'jenisUsaha'  => (new JenisUsahaModel())->where('is_active', 1)->orderBy('nama', 'ASC')->findAll(),
+            'provinsi'    => (new \App\Models\WilayahModel())->provinsi(),
         ]);
     }
 
@@ -47,6 +48,10 @@ class Pipeline extends BaseController
     {
         if (! $this->validate($this->debiturModel->getValidationRules())) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        if ($pesan = $this->validatePasanganWajib()) {
+            return redirect()->back()->withInput()->with('error', $pesan);
         }
 
         $data = $this->extractDebiturFromRequest();
@@ -76,7 +81,27 @@ class Pipeline extends BaseController
             'debitur'    => $debitur,
             'pasangan'   => $this->pasanganModel->where('debitur_id', $id)->findAll(),
             'jenisUsaha' => (new JenisUsahaModel())->where('is_active', 1)->orderBy('nama', 'ASC')->findAll(),
+            'provinsi'   => (new \App\Models\WilayahModel())->provinsi(),
+            'wilayahNama' => $this->wilayahNamaMap($debitur),
         ]);
+    }
+
+    /** Ambil nama wilayah tersimpan agar opsi child (kota/kec/kel) bisa dirender ulang saat edit. */
+    private function wilayahNamaMap(?array $debitur): array
+    {
+        if ($debitur === null) {
+            return [];
+        }
+        $w     = new \App\Models\WilayahModel();
+        $codes = array_filter([
+            $debitur['ktp_kota'] ?? null, $debitur['ktp_kecamatan'] ?? null, $debitur['ktp_kelurahan'] ?? null,
+            $debitur['dom_kota'] ?? null, $debitur['dom_kecamatan'] ?? null, $debitur['dom_kelurahan'] ?? null,
+        ]);
+        $map = [];
+        foreach ($codes as $c) {
+            $map[$c] = $w->namaOf($c);
+        }
+        return $map;
     }
 
     public function update(string $hash)
@@ -92,6 +117,10 @@ class Pipeline extends BaseController
 
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        if ($pesan = $this->validatePasanganWajib()) {
+            return redirect()->back()->withInput()->with('error', $pesan);
         }
 
         $data = $this->extractDebiturFromRequest();
@@ -150,6 +179,7 @@ class Pipeline extends BaseController
             'nik'                   => $this->request->getPost('nik'),
             'no_kk'                 => $this->request->getPost('no_kk'),
             'nama_lengkap'          => $this->request->getPost('nama_lengkap'),
+            'klasifikasi_debitur'   => $this->request->getPost('klasifikasi_debitur') ?: null,
             'alamat'                => $this->request->getPost('alamat'),
             'no_telp'               => $this->request->getPost('no_telp'),
             'no_hp'                 => $this->request->getPost('no_hp'),
@@ -163,7 +193,38 @@ class Pipeline extends BaseController
             'jenis_usaha_id'        => $this->request->getPost('jenis_usaha_id') ?: null,
             'jenis_usaha_text'      => $this->request->getPost('jenis_usaha_text'),
             'alamat_usaha'          => $this->request->getPost('alamat_usaha'),
+            // Alamat KTP
+            'ktp_jalan'             => $this->request->getPost('ktp_jalan'),
+            'ktp_provinsi'          => $this->request->getPost('ktp_provinsi') ?: null,
+            'ktp_kota'              => $this->request->getPost('ktp_kota') ?: null,
+            'ktp_kecamatan'         => $this->request->getPost('ktp_kecamatan') ?: null,
+            'ktp_kelurahan'         => $this->request->getPost('ktp_kelurahan') ?: null,
+            'ktp_kodepos'           => $this->request->getPost('ktp_kodepos'),
+            // Alamat domisili
+            'dom_jalan'             => $this->request->getPost('dom_jalan'),
+            'dom_provinsi'          => $this->request->getPost('dom_provinsi') ?: null,
+            'dom_kota'              => $this->request->getPost('dom_kota') ?: null,
+            'dom_kecamatan'         => $this->request->getPost('dom_kecamatan') ?: null,
+            'dom_kelurahan'         => $this->request->getPost('dom_kelurahan') ?: null,
+            'dom_kodepos'           => $this->request->getPost('dom_kodepos'),
         ];
+    }
+
+    /**
+     * Validasi: jika status Kawin maka minimal 1 pasangan (nama) wajib diisi.
+     * Mengembalikan pesan error atau null bila lolos.
+     */
+    private function validatePasanganWajib(): ?string
+    {
+        if ($this->request->getPost('status_perkawinan') !== 'Kawin') {
+            return null;
+        }
+        foreach ($this->request->getPost('pasangan') ?? [] as $p) {
+            if (! empty($p['nama'])) {
+                return null;
+            }
+        }
+        return 'Status perkawinan "Kawin" — data pasangan (minimal Nama Pasangan) wajib diisi.';
     }
 
     private function savePasangan(int $debiturId): void

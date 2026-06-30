@@ -103,6 +103,13 @@
             <span><?= esc(session()->getFlashdata('error')) ?></span>
         </div>
         <?php endif; ?>
+        <?php if (session()->getFlashdata('warning')): ?>
+        <div class="flex items-center gap-3 bg-amber-50 border border-amber-200 text-amber-800
+                    rounded-2xl px-4 py-3 mb-5 text-sm" role="alert">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500 flex-shrink-0"></i>
+            <span><?= esc(session()->getFlashdata('warning')) ?></span>
+        </div>
+        <?php endif; ?>
         <?php if (session()->getFlashdata('errors')): ?>
         <div class="bg-red-50 border border-red-200 text-red-800 rounded-2xl px-4 py-3 mb-5 text-sm" role="alert">
             <p class="font-semibold mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Periksa kembali input Anda:</p>

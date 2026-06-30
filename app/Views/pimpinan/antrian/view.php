@@ -14,6 +14,16 @@ function rp(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
 ?>
 <div class="p-4 sm:p-6 max-w-5xl mx-auto space-y-5">
 
+    <?php if (! empty($pengajuan['duplikat_warning'])): ?>
+    <div class="flex items-start gap-3 bg-amber-50 border border-amber-300 text-amber-800 rounded-2xl px-4 py-3 text-sm" role="alert">
+        <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5 flex-shrink-0"></i>
+        <div>
+            <p class="font-semibold">Peringatan Duplikat Lintas Cabang</p>
+            <p class="text-xs mt-0.5"><?= esc($pengajuan['duplikat_warning_note'] ?? 'Terindikasi pengajuan dengan KTP yang sama di cabang lain.') ?></p>
+        </div>
+    </div>
+    <?php endif; ?>
+
     <!-- Header + Action Bar -->
     <div class="flex flex-wrap items-center justify-between gap-3">
         <a href="<?= base_url('pimpinan/antrian') ?>" class="text-sm text-gray-500 hover:text-primary-600">

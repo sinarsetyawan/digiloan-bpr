@@ -24,6 +24,11 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
     // Dashboard — semua role
     $routes->get('dashboard', 'Dashboard::index');
 
+    // Wilayah — dropdown alamat berjenjang (semua role login)
+    $routes->get('wilayah/kota/(:segment)',      'Wilayah::kota/$1');
+    $routes->get('wilayah/kecamatan/(:segment)', 'Wilayah::kecamatan/$1');
+    $routes->get('wilayah/kelurahan/(:segment)', 'Wilayah::kelurahan/$1');
+
     // Profil — semua role
     $routes->get('profil',           'Profil::index');
     $routes->post('profil/update',   'Profil::update');

@@ -158,6 +158,55 @@
 
 
 <!-- ══════════════════════════════════════════════════════════
+     PROSPEK PENGAJUAN (per cabang)
+═══════════════════════════════════════════════════════════ -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-6">
+
+    <!-- Ringkasan angka -->
+    <div class="xl:col-span-2 bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <h3 class="text-base font-bold text-gray-800">Prospek Pengajuan</h3>
+                <p class="text-xs text-gray-400 mt-0.5">Jumlah &amp; persentase — <?= esc($prospekScope ?? '') ?></p>
+            </div>
+            <span class="text-xs font-semibold text-gray-500 bg-gray-50 px-2.5 py-1 rounded-full">
+                Total <?= number_format($prospekStats['total'] ?? 0) ?>
+            </span>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-xl border border-amber-100 bg-amber-50 p-4">
+                <p class="text-2xl font-bold text-amber-700"><?= number_format($prospekStats['prospek'] ?? 0) ?></p>
+                <p class="text-xs text-amber-700/80 mt-0.5">Prospek / Proses</p>
+                <p class="text-[11px] text-amber-600 mt-1"><?= $prospekStats['pct']['prospek'] ?? 0 ?>%</p>
+            </div>
+            <div class="rounded-xl border border-green-100 bg-green-50 p-4">
+                <p class="text-2xl font-bold text-green-700"><?= number_format($prospekStats['approve'] ?? 0) ?></p>
+                <p class="text-xs text-green-700/80 mt-0.5">Approve</p>
+                <p class="text-[11px] text-green-600 mt-1"><?= $prospekStats['pct']['approve'] ?? 0 ?>%</p>
+            </div>
+            <div class="rounded-xl border border-red-100 bg-red-50 p-4">
+                <p class="text-2xl font-bold text-red-700"><?= number_format($prospekStats['ditolak'] ?? 0) ?></p>
+                <p class="text-xs text-red-700/80 mt-0.5">Ditolak</p>
+                <p class="text-[11px] text-red-600 mt-1"><?= $prospekStats['pct']['ditolak'] ?? 0 ?>%</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Donut prospek -->
+    <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+        <div class="mb-5">
+            <h3 class="text-base font-bold text-gray-800">Komposisi Prospek</h3>
+            <p class="text-xs text-gray-400 mt-0.5">Prospek vs Approve vs Ditolak</p>
+        </div>
+        <div class="relative h-44 flex items-center justify-center">
+            <canvas id="chartProspek"></canvas>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
      RECENT TRANSACTIONS + QUICK ACTIONS
 ═══════════════════════════════════════════════════════════ -->
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
@@ -435,6 +484,39 @@ $(document).ready(function () {
             }
         }
     });
+
+    // ── Donut Chart: Prospek Pengajuan (per cabang) ─────────────
+    const elProspek = document.getElementById('chartProspek');
+    if (elProspek) {
+        new Chart(elProspek.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Prospek/Proses', 'Approve', 'Ditolak'],
+                datasets: [{
+                    data: [
+                        <?= (int) ($prospekStats['prospek'] ?? 0) ?>,
+                        <?= (int) ($prospekStats['approve'] ?? 0) ?>,
+                        <?= (int) ($prospekStats['ditolak'] ?? 0) ?>
+                    ],
+                    backgroundColor: ['#f59e0b', '#16a34a', '#dc2626'],
+                    borderWidth: 0,
+                    hoverOffset: 6,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1e3a8a', bodyFont: { size: 12 }, padding: 10, cornerRadius: 10,
+                        callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.raw }
+                    }
+                }
+            }
+        });
+    }
 
     // ── Period Buttons ──────────────────────────────────────────
     const datasets6  = [[320,480,390,520,610,740],[400,450,450,500,550,700]];

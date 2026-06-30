@@ -31,10 +31,16 @@ class Dashboard extends BaseController
         | $stats['total_pinjaman_formatted'] = number_format($totalPinjaman, 0, ',', '.');
         */
 
+        // Grafik prospek per cabang (admin lihat semua cabang)
+        $cabangId     = session('role') !== 'admin' ? (int) session('cabang_id') : null;
+        $prospekStats = (new \App\Models\PengajuanModel())->countByStatus($cabangId);
+
         $data = [
             'page_title'        => 'Dashboard',
             'page_subtitle'     => 'Selamat datang kembali, ' . esc(session('nama_lengkap') ?? 'Admin'),
             'stats'             => $stats,
+            'prospekStats'      => $prospekStats,
+            'prospekScope'      => $cabangId === null ? 'Semua Cabang' : 'Cabang Anda',
             'transaksi'         => [],   // ganti dengan data dari TransaksiModel
             'jatuh_tempo_count' => 5,    // ganti dengan hitungan nyata
         ];

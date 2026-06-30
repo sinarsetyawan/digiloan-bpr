@@ -13,10 +13,14 @@ class DebiturModel extends Model
     protected $deletedField     = 'deleted_at';
     protected $useTimestamps    = true;
     protected $allowedFields    = [
-        'nik', 'no_kk', 'nama_lengkap', 'alamat', 'no_telp', 'no_hp',
+        'nik', 'no_kk', 'nama_lengkap', 'klasifikasi_debitur', 'alamat', 'no_telp', 'no_hp',
         'jenis_kelamin', 'status_perkawinan', 'tempat_lahir', 'tanggal_lahir',
         'pendidikan', 'nama_ibu', 'status_tempat_tinggal',
         'jenis_usaha_id', 'jenis_usaha_text', 'alamat_usaha', 'created_by',
+        // Alamat KTP
+        'ktp_jalan', 'ktp_provinsi', 'ktp_kota', 'ktp_kecamatan', 'ktp_kelurahan', 'ktp_kodepos',
+        // Alamat domisili
+        'dom_jalan', 'dom_provinsi', 'dom_kota', 'dom_kecamatan', 'dom_kelurahan', 'dom_kodepos',
     ];
 
     protected $validationRules = [
@@ -51,7 +55,12 @@ class DebiturModel extends Model
 
     public function searchPaginate(?string $keyword = null, int $perPage = 15)
     {
-        $builder = $this->select('debitur.*, master_jenis_usaha.nama as jenis_usaha_nama')
+        // Plafond pengajuan terakhir per debitur (pengajuan dengan id terbesar, abaikan soft-deleted)
+        $plafondSub = '(SELECT p.plafond_diajukan FROM pengajuan p '
+                    . 'WHERE p.debitur_id = debitur.id AND p.deleted_at IS NULL '
+                    . 'ORDER BY p.id DESC LIMIT 1) AS plafond_terakhir';
+
+        $builder = $this->select('debitur.*, master_jenis_usaha.nama as jenis_usaha_nama, ' . $plafondSub)
                         ->join('master_jenis_usaha', 'master_jenis_usaha.id = debitur.jenis_usaha_id', 'left');
 
         if (! empty($keyword)) {

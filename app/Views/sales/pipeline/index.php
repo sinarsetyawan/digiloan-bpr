@@ -29,6 +29,7 @@
                         <th class="px-3 py-2 text-left">Nama</th>
                         <th class="px-3 py-2 text-left">No. HP</th>
                         <th class="px-3 py-2 text-left">Jenis Usaha</th>
+                        <th class="px-3 py-2 text-right">Plafond Terakhir</th>
                         <th class="px-3 py-2 text-center">Kelamin</th>
                         <th class="px-3 py-2 text-right">Aksi</th>
                     </tr>
@@ -42,6 +43,7 @@
                         <td class="px-3 py-2 font-medium text-gray-800"><?= esc($r['nama_lengkap']) ?></td>
                         <td class="px-3 py-2 text-gray-600"><?= esc($r['no_hp']) ?></td>
                         <td class="px-3 py-2 text-gray-600"><?= esc($r['jenis_usaha_nama'] ?? $r['jenis_usaha_text'] ?? '—') ?></td>
+                        <td class="px-3 py-2 text-right text-gray-700"><?= ! empty($r['plafond_terakhir']) ? 'Rp ' . number_format((int) $r['plafond_terakhir'], 0, ',', '.') : '—' ?></td>
                         <td class="px-3 py-2 text-center text-gray-600"><?= esc($r['jenis_kelamin']) ?></td>
                         <td class="px-3 py-2 text-right space-x-1">
                             <a href="<?= base_url('sales/pipeline/view/' . hid_encode((int)$r['id'])) ?>" class="inline-block px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200" title="Detail"><i class="fa-solid fa-eye"></i></a>
@@ -52,7 +54,7 @@
                     </tr>
                     <?php endforeach; ?>
                     <?php if (empty($rows)): ?>
-                    <tr><td colspan="7" class="px-3 py-8 text-center text-gray-400 italic">Belum ada data debitur.</td></tr>
+                    <tr><td colspan="8" class="px-3 py-8 text-center text-gray-400 italic">Belum ada data debitur.</td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>
