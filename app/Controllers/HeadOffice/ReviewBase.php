@@ -118,7 +118,7 @@ abstract class ReviewBase extends BaseController
 
         $keputusan = (string) $this->request->getPost('keputusan'); // LANJUT|REJECT|RETURN
         if (! in_array($keputusan, ['LANJUT', 'REJECT', 'RETURN'], true)) {
-            return redirect()->back()->with('error', 'Keputusan tidak valid.');
+            return redirect()->back()->withInput()->with('error', 'Keputusan tidak valid.');
         }
 
         $viewUrl = '/' . $this->routeBase . '/view/' . hid_encode($id);
@@ -127,16 +127,16 @@ abstract class ReviewBase extends BaseController
         if (in_array($keputusan, ['LANJUT', 'REJECT'], true)) {
             $pin = (string) $this->request->getPost('pin');
             if (strlen($pin) !== 6 || ! ctype_digit($pin)) {
-                return redirect()->to($viewUrl)->with('error', 'PIN harus 6 digit angka.');
+                return redirect()->to($viewUrl)->withInput()->with('error', 'PIN harus 6 digit angka.');
             }
             if (! $this->verifyPin($pin)) {
-                return redirect()->to($viewUrl)->with('error', 'PIN salah. Keputusan dibatalkan.');
+                return redirect()->to($viewUrl)->withInput()->with('error', 'PIN salah. Keputusan dibatalkan.');
             }
         }
 
         $alasan = trim((string) $this->request->getPost('alasan'));
         if (in_array($keputusan, ['REJECT', 'RETURN'], true) && strlen($alasan) < 10) {
-            return redirect()->to($viewUrl)->with('error', 'Alasan/catatan wajib diisi minimal 10 karakter.');
+            return redirect()->to($viewUrl)->withInput()->with('error', 'Alasan/catatan wajib diisi minimal 10 karakter.');
         }
 
         // ── Hitung skor di server (jangan percaya nilai dari klien) ──
@@ -193,7 +193,7 @@ abstract class ReviewBase extends BaseController
         };
 
         if (! transition_status($id, $to, $catatan)) {
-            return redirect()->to($viewUrl)->with('error', 'Gagal mengubah status pengajuan.');
+            return redirect()->to($viewUrl)->withInput()->with('error', 'Gagal mengubah status pengajuan.');
         }
 
         audit_log('pengajuan', $id, 'status', $pengajuan, ['status' => $to, 'jenjang' => $this->jenjang, 'skor' => $hasil['total'], 'keputusan' => $keputusan]);

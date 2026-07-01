@@ -163,19 +163,20 @@ foreach (array_reverse($penilaian_history) as $ph) {
             </div>
             <div class="space-y-2">
                 <?php foreach ($m['items'] as $it): ?>
+                <?php $oldSkor = (string) old('skor.' . (int) $it['id'], '0'); ?>
                 <div class="grid grid-cols-12 gap-2 items-center">
                     <div class="col-span-6 text-sm text-gray-700"><?= esc($it['teks']) ?></div>
                     <div class="col-span-2">
                         <select name="skor[<?= (int) $it['id'] ?>]" data-modul="<?= (int) $m['id'] ?>"
                                 class="skor-select w-full px-2 py-1.5 border border-gray-200 rounded-lg text-sm text-center focus:border-primary-500">
-                            <option value="0">–</option>
+                            <option value="0" <?= $oldSkor === '0' ? 'selected' : '' ?>>–</option>
                             <?php for ($s = 1; $s <= 5; $s++): ?>
-                            <option value="<?= $s ?>"><?= $s ?></option>
+                            <option value="<?= $s ?>" <?= $oldSkor === (string) $s ? 'selected' : '' ?>><?= $s ?></option>
                             <?php endfor; ?>
                         </select>
                     </div>
                     <div class="col-span-4">
-                        <input type="text" name="keterangan[<?= (int) $it['id'] ?>]" placeholder="Keterangan (opsional)"
+                        <input type="text" name="keterangan[<?= (int) $it['id'] ?>]" value="<?= esc(old('keterangan.' . (int) $it['id'])) ?>" placeholder="Keterangan (opsional)"
                                class="w-full px-2 py-1.5 border border-gray-200 rounded-lg text-xs focus:border-primary-500">
                     </div>
                 </div>
@@ -197,14 +198,14 @@ foreach (array_reverse($penilaian_history) as $ph) {
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Plafond (Rp)</label>
                     <div class="relative">
                         <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">Rp</span>
-                        <input type="text" inputmode="numeric" data-ribuan data-target="#plafond_hidden" value="<?= $prefillPlafond ?>"
+                        <input type="text" inputmode="numeric" data-ribuan data-target="#plafond_hidden" value="<?= esc(old('plafond', $prefillPlafond)) ?>"
                                class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:border-primary-500">
-                        <input type="hidden" name="plafond" id="plafond_hidden" value="<?= $prefillPlafond ?>">
+                        <input type="hidden" name="plafond" id="plafond_hidden" value="<?= esc(old('plafond', $prefillPlafond)) ?>">
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Tenor (bulan)</label>
-                    <input type="number" name="tenor" value="<?= $prefillTenor ?>" min="1"
+                    <input type="number" name="tenor" value="<?= esc(old('tenor', $prefillTenor)) ?>" min="1"
                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500">
                 </div>
             </div>
@@ -215,11 +216,11 @@ foreach (array_reverse($penilaian_history) as $ph) {
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 space-y-4">
             <div>
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Rekomendasi Analisa</label>
-                <textarea name="rekomendasi_analisa" rows="3" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500" placeholder="Rekomendasi hasil review jenjang ini..."></textarea>
+                <textarea name="rekomendasi_analisa" rows="3" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500" placeholder="Rekomendasi hasil review jenjang ini..."><?= esc(old('rekomendasi_analisa')) ?></textarea>
             </div>
             <div>
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Catatan / Asumsi & Syarat</label>
-                <textarea name="catatan_syarat" rows="3" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500" placeholder="Catatan, asumsi, atau syarat yang harus dipenuhi..."></textarea>
+                <textarea name="catatan_syarat" rows="3" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500" placeholder="Catatan, asumsi, atau syarat yang harus dipenuhi..."><?= esc(old('catatan_syarat')) ?></textarea>
             </div>
         </div>
 
@@ -228,7 +229,7 @@ foreach (array_reverse($penilaian_history) as $ph) {
             <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Keputusan</h3>
             <div>
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Alasan / Catatan <span class="text-gray-400 font-normal">(wajib untuk Tolak / Kembalikan)</span></label>
-                <textarea name="alasan" id="alasanField" rows="2" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500" placeholder="Alasan penolakan atau catatan pengembalian..."></textarea>
+                <textarea name="alasan" id="alasanField" rows="2" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500" placeholder="Alasan penolakan atau catatan pengembalian..."><?= esc(old('alasan')) ?></textarea>
             </div>
             <div>
                 <label class="block text-xs font-semibold text-gray-600 mb-1">PIN Tanda Tangan (6 digit) <span class="text-gray-400 font-normal">(wajib untuk Setujui / Tolak)</span></label>

@@ -60,6 +60,7 @@ class Users extends BaseController
             'nama_lengkap' => 'required|max_length[200]',
             'role'         => 'required|in_list[sales,analis,pimpinan,admin,reviewer,pejabat_risk,pejabat_bisnis]',
             'cabang_id'    => 'permit_empty|integer',
+            'pin'          => 'permit_empty|exact_length[6]|numeric',
         ];
 
         if (! $this->validate($rules)) {
@@ -77,9 +78,13 @@ class Users extends BaseController
             'is_blacklisted' => 0,
         ];
 
+        if (! empty($this->request->getPost('pin'))) {
+            $data['pin'] = password_hash($this->request->getPost('pin'), PASSWORD_BCRYPT);
+        }
+
         $this->userModel->insert($data);
         $newId = $this->userModel->getInsertID();
-        audit_log('users', $newId, 'create', null, array_diff_key($data, ['password' => true]));
+        audit_log('users', $newId, 'create', null, array_diff_key($data, ['password' => true, 'pin' => true]));
 
         return redirect()->to('/admin/users')->with('success', 'User berhasil dibuat.');
     }
@@ -113,6 +118,7 @@ class Users extends BaseController
             'nama_lengkap' => 'required|max_length[200]',
             'role'         => 'required|in_list[sales,analis,pimpinan,admin,reviewer,pejabat_risk,pejabat_bisnis]',
             'cabang_id'    => 'permit_empty|integer',
+            'pin'          => 'permit_empty|exact_length[6]|numeric',
         ];
 
         if (! $this->validate($rules)) {
@@ -132,8 +138,12 @@ class Users extends BaseController
             $data['password'] = password_hash($this->request->getPost('password'), PASSWORD_BCRYPT);
         }
 
+        if (! empty($this->request->getPost('pin'))) {
+            $data['pin'] = password_hash($this->request->getPost('pin'), PASSWORD_BCRYPT);
+        }
+
         $this->userModel->skipValidation(true)->update($id, $data);
-        audit_log('users', $id, 'update', $current, $data);
+        audit_log('users', $id, 'update', $current, array_diff_key($data, ['password' => true, 'pin' => true]));
 
         return redirect()->to('/admin/users')->with('success', 'User berhasil diperbarui.');
     }

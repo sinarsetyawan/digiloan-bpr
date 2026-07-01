@@ -29,7 +29,7 @@
                         <th class="px-3 py-2 text-left">Nama</th>
                         <th class="px-3 py-2 text-left">No. HP</th>
                         <th class="px-3 py-2 text-left">Jenis Usaha</th>
-                        <th class="px-3 py-2 text-right">Plafond Terakhir</th>
+                        <th class="px-3 py-2 text-right">Plafond</th>
                         <th class="px-3 py-2 text-center">Kelamin</th>
                         <th class="px-3 py-2 text-right">Aksi</th>
                     </tr>
