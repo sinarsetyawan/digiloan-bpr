@@ -273,6 +273,7 @@ class Prospek extends BaseController
             'pengajuan'        => $pengajuan,
             'history'          => $history,
             'debitur_snapshot' => $debiturSnapshot,
+            'wilayahNama'      => $this->wilayahNamaMap($debiturSnapshot),
             'summary'          => $summary,
         ]);
     }
@@ -423,8 +424,8 @@ class Prospek extends BaseController
         }
         $w     = new WilayahModel();
         $codes = array_filter([
-            $snap['ktp_kota'] ?? null, $snap['ktp_kecamatan'] ?? null, $snap['ktp_kelurahan'] ?? null,
-            $snap['dom_kota'] ?? null, $snap['dom_kecamatan'] ?? null, $snap['dom_kelurahan'] ?? null,
+            $snap['ktp_provinsi'] ?? null, $snap['ktp_kota'] ?? null, $snap['ktp_kecamatan'] ?? null, $snap['ktp_kelurahan'] ?? null,
+            $snap['dom_provinsi'] ?? null, $snap['dom_kota'] ?? null, $snap['dom_kecamatan'] ?? null, $snap['dom_kelurahan'] ?? null,
         ]);
         $map = [];
         foreach ($codes as $c) {

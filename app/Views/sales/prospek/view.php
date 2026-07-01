@@ -98,6 +98,40 @@
 
     <!-- Data Debitur (snapshot) -->
     <?php $snap = $debitur_snapshot ?? null; ?>
+    <?php
+        $wilayahNama = $wilayahNama ?? [];
+        // Hitung usia dari tanggal lahir snapshot.
+        $usiaText = '—';
+        if ($snap && ! empty($snap['tanggal_lahir'])) {
+            try {
+                $lahir = new DateTime($snap['tanggal_lahir']);
+                $today = new DateTime('today');
+                // Tanggal lahir di masa depan = data salah, jangan tampilkan "0 tahun".
+                $usiaText = $lahir <= $today ? $lahir->diff($today)->y . ' tahun' : '—';
+            } catch (Exception $e) {
+                $usiaText = '—';
+            }
+        }
+        // Render satu blok alamat (KTP / domisili) sebagai grid read-only.
+        $renderAlamatView = function (string $prefix, string $judul) use ($snap, $wilayahNama) {
+            $nama = function (string $f) use ($snap, $wilayahNama, $prefix) {
+                $code = $snap[$prefix . '_' . $f] ?? '';
+                return $code === '' ? '—' : esc($wilayahNama[$code] ?? $code);
+            };
+            $teks = fn (string $f) => ($snap[$prefix . '_' . $f] ?? '') === '' ? '—' : esc($snap[$prefix . '_' . $f]);
+    ?>
+        <div>
+            <p class="text-xs font-semibold text-gray-600 uppercase tracking-wider mb-3"><?= esc($judul) ?></p>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+                <div><span class="text-xs text-gray-500 block">Provinsi</span><?= $nama('provinsi') ?></div>
+                <div><span class="text-xs text-gray-500 block">Kota / Kabupaten</span><?= $nama('kota') ?></div>
+                <div><span class="text-xs text-gray-500 block">Kecamatan</span><?= $nama('kecamatan') ?></div>
+                <div><span class="text-xs text-gray-500 block">Kelurahan / Desa</span><?= $nama('kelurahan') ?></div>
+                <div><span class="text-xs text-gray-500 block">Kode Pos</span><?= $teks('kodepos') ?></div>
+                <div class="md:col-span-3"><span class="text-xs text-gray-500 block">Jalan / Perumahan / RT-RW</span><?= $teks('jalan') ?></div>
+            </div>
+        </div>
+    <?php }; ?>
     <?php if ($snap): ?>
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <div class="flex items-start justify-between mb-4 gap-3">
@@ -113,11 +147,17 @@
             <div><span class="text-xs text-gray-500 block">No. Telepon</span><?= esc($snap['no_telp'] ?? '—') ?></div>
             <div><span class="text-xs text-gray-500 block">Jenis Kelamin</span><?= ($snap['jenis_kelamin'] ?? '') === 'L' ? 'Laki-laki' : (($snap['jenis_kelamin'] ?? '') === 'P' ? 'Perempuan' : '—') ?></div>
             <div><span class="text-xs text-gray-500 block">Tempat / Tgl Lahir</span><?= esc(($snap['tempat_lahir'] ?? '—') . ', ' . ($snap['tanggal_lahir'] ?? '')) ?></div>
+            <div><span class="text-xs text-gray-500 block">Usia</span><?= esc($usiaText) ?></div>
             <div><span class="text-xs text-gray-500 block">Status Perkawinan</span><?= esc($snap['status_perkawinan'] ?? '—') ?></div>
             <div><span class="text-xs text-gray-500 block">Pendidikan</span><?= esc($snap['pendidikan'] ?? '—') ?></div>
             <div><span class="text-xs text-gray-500 block">Nama Ibu Kandung</span><?= esc($snap['nama_ibu'] ?? '—') ?></div>
             <div><span class="text-xs text-gray-500 block">Status Tempat Tinggal</span><?= esc($snap['status_tempat_tinggal'] ?? '—') ?></div>
             <div class="md:col-span-3"><span class="text-xs text-gray-500 block">Alamat</span><?= esc($snap['alamat'] ?? '—') ?></div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-gray-100 space-y-5">
+            <?php $renderAlamatView('ktp', 'Alamat Sesuai KTP'); ?>
+            <?php $renderAlamatView('dom', 'Alamat Tinggal / Domisili'); ?>
         </div>
 
         <?php if (! empty($snap['pasangan'])): ?>

@@ -11,7 +11,7 @@ $tenorRek   = (int) ($mak['tenor_rekomendasi'] ?? 0);
 $pakaiPT    = ! empty($cfg['pakai_plafond_tenor']);
 $pid        = (int) $pengajuan['id'];
 
-function rpv(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); }
+if (! function_exists('rpv')) { function rpv(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); } }
 
 // Prefill plafond/tenor dari penilaian jenjang sebelumnya (jika ada), fallback ke MAK
 $prefillPlafond = $plafondRek;
@@ -144,11 +144,12 @@ foreach (array_reverse($penilaian_history) as $ph) {
                 <p id="kategoriSkor" class="text-xs font-semibold mt-0.5">—</p>
             </div>
         </div>
+        <?php endif; ?>
 
         <!-- Modul Penilaian -->
         <?php if (empty($modul)): ?>
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-700">
-            Belum ada modul review aktif. Hubungi Admin untuk mengkonfigurasi modul di menu Konfigurasi Modul Review.
+            Jenjang ini belum memiliki modul review yang dikonfigurasi — keputusan tetap dapat diberikan tanpa skor (N/A). Admin dapat mengatur modul jenjang ini di menu Konfigurasi Modul Review.
         </div>
         <?php else: ?>
         <?php foreach ($modul as $m): ?>

@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<?php function rp_ho(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); } ?>
+<?php if (! function_exists('rp_ho')) { function rp_ho(int $v): string { return 'Rp ' . number_format($v, 0, ',', '.'); } } ?>
 <div class="p-4 sm:p-6 max-w-6xl mx-auto space-y-4">
 
     <div class="flex flex-wrap items-center justify-between gap-3">
