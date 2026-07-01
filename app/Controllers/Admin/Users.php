@@ -58,7 +58,7 @@ class Users extends BaseController
             'email'        => 'required|valid_email|is_unique[users.email]',
             'password'     => 'required|min_length[6]',
             'nama_lengkap' => 'required|max_length[200]',
-            'role'         => 'required|in_list[sales,analis,pimpinan,admin,reviewer,pejabat_risk,pejabat_bisnis]',
+            'role'         => 'required|in_list[sales,analis,pimpinan,admin,administrator,reviewer,pejabat_risk,pejabat_bisnis]',
             'cabang_id'    => 'permit_empty|integer',
             'pin'          => 'permit_empty|exact_length[6]|numeric',
         ];
@@ -116,7 +116,7 @@ class Users extends BaseController
         $rules = [
             'email'        => "required|valid_email|is_unique[users.email,id,{$id}]",
             'nama_lengkap' => 'required|max_length[200]',
-            'role'         => 'required|in_list[sales,analis,pimpinan,admin,reviewer,pejabat_risk,pejabat_bisnis]',
+            'role'         => 'required|in_list[sales,analis,pimpinan,admin,administrator,reviewer,pejabat_risk,pejabat_bisnis]',
             'cabang_id'    => 'permit_empty|integer',
             'pin'          => 'permit_empty|exact_length[6]|numeric',
         ];

@@ -12,7 +12,7 @@
             <form method="get" class="flex flex-wrap items-center gap-2">
                 <select name="status" class="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white">
                     <option value="">— Semua Status —</option>
-                    <?php foreach (['DRAFT','PROSPEK','NEW_SUBMISSION','UNDER_REVIEW','NEED_REVISION','READY_TO_RECOMMEND','RECOMMENDED','RETURN_TO_ANALYST','APPROVED','REJECTED','CANCEL'] as $s): ?>
+                    <?php foreach (['PROSPEK','NEW_SUBMISSION','UNDER_REVIEW','NEED_REVISION','READY_TO_RECOMMEND','RECOMMENDED','RETURN_TO_ANALYST','APPROVED','REJECTED','CANCEL'] as $s): ?>
                     <option value="<?= $s ?>" <?= ($statusFilter === $s) ? 'selected' : '' ?>><?= $s ?></option>
                     <?php endforeach; ?>
                 </select>

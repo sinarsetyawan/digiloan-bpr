@@ -28,6 +28,7 @@
                         'sales'          => 'Sales',
                         'analis'         => 'Analis',
                         'pimpinan'       => 'Pimpinan',
+                        'administrator'  => 'Administrator (Sistem)',
                         'admin'          => 'Admin (Kantor Pusat)',
                         'reviewer'       => 'Reviewer (Kantor Pusat)',
                         'pejabat_risk'   => 'Pejabat Risk (Kantor Pusat)',

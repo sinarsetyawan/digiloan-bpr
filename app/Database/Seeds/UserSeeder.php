@@ -22,6 +22,16 @@ class UserSeeder extends Seeder
                 'is_active'    => 1,
             ],
             [
+                'username'     => 'administrator',
+                'email'        => 'administrator@bpr.kreditur.id',
+                'password'     => password_hash('administrator@bpr.kreditur.id', PASSWORD_BCRYPT),
+                'pin'          => password_hash('123456', PASSWORD_BCRYPT),
+                'nama_lengkap' => 'Administrator Sistem',
+                'role'         => 'administrator',
+                'cabang_id'    => 1,
+                'is_active'    => 1,
+            ],
+            [
                 'username'     => 'sales1',
                 'email'        => 'sales1@bpr.kreditur.id',
                 'password'     => password_hash('sales123', PASSWORD_BCRYPT),

@@ -25,8 +25,8 @@ class Pipeline extends BaseController
         $rows    = $this->debiturModel->searchPaginate($keyword, 15);
 
         return view('sales/pipeline/index', [
-            'page_title'    => 'Sales Pipeline',
-            'page_subtitle' => 'Data calon debitur (pra-prospek)',
+            'page_title'    => 'Master Debitur',
+            'page_subtitle' => 'Data master calon debitur',
             'rows'          => $rows,
             'pager'         => $this->debiturModel->pager,
             'keyword'       => $keyword,
@@ -180,7 +180,7 @@ class Pipeline extends BaseController
             'no_kk'                 => $this->request->getPost('no_kk'),
             'nama_lengkap'          => $this->request->getPost('nama_lengkap'),
             'klasifikasi_debitur'   => $this->request->getPost('klasifikasi_debitur') ?: null,
-            'alamat'                => $this->request->getPost('alamat'),
+            'alamat'                => $this->composeAlamatKtp(),
             'no_telp'               => $this->request->getPost('no_telp'),
             'no_hp'                 => $this->request->getPost('no_hp'),
             'jenis_kelamin'         => $this->request->getPost('jenis_kelamin'),
@@ -208,6 +208,31 @@ class Pipeline extends BaseController
             'dom_kelurahan'         => $this->request->getPost('dom_kelurahan') ?: null,
             'dom_kodepos'           => $this->request->getPost('dom_kodepos'),
         ];
+    }
+
+    /**
+     * Susun alamat lengkap KTP dari komponen wilayah (jalan + kelurahan/kecamatan/kota/provinsi + kode pos).
+     * Dipakai menggantikan input textarea alamat yang sudah dihapus dari form.
+     */
+    private function composeAlamatKtp(): string
+    {
+        $w = new \App\Models\WilayahModel();
+
+        $parts = array_filter([
+            trim((string) $this->request->getPost('ktp_jalan')),
+            ($kel = $w->namaOf($this->request->getPost('ktp_kelurahan') ?: null)) ? 'Kel. ' . $kel : '',
+            ($kec = $w->namaOf($this->request->getPost('ktp_kecamatan') ?: null)) ? 'Kec. ' . $kec : '',
+            $w->namaOf($this->request->getPost('ktp_kota') ?: null) ?: '',
+            $w->namaOf($this->request->getPost('ktp_provinsi') ?: null) ?: '',
+        ]);
+
+        $alamat  = implode(', ', $parts);
+        $kodepos = trim((string) $this->request->getPost('ktp_kodepos'));
+        if ($kodepos !== '') {
+            $alamat = $alamat === '' ? $kodepos : $alamat . ' ' . $kodepos;
+        }
+
+        return $alamat;
     }
 
     /**

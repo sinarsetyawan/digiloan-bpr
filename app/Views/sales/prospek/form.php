@@ -351,11 +351,15 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Hubungan <span class="text-red-500">*</span></label>
-                    <select name="ec_hubungan" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
-                        <?php foreach (['Keluarga', 'Rekan', 'Lainnya'] as $h): ?>
-                        <option value="<?= $h ?>" <?= (old('ec_hubungan', $emergency['hubungan'] ?? 'Keluarga') === $h) ? 'selected' : '' ?>><?= $h ?></option>
+                    <select name="ec_hubungan" id="ecHubungan" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                        <?php foreach (['Orang Tua', 'Suami/Istri', 'Saudara Kandung', 'Rekan', 'Lainnya'] as $h): ?>
+                        <option value="<?= $h ?>" <?= (old('ec_hubungan', $emergency['hubungan'] ?? 'Orang Tua') === $h) ? 'selected' : '' ?>><?= $h ?></option>
                         <?php endforeach; ?>
                     </select>
+                </div>
+                <div id="ecHubunganLainnyaWrap" class="hidden">
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Keterangan Lainnya <span class="text-red-500">*</span></label>
+                    <input type="text" name="ec_hubungan_detail" id="ecHubunganDetail" maxlength="40" value="<?= esc(old('ec_hubungan_detail', $emergency['hubungan_detail'] ?? '')) ?>" placeholder="Sebutkan hubungan" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
                 </div>
             </div>
         </div>
@@ -444,6 +448,23 @@
     }
     tgl.addEventListener('change', hitung);
     hitung();
+})();
+
+// ── Kontak Darurat: tampilkan "Keterangan Lainnya" saat hubungan = Lainnya ──
+(function () {
+    const sel  = document.getElementById('ecHubungan');
+    const wrap = document.getElementById('ecHubunganLainnyaWrap');
+    const inp  = document.getElementById('ecHubunganDetail');
+    if (!sel || !wrap || !inp) return;
+
+    function toggle() {
+        const lainnya = sel.value === 'Lainnya';
+        wrap.classList.toggle('hidden', !lainnya);
+        inp.required = lainnya;
+        if (!lainnya) inp.value = '';
+    }
+    sel.addEventListener('change', toggle);
+    toggle();
 })();
 
 // ── Asesmen Installment (repeatable) ────────────────────────────

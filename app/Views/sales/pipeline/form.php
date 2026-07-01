@@ -32,10 +32,6 @@
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="md:col-span-3">
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Alamat Lengkap (sesuai KTP) <span class="text-red-500">*</span></label>
-                    <textarea name="alamat" rows="2" required class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500"><?= esc(old('alamat', $debitur['alamat'] ?? '')) ?></textarea>
-                </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">No. Telepon</label>
                     <input type="text" name="no_telp" value="<?= esc(old('no_telp', $debitur['no_telp'] ?? '')) ?>" pattern="[0-9]{8,14}" minlength="8" maxlength="14" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500">

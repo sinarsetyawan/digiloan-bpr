@@ -206,7 +206,7 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
             <div><span class="text-xs text-gray-500 block">Nama</span><?= esc($ec['nama']) ?></div>
             <div><span class="text-xs text-gray-500 block">No. HP</span><?= esc($ec['no_hp']) ?></div>
-            <div><span class="text-xs text-gray-500 block">Hubungan</span><?= esc($ec['hubungan']) ?></div>
+            <div><span class="text-xs text-gray-500 block">Hubungan</span><?= esc($ec['hubungan']) ?><?= ($ec['hubungan'] === 'Lainnya' && ! empty($ec['hubungan_detail'])) ? ' — ' . esc($ec['hubungan_detail']) : '' ?></div>
             <div><span class="text-xs text-gray-500 block">Alamat</span><?= esc($ec['alamat'] ?? '—') ?></div>
         </div>
     </div>

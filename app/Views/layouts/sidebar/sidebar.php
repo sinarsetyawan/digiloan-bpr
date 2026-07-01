@@ -40,6 +40,7 @@
             Sales
         </p>
 
+
         <a href="<?= base_url('sales/pipeline') ?>"
            data-href="<?= base_url('sales/pipeline') ?>"
            class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
@@ -47,6 +48,17 @@
             <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
                          bg-gray-100 group-hover:bg-blue-100 flex-shrink-0 transition-all">
                 <i class="fa-solid fa-users text-sm"></i>
+            </span>
+            <span class="sidebar-text text-sm font-medium">Master Debitur</span>
+        </a>
+
+        <a href="<?= base_url('sales/pipeline-kredit') ?>"
+           data-href="<?= base_url('sales/pipeline-kredit') ?>"
+           class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500
+                  hover:bg-blue-50 hover:text-blue-600 transition-all group">
+            <span class="nav-icon w-8 h-8 flex items-center justify-center rounded-lg
+                         bg-gray-100 group-hover:bg-blue-100 flex-shrink-0 transition-all">
+                <i class="fa-solid fa-diagram-project text-sm"></i>
             </span>
             <span class="sidebar-text text-sm font-medium">Sales Pipeline</span>
         </a>
@@ -149,8 +161,8 @@
         </a>
         <?php endif; ?>
 
-        <?php /* ════════════════ MODUL ADMIN ════════════════ */ ?>
-        <?php if ($__role === 'admin'): ?>
+        <?php /* ════════════════ MODUL ADMINISTRATOR (konfigurasi sistem) ════════════════ */ ?>
+        <?php if ($__role === 'administrator'): ?>
         <p class="sidebar-label text-gray-400 text-[10px] font-bold uppercase tracking-widest px-3 pt-4 pb-2">
             Administrasi
         </p>

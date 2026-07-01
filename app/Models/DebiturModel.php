@@ -26,7 +26,6 @@ class DebiturModel extends Model
     protected $validationRules = [
         'nik'           => 'required|exact_length[16]|is_unique[debitur.nik,id,{id}]',
         'nama_lengkap'  => 'required|max_length[200]',
-        'alamat'        => 'required',
         'no_hp'         => 'required|max_length[25]',
         'jenis_kelamin' => 'required|in_list[L,P]',
         'tempat_lahir'  => 'required|max_length[100]',

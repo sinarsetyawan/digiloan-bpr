@@ -36,9 +36,9 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
     $routes->post('profil/pin',      'Profil::pin');
 
     // ══════════════════════════════════════════════════════════
-    // MODUL ADMIN — role:admin
+    // MODUL ADMIN (konfigurasi sistem) — role:administrator
     // ══════════════════════════════════════════════════════════
-    $routes->group('admin', ['filter' => 'role:admin', 'namespace' => 'App\Controllers\Admin'], function (RouteCollection $routes) {
+    $routes->group('admin', ['filter' => 'role:administrator', 'namespace' => 'App\Controllers\Admin'], function (RouteCollection $routes) {
 
         // Manajemen User
         $routes->get('users',                'Users::index');
@@ -106,8 +106,12 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
         $routes->get('pipeline/delete/(:segment)',  'Pipeline::delete/$1');
         $routes->get('pipeline/view/(:segment)',    'Pipeline::view/$1');
 
+        // Sales Pipeline (pengajuan draft, pra-prospek)
+        $routes->get('pipeline-kredit',            'Prospek::pipeline');
+
         // Prospek (Pengajuan Kredit)
         $routes->get('prospek',                       'Prospek::index');
+        $routes->get('prospek/promote/(:segment)',        'Prospek::promote/$1');
         $routes->get('prospek/create/(:segment)',         'Prospek::create/$1'); // debitur_id
         $routes->post('prospek/store',                'Prospek::store');
         $routes->get('prospek/edit/(:segment)',           'Prospek::edit/$1');

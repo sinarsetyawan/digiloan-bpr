@@ -35,7 +35,9 @@ class Prospek extends BaseController
         $keyword  = $this->request->getGet('q');
         $status   = $this->request->getGet('status');
         $cabangId = session('role') !== 'admin' ? (int) session('cabang_id') : null;
-        $rows     = $this->pengajuanModel->paginateWithDebitur($status, $keyword, 15, $cabangId);
+        // Prospek hanya menampilkan status PROSPEK ke atas; DRAFT ada di Sales Pipeline.
+        $allowed  = array_values(array_diff(PengajuanModel::STATUS_PROSPEK, ['DRAFT']));
+        $rows     = $this->pengajuanModel->paginateRiwayat($allowed, $status, $keyword, 15, $cabangId);
 
         return view('sales/prospek/index', [
             'page_title'    => 'Prospek Pengajuan',
@@ -47,10 +49,47 @@ class Prospek extends BaseController
         ]);
     }
 
+    /** Sales Pipeline: pengajuan draft (pra-prospek). */
+    public function pipeline(): string
+    {
+        $keyword  = $this->request->getGet('q');
+        $cabangId = session('role') !== 'admin' ? (int) session('cabang_id') : null;
+        $rows     = $this->pengajuanModel->paginateWithDebitur('DRAFT', $keyword, 15, $cabangId);
+
+        return view('sales/prospek/pipeline', [
+            'page_title'    => 'Sales Pipeline',
+            'page_subtitle' => 'Pengajuan draft (pra-prospek)',
+            'rows'          => $rows,
+            'pager'         => $this->pengajuanModel->pager,
+            'keyword'       => $keyword,
+        ]);
+    }
+
+    /** Setujui draft agar masuk ke tahap Prospek (DRAFT → PROSPEK). */
+    public function promote(string $hash)
+    {
+        $id      = hid_decode($hash);
+        $current = $this->pengajuanModel->find($id);
+        if ($current === null) {
+            return redirect()->to('/sales/pipeline-kredit')->with('error', 'Pengajuan tidak ditemukan.');
+        }
+        if ($current['status'] !== 'DRAFT') {
+            return redirect()->to('/sales/pipeline-kredit')->with('error', 'Hanya pengajuan DRAFT yang bisa dimasukkan ke Prospek.');
+        }
+
+        if (! transition_status($id, 'PROSPEK', 'Sales menyetujui — masuk Prospek.')) {
+            return redirect()->to('/sales/pipeline-kredit')->with('error', 'Transisi status gagal.');
+        }
+
+        audit_log('pengajuan', $id, 'status', $current, ['status' => 'PROSPEK']);
+
+        return redirect()->to('/sales/prospek')->with('success', 'Pengajuan masuk ke tahap Prospek.');
+    }
+
     public function create(string $hash)
     {
         $debiturId = hid_decode($hash);
-        $debitur   = (new DebiturModel())->find($debiturId);
+        $debitur   = (new DebiturModel())->findWithPasangan($debiturId);
         if ($debitur === null) {
             return redirect()->to('/sales/pipeline')->with('error', 'Debitur tidak ditemukan.');
         }
@@ -79,7 +118,7 @@ class Prospek extends BaseController
             'tujuan_kredit'    => 'required|in_list[Modal Usaha,Investasi]',
             'ec_nama'          => 'required|max_length[200]',
             'ec_no_hp'         => 'required|max_length[25]',
-            'ec_hubungan'      => 'required|in_list[Keluarga,Rekan,Lainnya]',
+            'ec_hubungan'      => 'required|in_list[Orang Tua,Suami/Istri,Saudara Kandung,Rekan,Lainnya]',
         ];
 
         if (! $this->validate($rules)) {
@@ -110,11 +149,13 @@ class Prospek extends BaseController
         $pengajuanId = $this->pengajuanModel->getInsertID();
 
         $this->ecModel->insert([
-            'pengajuan_id' => $pengajuanId,
-            'nama'         => $this->request->getPost('ec_nama'),
-            'alamat'       => $this->request->getPost('ec_alamat'),
-            'no_hp'        => $this->request->getPost('ec_no_hp'),
-            'hubungan'     => $this->request->getPost('ec_hubungan'),
+            'pengajuan_id'    => $pengajuanId,
+            'nama'            => $this->request->getPost('ec_nama'),
+            'alamat'          => $this->request->getPost('ec_alamat'),
+            'no_hp'           => $this->request->getPost('ec_no_hp'),
+            'hubungan'        => $this->request->getPost('ec_hubungan'),
+            'hubungan_detail' => $this->request->getPost('ec_hubungan') === 'Lainnya'
+                ? $this->request->getPost('ec_hubungan_detail') : null,
         ]);
 
         $this->saveAsesmen($pengajuanId);
@@ -132,8 +173,8 @@ class Prospek extends BaseController
 
         audit_log('pengajuan', $pengajuanId, 'create', null, $data);
 
-        $redirect = redirect()->to('/sales/prospek/view/' . hid_encode($pengajuanId))
-            ->with('success', 'Pengajuan dibuat (status DRAFT). Lengkapi dokumen lalu submit ke Analis.');
+        $redirect = redirect()->to('/sales/pipeline-kredit')
+            ->with('success', 'Pengajuan dibuat (status DRAFT). Lanjutkan ke Prospek dari daftar pipeline.');
         if (! empty($warning['duplikat_warning'])) {
             $redirect->with('warning', $warning['duplikat_warning_note']);
         }
@@ -191,6 +232,7 @@ class Prospek extends BaseController
             'tujuan_kredit'    => 'required|in_list[Modal Usaha,Investasi]',
             'ec_nama'          => 'required|max_length[200]',
             'ec_no_hp'         => 'required|max_length[25]',
+            'ec_hubungan'      => 'required|in_list[Orang Tua,Suami/Istri,Saudara Kandung,Rekan,Lainnya]',
         ];
 
         if (! $this->validate($rules)) {
@@ -231,10 +273,12 @@ class Prospek extends BaseController
 
         $ec = $this->ecModel->where('pengajuan_id', $id)->first();
         $ecData = [
-            'nama'     => $this->request->getPost('ec_nama'),
-            'alamat'   => $this->request->getPost('ec_alamat'),
-            'no_hp'    => $this->request->getPost('ec_no_hp'),
-            'hubungan' => $this->request->getPost('ec_hubungan'),
+            'nama'            => $this->request->getPost('ec_nama'),
+            'alamat'          => $this->request->getPost('ec_alamat'),
+            'no_hp'           => $this->request->getPost('ec_no_hp'),
+            'hubungan'        => $this->request->getPost('ec_hubungan'),
+            'hubungan_detail' => $this->request->getPost('ec_hubungan') === 'Lainnya'
+                ? $this->request->getPost('ec_hubungan_detail') : null,
         ];
         if ($ec) {
             $this->ecModel->update($ec['id'], $ecData);
