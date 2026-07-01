@@ -36,115 +36,53 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 35%, #1e40af 70%, #0ea5e9 100%);
+    background: linear-gradient(160deg, #d9ebfb 0%, #a9d0f2 45%, #4f93de 100%);
+    background-attachment: fixed;
     position: relative;
     overflow: hidden;
 }
 
-/* ========== ANIMATED BACKGROUND ========== */
-.bg-canvas {
+/* ========== SILK WAVE BACKGROUND ========== */
+.bg-silk {
     position: fixed;
     inset: 0;
-    pointer-events: none;
     z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
 }
 
-.orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.25;
-    animation: floatOrb 8s ease-in-out infinite;
+.bg-silk svg {
+    width: 100%;
+    height: 100%;
+    display: block;
 }
 
-.orb-1 {
-    width: 500px;
-    height: 500px;
-    background: radial-gradient(circle, #3b82f6, #1d4ed8);
-    top: -150px;
-    left: -150px;
-    animation-duration: 9s;
+.silk {
+    transform-origin: center;
+    animation: silkWave 16s ease-in-out infinite;
+    will-change: transform;
 }
 
-.orb-2 {
-    width: 400px;
-    height: 400px;
-    background: radial-gradient(circle, #06b6d4, #0891b2);
-    bottom: -120px;
-    right: -120px;
-    animation-duration: 11s;
-    animation-delay: -3s;
+.silk-2 {
+    animation-duration: 20s;
+    animation-delay: -4s;
 }
 
-.orb-3 {
-    width: 300px;
-    height: 300px;
-    background: radial-gradient(circle, #8b5cf6, #6d28d9);
-    top: 50%;
-    right: 10%;
-    animation-duration: 13s;
-    animation-delay: -6s;
+.silk-3 {
+    animation-duration: 24s;
+    animation-delay: -8s;
+    opacity: 0.75;
 }
 
-@keyframes floatOrb {
+@keyframes silkWave {
 
     0%,
     100% {
         transform: translate(0, 0) scale(1);
     }
 
-    33% {
-        transform: translate(30px, -40px) scale(1.05);
-    }
-
-    66% {
-        transform: translate(-20px, 30px) scale(0.95);
-    }
-}
-
-/* Grid dots */
-.bg-grid {
-    position: fixed;
-    inset: 0;
-    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-    background-size: 40px 40px;
-    z-index: 0;
-}
-
-/* Floating particles */
-.particles {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-}
-
-.particle {
-    position: absolute;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.4);
-    animation: particleFloat linear infinite;
-}
-
-@keyframes particleFloat {
-    0% {
-        transform: translateY(100vh) rotate(0deg);
-        opacity: 0;
-    }
-
-    10% {
-        opacity: 1;
-    }
-
-    90% {
-        opacity: 1;
-    }
-
-    100% {
-        transform: translateY(-10vh) rotate(720deg);
-        opacity: 0;
+    50% {
+        transform: translate(-2%, 1.5%) scale(1.04);
     }
 }
 
@@ -219,6 +157,14 @@ body {
     width: 34px;
     height: 34px;
     fill: white;
+}
+
+.login-logo {
+    display: block;
+    width: 220px;
+    max-width: 80%;
+    height: auto;
+    margin: 0 auto 18px;
 }
 
 .login-title {

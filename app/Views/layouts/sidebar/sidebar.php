@@ -5,13 +5,8 @@
 
     <!-- ── Brand ── -->
     <div class="brand-wrap flex items-center gap-3 px-5 py-[18px] border-b border-gray-100 flex-shrink-0">
-        <div class="w-9 h-9 bg-primary-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md shadow-blue-300/40">
-            <i class="fa-solid fa-landmark text-white text-base"></i>
-        </div>
-        <div class="brand-name min-w-0">
-            <h1 class="text-gray-900 font-bold text-[13px] leading-tight truncate"><?= APP_NAME ?></h1>
-            <span class="text-primary-500 text-[10px] font-semibold tracking-wider uppercase">Admin Panel</span>
-        </div>
+        <img src="<?= base_url('assets/logo_brand.png') ?>" alt="<?= APP_NAME ?>"
+             class="brand-logo h-9 w-auto object-contain flex-shrink-0">
     </div>
 
     <!-- ── Navigation (role-based) ── -->

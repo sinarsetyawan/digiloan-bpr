@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ubah Password — <?= APP_NAME ?></title>
     <meta name="description" content="Ubah password sistem <?= APP_NAME ?>">
+    <link rel="icon" type="image/png" href="<?= base_url('assets/logo_brand.png') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/custom/fonts/inter/inter.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/custom/css/style.css') ?>">
 </head>
@@ -25,12 +26,7 @@
 
         <!-- Header -->
         <div class="login-header">
-            <div class="logo-wrap">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                    <path d="M2 10.5L12 2l10 8.5V21a1 1 0 01-1 1H3a1 1 0 01-1-1V10.5z" opacity=".3"/>
-                    <path d="M12 2L2 10.5V21a1 1 0 001 1h5v-7h8v7h5a1 1 0 001-1V10.5L12 2zm0 2.31L20 11v9h-3v-7H7v7H4V11l8-6.69zM9 14h2v6H9v-6zm4 0h2v6h-2v-6z"/>
-                </svg>
-            </div>
+            <img src="<?= base_url('assets/logo_brand.png') ?>" alt="<?= APP_NAME ?>" class="login-logo">
             <h1 class="login-title">Ubah Password</h1>
             <p class="login-subtitle">Buat password baru untuk akun Anda</p>
         </div>
