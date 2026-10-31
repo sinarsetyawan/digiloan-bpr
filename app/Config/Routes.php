@@ -83,6 +83,14 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
         $routes->post('master/produk-kredit/update/(:segment)', 'MasterProdukKredit::update/$1');
         $routes->get('master/produk-kredit/delete/(:segment)',  'MasterProdukKredit::delete/$1');
 
+        // Master Kriteria Skor Kendaraan (dipakai tab "Data Pembanding & Scoring")
+        $routes->get('master/kriteria-skor-kendaraan',                'MasterKriteriaSkorKendaraan::index');
+        $routes->get('master/kriteria-skor-kendaraan/create',         'MasterKriteriaSkorKendaraan::create');
+        $routes->post('master/kriteria-skor-kendaraan/store',         'MasterKriteriaSkorKendaraan::store');
+        $routes->get('master/kriteria-skor-kendaraan/edit/(:segment)',    'MasterKriteriaSkorKendaraan::edit/$1');
+        $routes->post('master/kriteria-skor-kendaraan/update/(:segment)', 'MasterKriteriaSkorKendaraan::update/$1');
+        $routes->get('master/kriteria-skor-kendaraan/delete/(:segment)',  'MasterKriteriaSkorKendaraan::delete/$1');
+
         // Parameter Sistem
         $routes->get('parameter',         'Parameter::index');
         $routes->post('parameter/update', 'Parameter::update');
@@ -150,6 +158,8 @@ $routes->group('', ['filter' => 'auth'], function (RouteCollection $routes) {
         $routes->get('agunan/detail/(:segment)',    'Agunan::detail/$1');
         $routes->get('agunan/kendaraan/dokumen/(:segment)', 'Agunan::kendaraanDokumen/$1');
         $routes->get('agunan/pembanding/foto/(:segment)', 'Agunan::pembandingFoto/$1');
+        $routes->get('agunan/pembanding-kendaraan/foto/(:segment)', 'Agunan::pembandingKendaraanFoto/$1');
+        $routes->get('agunan/objek-kendaraan/foto/(:segment)',      'Agunan::objekKendaraanFoto/$1');
         $routes->get('agunan/kendaraan/(:segment)', 'Agunan::kendaraan/$1');
         $routes->get('agunan/batj/(:segment)',      'Agunan::batj/$1');
         $routes->get('mak/(:segment)',              'Mak::index/$1');

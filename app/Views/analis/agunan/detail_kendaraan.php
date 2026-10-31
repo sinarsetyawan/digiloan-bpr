@@ -27,6 +27,68 @@
         'foto_kiri' => 'Foto Kiri', 'foto_dashboard' => 'Foto Dashboard', 'foto_odometer' => 'Foto Odometer',
         'foto_mesin' => 'Foto No. Mesin', 'foto_rangka' => 'Foto No. Rangka', 'lainnya' => 'Lainnya',
     ];
+
+    // ════════════ Data Pembanding & Scoring (referensi proyek kreda, tambahan) ════════════
+    $pem = [];
+    foreach (($pembandings ?? []) as $p) { $pem[(int) ($p['urutan'] ?? 0)] = $p; }
+
+    // DB driver mengembalikan kolom numerik sbg string — cast eksplisit supaya json_encode
+    // menghasilkan number (bukan string) di JS, jika tidak total skor jadi concat string.
+    $skorMapJs = function (array $rows) {
+        $out = [];
+        foreach ($rows as $r) $out[$r['label']] = (int) $r['skor'];
+        return $out;
+    };
+
+    // Opsi 7 kriteria scoring — persis DetailAgunanKendaraanModel::SCORE_MAP.
+    $optStatusBpkb = [
+        'Asli dan sesuai dengan kendaraan/debitur',
+        'Asli tetapi terdapat catatan/perbedaan administratif yang masih dapat diterima',
+        'Tidak asli / tidak sesuai / bermasalah',
+    ];
+    // Umur Kendaraan, Jarak Tempuh, Kondisi Body, Service Kendaraan diparameterisasi via
+    // superadmin (Master > Kriteria Skor Kendaraan) — label & skor diambil dari $kriteriaOptions.
+    $optJarakTempuh   = array_column($kriteriaOptions['jarak_tempuh_kriteria'] ?? [], 'label');
+    $optKondisiBody   = array_column($kriteriaOptions['kondisi_body'] ?? [], 'label');
+    $optService       = array_column($kriteriaOptions['service_kendaraan'] ?? [], 'label');
+    $optUmurKendaraan = array_column($kriteriaOptions['umur_kendaraan_kriteria'] ?? [], 'label');
+    $optAsalMerek = [
+        'Merek Jepang dengan jaringan purna jual luas',
+        'Merek non-Jepang dengan jaringan purna jual cukup luas',
+        'Merek dengan jaringan purna jual terbatas',
+    ];
+    $optMarketability = [
+        'Sangat diminati pasar, mudah dijual kembali',
+        'Cukup diminati dan relatif mudah dijual kembali',
+        'Permintaan pasar terbatas',
+        'Sulit dijual kembali / pasar sangat terbatas',
+    ];
+
+    // Field pembanding -> daftar opsi kriteria yang sesuai (nama kolom tabel pembanding tetap
+    // polos — 'kondisi_body' dst — karena ini tabel baru tersendiri, tidak bentrok dgn
+    // detail_agunan_kendaraan yang memakai prefix kriteria_*).
+    $optByField = [
+        'umur_kendaraan'    => $optUmurKendaraan,
+        'jarak_tempuh'      => $optJarakTempuh,
+        'kondisi_body'      => $optKondisiBody,
+        'service_kendaraan' => $optService,
+    ];
+
+    // Kolom ke-3 "Objek Penilaian" di tabel Data Pembanding (sheet "Inputan").
+    // Merk/Model/Tahun read-only dari tab Identitas. Umur/Jarak/Kondisi/Service read-only
+    // juga — nilainya relate langsung ke pilihan di section Scoring di bawah (kriteria yang
+    // sama, jadi tidak perlu diinput dua kali), disinkron live via JS saat dropdown scoring
+    // berubah. Sumber Informasi tetap input teks bebas.
+    $objekMap = [
+        'merk'              => ['type' => 'readonly', 'value' => $det['merk'] ?? ''],
+        'model'             => ['type' => 'readonly', 'value' => $det['tipe'] ?? ''],
+        'tahun'             => ['type' => 'readonly', 'value' => $det['tahun_pembuatan'] ?? ''],
+        'umur_kendaraan'    => ['type' => 'related', 'span_id' => 'objekUmurKendaraan', 'value' => $det['kriteria_umur_kendaraan'] ?? ''],
+        'jarak_tempuh'      => ['type' => 'related', 'span_id' => 'objekJarakTempuh', 'value' => $det['kriteria_jarak_tempuh'] ?? ''],
+        'kondisi_body'      => ['type' => 'related', 'span_id' => 'objekKondisiBody', 'value' => $det['kriteria_kondisi_body'] ?? ''],
+        'service_kendaraan' => ['type' => 'related', 'span_id' => 'objekServiceKendaraan', 'value' => $det['kriteria_service_kendaraan'] ?? ''],
+        'sumber_informasi'  => ['type' => 'input', 'name' => 'objek_sumber_informasi', 'value' => $det['objek_sumber_informasi'] ?? 'Debitur'],
+    ];
 ?>
 <div class="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
 
@@ -46,11 +108,12 @@
         <button type="button" class="tab-btn" data-tab="kepemilikan">Kepemilikan</button>
         <button type="button" class="tab-btn" data-tab="survey">Survey &amp; Verifikasi</button>
         <button type="button" class="tab-btn" data-tab="taksasi">Taksasi</button>
+        <button type="button" class="tab-btn" data-tab="pembanding">Data Pembanding &amp; Scoring</button>
         <button type="button" class="tab-btn" data-tab="dokumen">Dokumen &amp; Foto</button>
         <button type="button" class="tab-btn" data-tab="batj">Berita Acara</button>
     </div>
 
-    <form action="<?= base_url('analis/agunan/kendaraan/store/' . hid_encode((int)$agunan['id'])) ?>" method="post" id="formKendaraan">
+    <form action="<?= base_url('analis/agunan/kendaraan/store/' . hid_encode((int)$agunan['id'])) ?>" method="post" enctype="multipart/form-data" id="formKendaraan">
         <?= csrf_field() ?>
         <fieldset style="display:contents"<?= $readonly ? ' disabled' : '' ?>>
 
@@ -326,6 +389,196 @@
         </div>
         </div><!-- /panel taksasi -->
 
+        <!-- ════════════ PANEL DATA PEMBANDING & SCORING (referensi proyek kreda, tambahan) ════════════ -->
+        <div class="tab-panel space-y-5 hidden" data-panel="pembanding">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
+            <h3 class="text-base font-semibold text-gray-800">Data Pembanding (2 kendaraan sejenis)</h3>
+            <p class="text-xs text-gray-500">Harga Taksasi = Harga Penawaran × (100% − Diskon%). Total Nilai Indikasi (Pasar) Awal = rata-rata Harga Taksasi kedua pembanding.</p>
+            <div class="overflow-x-auto">
+            <table class="min-w-full text-sm border border-gray-200">
+                <thead><tr class="bg-gray-100 text-gray-700 text-xs">
+                    <th class="cmp-h text-left w-48">Data Pembanding</th>
+                    <th class="cmp-h">Pembanding 1</th>
+                    <th class="cmp-h">Pembanding 2</th>
+                    <th class="cmp-h">Objek Penilaian</th>
+                </tr></thead>
+                <tbody>
+                    <tr><td class="cmp-h">Foto</td>
+                        <?php for ($i = 1; $i <= 2; $i++): $p = $pem[$i] ?? []; $hasFoto = ! empty($p['foto_path']); ?>
+                        <td class="cmp-c">
+                            <img id="fotoPreview<?= $i ?>" class="w-20 h-20 object-cover rounded border border-gray-200 mb-1 <?= $hasFoto ? '' : 'hidden' ?>"
+                                 src="<?= $hasFoto ? base_url('analis/agunan/pembanding-kendaraan/foto/' . hid_encode((int)$p['id'])) : '' ?>" alt="Foto">
+                            <input type="file" name="pembanding[<?= $i ?>][foto]" accept=".jpg,.jpeg,.png" class="ipt text-xs"
+                                   onchange="prevFoto(this,<?= $i ?>)">
+                        </td>
+                        <?php endfor; ?>
+                        <?php $hasFotoObjek = ! empty($det['foto_objek_path']); ?>
+                        <td class="cmp-c">
+                            <img id="fotoPreviewObjek" class="w-20 h-20 object-cover rounded border border-gray-200 mb-1 <?= $hasFotoObjek ? '' : 'hidden' ?>"
+                                 src="<?= $hasFotoObjek ? base_url('analis/agunan/objek-kendaraan/foto/' . hid_encode((int)$det['id'])) : '' ?>" alt="Foto Objek Penilaian">
+                            <input type="file" name="foto_objek" accept=".jpg,.jpeg,.png" class="ipt text-xs"
+                                   onchange="prevFotoObjek(this)">
+                        </td>
+                    </tr>
+                    <?php
+                    $rowsPembanding = [
+                        'merk' => 'Merk', 'model' => 'Model', 'tahun' => 'Tahun',
+                        'umur_kendaraan' => 'Umur Kendaraan', 'jarak_tempuh' => 'Jarak Tempuh',
+                        'kondisi_body' => 'Kondisi Body', 'service_kendaraan' => 'Service Kendaraan',
+                        'sumber_informasi' => 'Sumber Informasi',
+                    ];
+                    foreach ($rowsPembanding as $field => $label): ?>
+                    <tr><td class="cmp-h"><?= esc($label) ?></td>
+                        <?php for ($i = 1; $i <= 2; $i++): $p = $pem[$i] ?? []; ?>
+                        <td class="cmp-c">
+                        <?php if (isset($optByField[$field])): ?>
+                            <select name="pembanding[<?= $i ?>][<?= $field ?>]" class="ipt text-xs bg-white">
+                                <option value="">— Pilih —</option>
+                                <?php foreach ($optByField[$field] as $o): ?><option value="<?= esc($o) ?>" <?= $sel($p[$field] ?? '', $o) ?>><?= esc($o) ?></option><?php endforeach; ?>
+                            </select>
+                        <?php else: ?>
+                            <input type="<?= $field === 'tahun' ? 'number' : 'text' ?>" name="pembanding[<?= $i ?>][<?= $field ?>]" value="<?= esc($p[$field] ?? '') ?>" class="ipt text-xs">
+                        <?php endif; ?>
+                        </td>
+                        <?php endfor; ?>
+                        <?php $om = $objekMap[$field]; ?>
+                        <?php if ($om['type'] === 'readonly'): ?>
+                        <td class="cmp-c bg-gray-50 text-gray-600"><?= esc($om['value']) ?: '—' ?></td>
+                        <?php elseif ($om['type'] === 'related'): ?>
+                        <td class="cmp-c bg-gray-50 text-gray-600"><span id="<?= esc($om['span_id']) ?>"><?= esc($om['value']) ?: '—' ?></span></td>
+                        <?php else: ?>
+                        <td class="cmp-c"><input type="text" name="<?= $om['name'] ?>" value="<?= esc($om['value']) ?>" class="ipt text-xs"></td>
+                        <?php endif; ?>
+                    </tr>
+                    <?php endforeach; ?>
+                    <tr><td class="cmp-h">Harga Penawaran (Rp)</td>
+                        <?php for ($i = 1; $i <= 2; $i++): $p = $pem[$i] ?? []; ?>
+                        <td class="cmp-c"><input type="number" name="pembanding[<?= $i ?>][harga_penawaran]" id="hargaPenawaran<?= $i ?>" value="<?= esc($p['harga_penawaran'] ?? 0) ?>" min="0" class="ipt text-xs calc-pembanding"></td>
+                        <?php endfor; ?>
+                        <td class="cmp-c text-gray-400 text-center">—</td>
+                    </tr>
+                    <tr><td class="cmp-h">Diskon (%)</td>
+                        <?php for ($i = 1; $i <= 2; $i++): $p = $pem[$i] ?? []; ?>
+                        <td class="cmp-c"><input type="number" step="0.01" name="pembanding[<?= $i ?>][diskon_persen]" id="diskon<?= $i ?>" value="<?= esc($p['diskon_persen'] ?? 15) ?>" min="0" max="100" class="ipt text-xs calc-pembanding"></td>
+                        <?php endfor; ?>
+                        <td class="cmp-c text-gray-400 text-center">—</td>
+                    </tr>
+                    <tr class="bg-amber-50 font-semibold"><td class="cmp-h">Harga Taksasi (Rp)</td>
+                        <?php for ($i = 1; $i <= 2; $i++): $p = $pem[$i] ?? []; ?>
+                        <td class="cmp-c"><input type="text" id="hargaTaksasi<?= $i ?>" readonly value="<?= number_format((int)($p['harga_taksasi'] ?? 0), 0, ',', '.') ?>" class="ipt text-xs bg-amber-50 font-mono"></td>
+                        <?php endfor; ?>
+                        <td class="cmp-c">
+                            <input type="text" inputmode="numeric" data-ribuan data-target="#hargaObjekHidden"
+                                   value="<?= esc($det['harga_kendaraan_objek'] ?? '') ?>" placeholder="0"
+                                   class="ipt text-xs bg-amber-50 font-mono">
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
+            <h3 class="text-base font-semibold text-gray-800">Harga Kendaraan Objek Agunan</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="lbl">Harga Kendaraan Bermotor (referensi)</label>
+                    <input type="text" id="hargaObjekDisplay" readonly
+                           value="<?= number_format((int)($det['harga_kendaraan_objek'] ?? 0), 0, ',', '.') ?>"
+                           class="ipt bg-gray-50 font-mono text-gray-600">
+                    <input type="hidden" name="harga_kendaraan_objek" id="hargaObjekHidden" value="<?= esc($det['harga_kendaraan_objek'] ?? 0) ?>">
+                    <p class="frm">Diisi lewat kolom "Objek Penilaian" pada tabel Data Pembanding (baris Harga Taksasi) — bersifat referensi, tidak ikut dihitung ke Total Nilai Indikasi Pasar Awal.</p>
+                </div>
+                <div>
+                    <label class="lbl font-semibold text-amber-700">Total Nilai Indikasi (Pasar) Awal Kendaraan Bermotor</label>
+                    <input type="text" id="totalIndikasiAwal" readonly value="<?= number_format((int)($det['total_nilai_indikasi_pasar_awal'] ?? 0), 0, ',', '.') ?>" class="ipt bg-amber-50 font-mono text-amber-800 font-semibold">
+                    <p class="frm">= Rata-rata Harga Taksasi Pembanding 1 &amp; 2. Maksimal taksasi tidak boleh melebihi harga rata-rata pembanding atau harga faktur/invoice pembelian.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
+            <h3 class="text-base font-semibold text-gray-800">Scoring Kendaraan Bermotor</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="lbl">Status BPKB</label>
+                    <select name="kriteria_status_bpkb" class="ipt bg-white calc-skor" data-map="kriteria_status_bpkb">
+                        <option value="">— Pilih —</option>
+                        <?php foreach ($optStatusBpkb as $o): ?><option value="<?= esc($o) ?>" <?= $sel($det['kriteria_status_bpkb'] ?? '', $o) ?>><?= esc($o) ?></option><?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
+                    <label class="lbl">Jarak Tempuh</label>
+                    <select name="kriteria_jarak_tempuh" class="ipt bg-white calc-skor" data-map="kriteria_jarak_tempuh">
+                        <option value="">— Pilih —</option>
+                        <?php foreach ($optJarakTempuh as $o): ?><option value="<?= esc($o) ?>" <?= $sel($det['kriteria_jarak_tempuh'] ?? '', $o) ?>><?= esc($o) ?></option><?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
+                    <label class="lbl">Kondisi Body</label>
+                    <select name="kriteria_kondisi_body" class="ipt bg-white calc-skor" data-map="kriteria_kondisi_body">
+                        <option value="">— Pilih —</option>
+                        <?php foreach ($optKondisiBody as $o): ?><option value="<?= esc($o) ?>" <?= $sel($det['kriteria_kondisi_body'] ?? '', $o) ?>><?= esc($o) ?></option><?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
+                    <label class="lbl">Service Kendaraan</label>
+                    <select name="kriteria_service_kendaraan" class="ipt bg-white calc-skor" data-map="kriteria_service_kendaraan">
+                        <option value="">— Pilih —</option>
+                        <?php foreach ($optService as $o): ?><option value="<?= esc($o) ?>" <?= $sel($det['kriteria_service_kendaraan'] ?? '', $o) ?>><?= esc($o) ?></option><?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
+                    <label class="lbl">Umur Kendaraan</label>
+                    <select name="kriteria_umur_kendaraan" class="ipt bg-white calc-skor" data-map="kriteria_umur_kendaraan">
+                        <option value="">— Pilih —</option>
+                        <?php foreach ($optUmurKendaraan as $o): ?><option value="<?= esc($o) ?>" <?= $sel($det['kriteria_umur_kendaraan'] ?? '', $o) ?>><?= esc($o) ?></option><?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
+                    <label class="lbl">Asal / Merek Kendaraan</label>
+                    <select name="kriteria_asal_merek" class="ipt bg-white calc-skor" data-map="kriteria_asal_merek">
+                        <option value="">— Pilih —</option>
+                        <?php foreach ($optAsalMerek as $o): ?><option value="<?= esc($o) ?>" <?= $sel($det['kriteria_asal_merek'] ?? '', $o) ?>><?= esc($o) ?></option><?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
+                    <label class="lbl">Marketability</label>
+                    <select name="kriteria_marketability" class="ipt bg-white calc-skor" data-map="kriteria_marketability">
+                        <option value="">— Pilih —</option>
+                        <?php foreach ($optMarketability as $o): ?><option value="<?= esc($o) ?>" <?= $sel($det['kriteria_marketability'] ?? '', $o) ?>><?= esc($o) ?></option><?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="md:col-span-2"><label class="lbl">Catatan Survey</label><textarea name="catatan_survey_scoring" rows="2" class="ipt"><?= esc($det['catatan_survey_scoring'] ?? '') ?></textarea></div>
+                <div class="md:col-span-2 text-xs text-gray-500">
+                    Total Skor: <span id="totalSkorPembanding" class="font-semibold text-gray-700">0</span><span class="text-gray-400">/<span id="maxSkorPembanding"><?= (int) $maxTotalSkor ?></span></span>
+                    — <span id="kategoriSkorPembanding" class="font-semibold">—</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-orange-100 p-6 space-y-4">
+            <h3 class="text-base font-semibold text-gray-800">Taksasi &amp; Cash Equivalent Value (CEV)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                    <label class="lbl font-semibold text-amber-700">Nilai Indikasi (Pasar) Kendaraan Bermotor</label>
+                    <input type="text" id="nilaiIndikasiPasar" readonly value="<?= number_format((int)($det['nilai_indikasi_pasar_kendaraan'] ?? 0), 0, ',', '.') ?>" class="ipt bg-amber-50 font-mono text-amber-800 font-semibold">
+                    <p class="frm">= Total Nilai Indikasi Pasar Awal × Persentase Skor</p>
+                </div>
+                <div>
+                    <label class="lbl">Cash Equivalent Factor (CEF) (%)</label>
+                    <input type="number" step="1" min="0" max="100" id="cefPercent" value="<?= (float) ($det['cash_equivalent_factor'] ?? 0.5) * 100 ?>" class="ipt">
+                    <input type="hidden" name="cash_equivalent_factor" id="cef" value="<?= esc($det['cash_equivalent_factor'] ?? '0.5') ?>">
+                </div>
+                <div class="md:col-span-3">
+                    <label class="lbl font-bold text-orange-700">Nilai CEV (Cash Equivalent Value)</label>
+                    <input type="text" id="nilaiCev" readonly value="<?= number_format((int)($det['nilai_cev'] ?? 0), 0, ',', '.') ?>" class="ipt bg-orange-50 font-mono text-orange-800 font-bold text-base">
+                    <p class="frm">Nilai referensi tambahan — tidak menggantikan Nilai Taksasi Agunan pada tab Taksasi.</p>
+                </div>
+            </div>
+        </div>
+        </div><!-- /panel pembanding -->
+
         <!-- ════════════ PANEL BERITA ACARA ════════════ -->
         <div class="tab-panel space-y-5 hidden" data-panel="batj">
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
@@ -447,6 +700,8 @@
 .tab-btn { padding: .55rem 1rem; font-size: .85rem; font-weight: 600; color: #6b7280; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .tab-btn.tab-active { color: #ea580c; border-bottom-color: #ea580c; }
 .frm { display: block; font-size: 10px; font-weight: 400; color: #9ca3af; text-transform: none; letter-spacing: normal; margin-top: 2px; line-height: 1.3; }
+.cmp-h { padding: 6px 10px; border: 1px solid #e5e7eb; background: #f9fafb; font-size: 11px; font-weight: 600; color: #374151; text-align: left; white-space: nowrap; }
+.cmp-c { padding: 6px 10px; border: 1px solid #e5e7eb; }
 </style>
 <script>
 (function() {
@@ -462,6 +717,41 @@
         ban:     {'Baru': 0.01, 'Baik': 0, 'Cukup': -0.02, 'Tipis': -0.05, 'Harus Diganti': -0.10},
         dokumen: {'Lengkap': 0, 'Pajak Mati < 1 Tahun': -0.02, 'Pajak Mati > 1 Tahun': -0.05, 'STNK Bermasalah': -0.10, 'BPKB Bermasalah': null}
     };
+
+    // ── Data Pembanding & Scoring (referensi kreda, tambahan) ──
+    // Peta skor 7 kriteria — mirror DetailAgunanKendaraanModel::SCORE_MAP (jangan percaya nilai dari klien; server hitung ulang).
+    var SCORE_MAP_PEMBANDING = {
+        kriteria_status_bpkb: {
+            'Asli dan sesuai dengan kendaraan/debitur': 2,
+            'Asli tetapi terdapat catatan/perbedaan administratif yang masih dapat diterima': 1,
+            'Tidak asli / tidak sesuai / bermasalah': 0
+        },
+        // 4 kriteria di bawah ini diparameterisasi via superadmin (Master > Kriteria Skor Kendaraan) —
+        // dibangun dari $kriteriaOptions (server) supaya live-preview match hitungan server.
+        kriteria_jarak_tempuh: <?= json_encode($skorMapJs($kriteriaOptions['jarak_tempuh_kriteria'] ?? []), JSON_UNESCAPED_UNICODE) ?>,
+        kriteria_kondisi_body: <?= json_encode($skorMapJs($kriteriaOptions['kondisi_body'] ?? []), JSON_UNESCAPED_UNICODE) ?>,
+        kriteria_service_kendaraan: <?= json_encode($skorMapJs($kriteriaOptions['service_kendaraan'] ?? []), JSON_UNESCAPED_UNICODE) ?>,
+        kriteria_umur_kendaraan: <?= json_encode($skorMapJs($kriteriaOptions['umur_kendaraan_kriteria'] ?? []), JSON_UNESCAPED_UNICODE) ?>,
+        kriteria_asal_merek: {
+            'Merek Jepang dengan jaringan purna jual luas': 2,
+            'Merek non-Jepang dengan jaringan purna jual cukup luas': 1,
+            'Merek dengan jaringan purna jual terbatas': 0
+        },
+        kriteria_marketability: {
+            'Sangat diminati pasar, mudah dijual kembali': 3,
+            'Cukup diminati dan relatif mudah dijual kembali': 2,
+            'Permintaan pasar terbatas': 1,
+            'Sulit dijual kembali / pasar sangat terbatas': 0
+        }
+    };
+    // Band sbg pecahan dari total skor maksimum — mirror DetailAgunanKendaraanModel::KATEGORI_BAND.
+    var BAND_PEMBANDING = [
+        { minFraction: 15 / 16, persen: 100, label: 'Sangat Baik' },
+        { minFraction: 12 / 16, persen: 90, label: 'Baik' },
+        { minFraction: 8 / 16, persen: 80, label: 'Cukup' },
+        { minFraction: 0, persen: 60, label: 'Kurang' }
+    ];
+    var MAX_TOTAL_PEMBANDING = <?= (int) $maxTotalSkor ?>;
 
     function el(id) { return document.getElementById(id); }
     function nv(name) { var e = document.querySelector('[name="' + name + '"]'); return e ? (parseFloat(e.value) || 0) : 0; }
@@ -562,6 +852,101 @@
         return { total: total, nilaiTaks: nilaiTaks, maksPlaf: maksPlaf, ltv: ltv };
     }
 
+    // ── Data Pembanding & Scoring (referensi kreda, tambahan) ──
+
+    // Foto preview per pembanding.
+    window.prevFoto = function (input, i) {
+        var img = el('fotoPreview' + i);
+        if (! img || ! input.files || ! input.files[0]) return;
+        img.src = URL.createObjectURL(input.files[0]);
+        img.classList.remove('hidden');
+    };
+
+    // Foto preview objek penilaian.
+    window.prevFotoObjek = function (input) {
+        var img = el('fotoPreviewObjek');
+        if (! img || ! input.files || ! input.files[0]) return;
+        img.src = URL.createObjectURL(input.files[0]);
+        img.classList.remove('hidden');
+    };
+
+    // Sinkronkan tampilan read-only "Harga Kendaraan Bermotor (referensi)" dengan input
+    // Harga Taksasi kolom Objek Penilaian (satu sumber: harga_kendaraan_objek).
+    var hargaObjekHidden  = el('hargaObjekHidden');
+    var hargaObjekDisplay = el('hargaObjekDisplay');
+    if (hargaObjekHidden && hargaObjekDisplay) {
+        hargaObjekHidden.addEventListener('input', function () {
+            hargaObjekDisplay.value = fmt(parseFloat(this.value) || 0);
+        });
+    }
+
+    // CEF ditampilkan sebagai persentase (mis. 50), disimpan sebagai desimal 0–1 di field hidden.
+    var cefPercent = el('cefPercent');
+    var cefHidden  = el('cef');
+    if (cefPercent && cefHidden) {
+        cefPercent.addEventListener('input', function () {
+            cefHidden.value = (parseFloat(this.value) || 0) / 100;
+            recalcValuasiPembanding();
+        });
+    }
+
+    // Harga Taksasi per pembanding + Total Nilai Indikasi Awal.
+    function recalcPembanding() {
+        var taksasi = [];
+        for (var i = 1; i <= 2; i++) {
+            var penawaran = nv('pembanding[' + i + '][harga_penawaran]');
+            var diskon    = nv('pembanding[' + i + '][diskon_persen]');
+            var t = Math.round(penawaran * (1 - diskon / 100));
+            taksasi.push(t);
+            if (el('hargaTaksasi' + i)) el('hargaTaksasi' + i).value = fmt(t);
+        }
+        var rata = Math.round((taksasi[0] + taksasi[1]) / 2);
+        if (el('totalIndikasiAwal')) el('totalIndikasiAwal').value = fmt(rata);
+        return rata;
+    }
+
+    // Skor 7 kriteria. Kriteria dinamis yang nilainya juga ditampilkan (readonly) di kolom Objek Penilaian.
+    var OBJEK_SPAN_ID_PEMBANDING = {
+        kriteria_umur_kendaraan: 'objekUmurKendaraan',
+        kriteria_jarak_tempuh: 'objekJarakTempuh',
+        kriteria_kondisi_body: 'objekKondisiBody',
+        kriteria_service_kendaraan: 'objekServiceKendaraan'
+    };
+
+    function recalcSkorPembanding() {
+        var total = 0;
+        Object.keys(SCORE_MAP_PEMBANDING).forEach(function (field) {
+            var selEl = document.querySelector('[name="' + field + '"]');
+            var val = selEl ? selEl.value : '';
+            total += (SCORE_MAP_PEMBANDING[field][val] !== undefined) ? SCORE_MAP_PEMBANDING[field][val] : 0;
+
+            var objekSpanId = OBJEK_SPAN_ID_PEMBANDING[field];
+            if (objekSpanId && el(objekSpanId)) el(objekSpanId).textContent = val || '—';
+        });
+        var fraction = MAX_TOTAL_PEMBANDING > 0 ? total / MAX_TOTAL_PEMBANDING : 0;
+        var band = BAND_PEMBANDING[BAND_PEMBANDING.length - 1];
+        for (var i = 0; i < BAND_PEMBANDING.length; i++) { if (fraction >= BAND_PEMBANDING[i].minFraction) { band = BAND_PEMBANDING[i]; break; } }
+        if (el('totalSkorPembanding')) el('totalSkorPembanding').textContent = total;
+        if (el('kategoriSkorPembanding')) el('kategoriSkorPembanding').textContent = band.label + ' (' + band.persen + '%)';
+        return band.persen;
+    }
+
+    // Nilai Indikasi Pasar & Nilai CEV.
+    function recalcValuasiPembanding() {
+        var totalIndikasiAwal = recalcPembanding();
+        var persentaseSkor    = recalcSkorPembanding();
+        var nilaiIndikasiPasar = Math.round(totalIndikasiAwal * persentaseSkor / 100);
+        var cefVal = nv('cash_equivalent_factor');
+        var nilaiCevVal = Math.round(nilaiIndikasiPasar * cefVal);
+        if (el('nilaiIndikasiPasar')) el('nilaiIndikasiPasar').value = fmt(nilaiIndikasiPasar);
+        if (el('nilaiCev')) el('nilaiCev').value = fmt(nilaiCevVal);
+    }
+
+    document.querySelectorAll('.calc-pembanding, .calc-skor').forEach(function (e) {
+        e.addEventListener('input', recalcValuasiPembanding);
+        e.addEventListener('change', recalcValuasiPembanding);
+    });
+
     // ── Status agunan akhir (§11) ──
     function recalcStatus() {
         var eligible = recalcElig();
@@ -583,6 +968,7 @@
 
     if (window.location.hash === '#dokumen') activateTab('dokumen');
     recalcStatus();
+    recalcValuasiPembanding();
 })();
 </script>
 <?= $this->endSection() ?>
